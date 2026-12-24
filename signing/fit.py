@@ -82,6 +82,16 @@ def soft(r2, c):
     return r2 / (r2 + c * c)
 
 
+def trust(views):
+    """How far to believe the 3D tracker (view 0), point by point. When both close-ups (views 2
+    and 3) agree with each other and not with it, it has mixed up fingers, for example by
+    missing a pointing finger on a fist."""
+    a, b = views[:, 2], views[:, 3]
+    agree = ((a[..., :2] - b[..., :2]).norm(dim=-1) < 0.06) & (torch.minimum(a[..., 2], b[..., 2]).mean(-1, keepdim=True) > 0.25)
+    off = (views[:, 0, :, :2] - (a[..., :2] + b[..., :2]) / 2).norm(dim=-1)
+    return torch.where(agree, 0.05 + 0.95 * torch.exp(-(off / 0.08) ** 2), torch.ones_like(off))
+
+
 def fit_hand(views, solid, solid_ok, forearm, start, start_ok, steps=500):
     """
     views:   frames x trackers x 21 x 3 (x, y, confidence), x right, y up, in shoulder widths
@@ -94,10 +104,13 @@ def fit_hand(views, solid, solid_ok, forearm, start, start_ok, steps=500):
     n = len(views)
     t = lambda a: torch.tensor(np.asarray(a), dtype=torch.float32)
     offsets, views, solid, ok, forearm = hand_offsets(), t(views), t(solid), t(solid_ok), t(forearm)
+    believe = trust(views)
+    views[:, 0, :, 2] *= believe
     xy, sure = views[..., :2], views[..., 2].clamp(0, 1)
     links = torch.tensor(PARENT[1:])
     bone = lambda p: torch.nn.functional.normalize(p[:, 1:] - p[:, links], dim=-1)
     solid_dir = bone(solid)
+    bone_trust = torch.minimum(believe[:, 1:], believe[:, links])
 
     first = t(start)
     palm = torch.cat([first[..., 0], first[..., 1]], -1).requires_grad_()
@@ -115,7 +128,7 @@ def fit_hand(views, solid, solid_ok, forearm, start, start_ok, steps=500):
         flat = pts[..., :2] + where[:, None]
         width = 0.25 if k < steps * 0.3 else 0.08
         fit = (soft(((flat[:, None] - xy) ** 2).sum(-1), width) * sure).sum() / 21
-        shape = (soft(1 - (bone(pts) * solid_dir).sum(-1), 0.35).mean(-1) * ok).sum()
+        shape = ((soft(1 - (bone(pts) * solid_dir).sum(-1), 0.35) * bone_trust).mean(-1) * ok).sum()
         # The wrist: bending is limited, and the palm can't face any way it likes.
         rel = forearm.transpose(-1, -2) @ r
         wrist = torch.relu(0.25 - rel[:, 0, 0]).pow(2).sum() * 4 + torch.relu(-0.3 - rel[:, 1, 1]).pow(2).sum()
@@ -124,13 +137,17 @@ def fit_hand(views, solid, solid_ok, forearm, start, start_ok, steps=500):
                   + outside(thumb[:, 0], -0.5, 1.1) + outside(thumb[:, 1], -0.6, 0.9) + outside(thumb[:, 2], -0.7, 0.5)
                   + outside(thumb[:, 3], -0.15, 1.0) + outside(thumb[:, 4], -0.25, 1.3))
         usual = ((fingers[..., 3] - 0.6 * fingers[..., 2]) ** 2).sum() * 0.15 + (fingers[..., 0] ** 2).sum() * 0.1
+        # In a fist the fingertips are hidden, so trackers leave the finger half closed.
+        # Once a finger is clearly folded, close it until it meets the palm.
+        folded = ((fingers[..., 1] + fingers[..., 2]).detach() - 2.1).div(0.5).clamp(0, 1)
+        close = (folded * ((fingers[..., 2] - 1.8) ** 2 + (fingers[..., 3] - 1.05) ** 2)).sum() * (0.5 if k > steps * 0.5 else 0)
         move = pts + torch.cat([where, torch.zeros(n, 1)], -1)[:, None]
         jump = move[1:] - move[:-1]
         shake = jump[1:] - jump[:-1]
         steady = (shake ** 2).sum() * 1.2 + soft((jump ** 2).sum(-1), 0.5).sum() * 0.05
         bend = ((fingers[1:] - fingers[:-1]) ** 2).sum() * 0.12 + ((thumb[1:] - thumb[:-1]) ** 2).sum() * 0.12
         spin = ((r[1:] - r[:-1]) ** 2).sum() * 0.08
-        loss = 2.0 * fit + 1.6 * shape + 6 * limits + 2 * wrist + usual + steady + bend + spin
+        loss = 2.0 * fit + 1.6 * shape + 6 * limits + 2 * wrist + usual + close + steady + bend + spin
         opt.zero_grad()
         loss.backward()
         opt.step()
