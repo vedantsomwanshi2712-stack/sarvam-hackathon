@@ -622,6 +622,11 @@ def merge(parts):
     return merged
 
 
+def rounded(metres):
+    """To the nearest 1/16384 m (0.06 mm). Nobody can see it, and the file compresses much better."""
+    return (np.round(metres * 16384) / 16384).astype("<f4")
+
+
 class Glb:
     def __init__(self):
         self.blob = bytearray()
@@ -648,8 +653,8 @@ class Glb:
 
     def sparse(self, delta):
         """Store only the points that a blendshape moves."""
-        delta = delta.astype("<f4")
-        moved = np.flatnonzero(np.abs(delta).max(1) > 2e-5)
+        delta = rounded(delta)
+        moved = np.flatnonzero(np.abs(delta).max(1) > 0)
         a = dict(componentType=5126, count=len(delta), type="VEC3",
                  min=np.minimum(delta.min(0), 0).tolist(), max=np.maximum(delta.max(0), 0).tolist())
         if len(moved):
@@ -672,13 +677,13 @@ class Glb:
         share[:, 0] += 255 - share.sum(1)
         normal = np.zeros((len(part["n"]), 4), "i1")
         normal[:, :3] = np.round(part["n"] * 127)
-        colour = np.clip(np.round(part["c"] * 65535), 0, 65535).astype("<u2")
+        colour = np.clip(np.round(part["c"] * 65535 / 128) * 128, 0, 65535).astype("<u2")
         colour = np.concatenate([colour, np.full((len(colour), 1), 65535, "<u2")], 1)
         prim = dict(
             material=material,
             indices=self.accessor(part["f"].astype("<u4").ravel(), 5125, "SCALAR", target=34963),
             attributes=dict(
-                POSITION=self.accessor(part["v"].astype("<f4"), 5126, "VEC3", True, target=34962),
+                POSITION=self.accessor(rounded(part["v"]), 5126, "VEC3", True, target=34962),
                 NORMAL=self.accessor(normal, 5120, "VEC3", normalized=True, target=34962, stride=4),
                 COLOR_0=self.accessor(colour, 5123, "VEC4", normalized=True, target=34962),
                 JOINTS_0=self.accessor(top.astype("u1"), 5121, "VEC4", target=34962),

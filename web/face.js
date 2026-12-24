@@ -33,8 +33,9 @@ export async function showFace(stage, calm) {
     camera.aspect = w / h;
     // signing needs room: hands go from the hips to above the head and past the shoulders
     if (signer) {
-      const away = 2.35 * Math.max(1, 1 / camera.aspect);
-      const middle = 0.84 + away * Math.tan(THREE.MathUtils.degToRad(13)); // the picture starts just above the end of the body
+      const slope = Math.tan(THREE.MathUtils.degToRad(13));
+      const away = Math.max(2.35, 0.72 / slope / camera.aspect); // 0.72 m on each side, up to 1.92 m or higher
+      const middle = 0.84 + away * slope; // the picture starts just above the end of the body
       camera.position.set(0, middle, away);
       camera.lookAt(0, middle, 0);
     } else {
