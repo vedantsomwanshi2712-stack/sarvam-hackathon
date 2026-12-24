@@ -1,0 +1,15 @@
+{
+  "_note": "The starting settings for each choice on the first screen. People can change every setting afterwards. Add, remove or rename setups here.",
+  "defaults": {
+    "voice": true, "captions": true, "answer": "speak", "review": false, "pace": "normal",
+    "easy": false, "text": "normal", "calm": false, "phrase": true, "autolisten": false
+  },
+  "setups": [
+    { "id": "none", "name": "No special setup", "about": "Voice and captions together.", "settings": {} },
+    { "id": "deaf", "name": "Deaf or hard of hearing", "about": "Everything is written on screen, and you type your answers.", "settings": { "voice": false, "answer": "type" } },
+    { "id": "blind", "name": "Blind or low vision", "about": "Everything is spoken, with sounds for each step. Large text too.", "settings": { "text": "large", "autolisten": true, "calm": true } },
+    { "id": "speech", "name": "Speech disability", "about": "No time limit, and you can correct the text before you send it.", "settings": { "review": true } },
+    { "id": "physical", "name": "Physical disability", "about": "Answer without using your hands. It starts listening by itself.", "settings": { "autolisten": true, "phrase": true } },
+    { "id": "focus", "name": "ADHD, autism or learning disability", "about": "Short, plain questions, a calmer screen and a slower voice.", "settings": { "easy": true, "calm": true, "pace": "slow" } }
+  ]
+}

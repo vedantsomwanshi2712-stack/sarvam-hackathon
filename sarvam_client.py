@@ -2,6 +2,7 @@
 
 The API key is read from the .env file. It never appears in the code.
 """
+import base64
 import os
 import sys
 from pathlib import Path
@@ -25,15 +26,16 @@ def client():
     return _client
 
 
-def think(prompt, system="Answer clearly and briefly."):
-    """Sarvam 105B: text in, text out."""
+def think(prompt, system="Answer clearly and briefly.", effort="low", **options):
+    """Sarvam 105B: text in, text out. effort="none" is the fastest."""
     reply = client().chat.completions_v2(
         model="sarvam-105b",
         messages=[
             {"role": "system", "content": system},
             {"role": "user", "content": prompt},
         ],
-        reasoning_effort="low",
+        reasoning_effort=effort,
+        **options,
     )
     return reply.choices[0].message.content
 
@@ -49,6 +51,31 @@ def speak(text, filename="output.wav", language="hi-IN", speaker="simran_enhi_cu
     )
     save(audio, filename)
     return filename
+
+
+def speak_bytes(text, language, speaker, pace=1.0):
+    """Bulbul: text in, MP3 bytes out, ready to send to a browser."""
+    reply = client().text_to_speech.convert(
+        text=text,
+        language_code=language,
+        model="bulbul:v4-flash",
+        speaker=speaker,
+        pace=pace,
+        enable_preprocessing=True,
+        output_audio_codec="mp3",
+    )
+    return base64.b64decode(reply.audios[0])
+
+
+def listen_bytes(wav, language):
+    """Saaras: WAV bytes in (30 seconds at most), text out."""
+    result = client().speech_to_text.transcribe(
+        file=("answer.wav", wav, "audio/wav"),
+        model="saaras:v4",
+        mode="transcribe",
+        language_code=language,
+    )
+    return result.transcript or ""
 
 
 def listen(filename, mode="transcribe", language="unknown"):
