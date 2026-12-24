@@ -1,6 +1,8 @@
-# Sarvam Year-End Hackathon project
+# Interview practice coach
 
-_Project name and one-line pitch go here._
+Interview practice for job seekers with disabilities, in Indian languages. It never interrupts, and it never grades how you speak.
+
+Built for the Sarvam Year-End Hackathon. Work in progress.
 
 ## Setup
 
@@ -18,11 +20,15 @@ python try_it.py
 
 | Product | Model | Used for |
 |---|---|---|
-| Sarvam 105B | `sarvam-105b` | |
-| Saaras | `saaras:v4` | |
-| Bulbul | `bulbul:v4-flash` | |
-| Prism | `sarvam-prism` | |
+| Sarvam 105B | `sarvam-105b` | Reacting to answers and wording the notes |
+| Saaras | `saaras:v4` | Turning spoken answers into text |
+| Bulbul | `bulbul:v4-flash` | The interviewer's voice |
+| Prism | `sarvam-prism` | Checking what an answer covered |
 
 ## Demo
 
 _Live link and demo video go here._
+
+## How this was built
+
+AI tools wrote much of the code. See `BUILDLOG.md` for what was decided and why.
