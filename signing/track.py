@@ -5,16 +5,22 @@
 For every frame this saves the body points, 21 points on each hand and 52 face
 values such as "left eyebrow up". It saves no picture of the person.
 
-Uses Google's MediaPipe. The three model files come from
-https://ai.google.dev/edge/mediapipe/solutions/guide
+Two kinds of tracker look at every frame, because each fails in different places:
+  MediaPipe (Google)         good 3D for open hands, loses fists and touching hands
+  RTMW3D and RTMPose (MMPose) always finds both hands, but mostly in 2D
+signing/fit.py then finds the one hand shape that agrees with both.
+
+Model files go in one folder. signing/README.md says where each one comes from.
 """
 import argparse
 import json
+import os
 import pathlib
 
 import cv2
 import mediapipe as mp
 import numpy as np
+import onnxruntime as ort
 from mediapipe.tasks import python as mpt
 from mediapipe.tasks.python import vision
 
@@ -34,6 +40,29 @@ def crop_square(img, centre, size):
     if pad:
         img = cv2.copyMakeBorder(img, pad, pad, pad, pad, cv2.BORDER_REPLICATE)
     return img[y + pad:y + pad + 2 * half, x + pad:x + pad + 2 * half].copy(), (x, y)
+
+
+class PointModel:
+    """An MMPose model that turns a cut-out of the picture into points with a confidence."""
+
+    def __init__(self, path, size):
+        ort.set_default_logger_severity(3)
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = int(os.environ.get("THREADS", "0"))  # 0 means use every core
+        self.net = ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
+        self.size = size
+
+    def __call__(self, rgb, centre, height, angle=0.0):
+        w, h = self.size
+        m = cv2.getRotationMatrix2D((float(centre[0]), float(centre[1])), angle, h / height)
+        m[:, 2] += np.array([w / 2, h / 2]) - centre
+        patch = cv2.warpAffine(rgb, m, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        x = (patch - [123.675, 116.28, 103.53]) / [58.395, 57.12, 57.375]
+        out = self.net.run(None, {self.net.get_inputs()[0].name: x.transpose(2, 0, 1)[None].astype(np.float32)})
+        at = np.stack([out[0][0].argmax(1), out[1][0].argmax(1)], 1) / 2
+        sure = np.minimum(out[0][0].max(1), out[1][0].max(1))
+        back = cv2.invertAffineTransform(m)
+        return at @ back[:, :2].T + back[:, 2], sure
 
 
 def as_image(rgb):
@@ -126,6 +155,8 @@ def track(video, models):
     hands = vision.HandLandmarker.create_from_options(vision.HandLandmarkerOptions(
         base_options=options(models, "hand_landmarker.task"), num_hands=2,
         min_hand_detection_confidence=0.3, min_hand_presence_confidence=0.3))
+    whole = PointModel(next(pathlib.Path(models).glob("rtmw3d*.onnx")), (288, 384))
+    close = PointModel(pathlib.Path(models) / "rtmpose-hand.onnx", (256, 256))
     face = vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
         base_options=options(models, "face_landmarker.task"), output_face_blendshapes=True,
         output_facial_transformation_matrixes=True, min_face_detection_confidence=0.3))
@@ -139,7 +170,8 @@ def track(video, models):
         if 20 < bright < 200:  # the clip is fading in or out
             rgb = cv2.convertScaleAbs(rgb, alpha=235 / bright)
         h, w = rgb.shape[:2]
-        out = {"body": None, "left": None, "right": None, "face": None}
+        out = {"body": None, "left": None, "right": None, "face": None,
+               "body2": None, "left2": None, "right2": None}
         found = pose.detect_for_video(as_image(rgb), int(n * 1000 / fps))
         n += 1
         if found.pose_landmarks:
@@ -148,6 +180,18 @@ def track(video, models):
             sw = max(20.0, np.linalg.norm(body[11, :2] - body[12, :2]))
             out["body"] = {"image": body.round(2).tolist(), "world": world.round(4).tolist()}
             seen.append((len(frames), hand_guesses(hands, rgb, body, sw), body, sw))
+            # Second opinion: both hands from the whole-body model, then a close look at each.
+            mid = body[[11, 12], :2].mean(0)
+            pts, sure = whole(rgb, mid + [0, 0.45 * sw], 3.4 * sw)
+            out["body2"] = np.column_stack([pts[:17], sure[:17]]).round(2).tolist()
+            for side, k in (("left", 91), ("right", 112)):
+                hand, elbow = pts[k:k + 21], pts[7 if side == "left" else 8]
+                lean = np.degrees(np.arctan2(hand[0, 0] - elbow[0], elbow[1] - hand[0, 1]))
+                views = [np.column_stack([hand, sure[k:k + 21] * 0.1])]
+                for zoom in (0.75, 0.95):
+                    p, c = close(rgb, hand.mean(0), zoom * sw, lean)
+                    views.append(np.column_stack([p, c]))
+                out[side + "2"] = [v.round(2).tolist() for v in views]
             patch, _ = crop_square(rgb, body[0, :2], 1.3 * sw)
             got = face.detect(as_image(cv2.resize(patch, (512, 512), interpolation=cv2.INTER_CUBIC)))
             if got.face_blendshapes:
@@ -175,4 +219,4 @@ if __name__ == "__main__":
     data = track(a.video, a.models)
     json.dump(data, open(a.out, "w"))
     f = data["frames"]
-    print(f"{a.video}: {len(f)} frames.", ", ".join(f"{k} found in {sum(x[k] is not None for x in f)}" for k in f[0]))
+    print(f"{a.video}: {len(f)} frames.", ", ".join(f"{k} found in {sum(x[k] is not None for x in f)}" for k in ("body", "left", "right", "face")))

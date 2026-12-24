@@ -15,8 +15,8 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d, median_filter
 from scipy.spatial.transform import Rotation as R
 
-FINGERS = {"Index": 5, "Middle": 9, "Ring": 13, "Little": 17}
-THUMB_REST = np.array([np.sqrt(0.5), 0.0, np.sqrt(0.5)])  # half way between sideways and forwards
+from fit import fit_hand
+
 MIRROR = np.array([-1.0, 1.0, 1.0])
 
 
@@ -29,13 +29,6 @@ def basis(x, y_hint):
     x = unit(x)
     z = unit(np.cross(x, y_hint))
     return R.from_matrix(np.stack([x, np.cross(z, x), z], axis=-1))
-
-
-def swing(a, b):
-    """Shortest rotation from direction a to direction b."""
-    a, b = unit(a), unit(b)
-    q = np.concatenate([np.cross(a, b), [1.0 + a @ b]])
-    return R.from_quat(q / np.linalg.norm(q)) if np.linalg.norm(q) > 1e-6 else R.from_rotvec([0, np.pi, 0])
 
 
 def fill(values, known):
@@ -86,29 +79,21 @@ def arm_points(body, world, side_ids, scale, flip):
     return out * (MIRROR if flip else 1)
 
 
-def solve_hand(p):
-    """One hand's 21 points (left-hand convention) to hand rotation and finger rotations."""
+def palm_of(p):
+    """Which way a hand faces, from its 21 points (left-hand convention)."""
     along = unit(p[[5, 9, 13]].mean(0) - p[0])
-    across = p[5] - p[17]
-    hand = basis(along, np.cross(across, along))
-    q = hand.inv().apply(p - p[0])
-    rots = {}
-    for name, k in FINGERS.items():
-        a, b, c = (unit(q[k + i + 1] - q[k + i]) for i in range(3))
-        curl = np.arctan2(-a[1], a[0] if abs(a[0]) > 0.15 else 0.15 * (1 if a[0] >= 0 else -1))
-        spread = np.arctan2(-a[2], max(a[0], 0.2)) * np.clip(np.cos(curl), 0, 1)
-        curl, spread = np.clip(curl, -0.45, 1.75), np.clip(spread, -0.45, 0.45)
-        rots[name + "Proximal"] = R.from_euler("YZ", [spread, -curl])
-        side = R.from_euler("Y", spread).apply([0, 0, 1])
-        for joint, u, v, top in (("Intermediate", a, b, 1.95), ("Distal", b, c, 1.4)):
-            bend = np.arctan2(-np.cross(u, v) @ side, u @ v)
-            rots[name + joint] = R.from_euler("Z", -np.clip(bend, -0.15, top))
-    parent = R.identity()
-    for joint, i in (("Metacarpal", 1), ("Proximal", 2), ("Distal", 3)):
-        want = parent.inv().apply(unit(q[i + 1] - q[i]))
-        rots["Thumb" + joint] = swing(THUMB_REST, want)
-        parent = parent * rots["Thumb" + joint]
-    return hand, rots
+    return basis(along, np.cross(p[5] - p[17], along))
+
+
+def views_of(frame, side, scale, flip):
+    """Every tracker's picture of one hand, as x right, y up, in shoulder widths, plus confidence."""
+    first = frame[side]
+    rows = [np.column_stack([np.array(first["image"])[:, :2], np.full(21, 0.9)]) if first else np.zeros((21, 3))]
+    rows += [np.array(v, float) for v in frame[side + "2"]] if frame.get(side + "2") else [np.zeros((21, 3))] * 3
+    out = np.array(rows)
+    out[..., :2] *= np.array([-1 if flip else 1, -1]) / scale
+    out[..., 2] = np.where(out[..., 2] < 0.15, out[..., 2] * 0.3, out[..., 2])
+    return out
 
 
 def solve(data, sigma=0.9):
@@ -118,10 +103,14 @@ def solve(data, sigma=0.9):
     blank = {"image": np.zeros((33, 4)), "world": np.zeros((33, 3))}
     body = fill(np.array([(f["body"] or blank)["image"] for f in frames], float), have)
     world = fill(np.array([(f["body"] or blank)["world"] for f in frames], float), have)
+    for i, f in enumerate(frames):  # average the two trackers for shoulders, elbows and wrists
+        for a, b in ((11, 5), (12, 6), (13, 7), (14, 8), (15, 9), (16, 10)):
+            if f.get("body2") and f["body2"][b][2] > 0.3:
+                body[i, a, :2] = (body[i, a, :2] + np.array(f["body2"][b][:2])) / 2
     body[..., :2] = steady(body[..., :2], sigma * 0.8)
     world = steady(world, sigma * 1.5)
     scale = np.percentile(np.linalg.norm(body[:, 11, :2] - body[:, 12, :2], axis=1), 80)
-    bones = {}
+    bones, report = {}, {}
 
     # Upper body: lean from the shoulder line, and a damped turn because depth is unsure.
     line = body[:, 11, :2] - body[:, 12, :2]
@@ -157,21 +146,18 @@ def solve(data, sigma=0.9):
         up = unit(gaussian_filter1d(unit(hinge) * weight + unit(usual) * (1 - weight), sigma, axis=0))
         upper_rot, fore_rot = basis(upper, up), basis(fore, up)
 
-        ok = np.zeros(n, bool)
-        hand_q, finger_q = np.tile([0.0, 0, 0, 1], (n, 1)), {}
-        for i, f in enumerate(frames):
-            if not f[side] or f[side]["score"] < 0.5:
-                continue
-            p = np.array(f[side]["world"]) * [1, -1, -1] * (MIRROR if flip else 1)
-            hand, fingers = solve_hand(p)
-            rel = fore_rot[i].inv() * hand
-            if rel.magnitude() > np.radians(178):
-                continue
-            ok[i] = True
-            hand_q[i] = rel.as_quat()
-            for k, r in fingers.items():
-                finger_q.setdefault(k, np.tile([0.0, 0, 0, 1], (n, 1)))[i] = r.as_quat()
-        rel = steady_rot(hand_q, ok, sigma)
+        # Hands: agree with all trackers at once. Frames where the 3D tracker saw the hand give the first guess.
+        ok = np.array([bool(f[side]) for f in frames])
+        solid = np.array([np.array(f[side]["world"]) * [1, -1, -1] * (MIRROR if flip else 1) if f[side]
+                          else np.zeros((21, 3)) for f in frames])
+        guess = np.tile([0.0, 0, 0, 1], (n, 1))
+        for i in np.flatnonzero(ok):
+            guess[i] = (fore_rot[i].inv() * palm_of(solid[i])).as_quat()
+        start = fore_rot * steady_rot(guess, ok, 2.0)
+        views = np.array([views_of(f, side, scale, flip) for f in frames])
+        hand = fit_hand(views, solid, ok, fore_rot.as_matrix(), start.as_matrix(), ok)
+        rel = fore_rot.inv() * R.from_matrix(hand["palm"])
+        report[side] = hand
 
         # Turning the palm is done by the forearm. Give it most of the twist, the wrist the rest.
         q = rel.as_quat()
@@ -181,8 +167,8 @@ def solve(data, sigma=0.9):
         solved = {"UpperArm": torso.inv() * upper_rot,
                   "LowerArm": upper_rot.inv() * fore_rot * fore_twist,
                   "Hand": fore_twist.inv() * rel}
-        for k, v in finger_q.items():
-            solved[k] = steady_rot(v, ok, sigma)
+        for k, v in hand["joints"].items():
+            solved[k] = R.from_matrix(v)
         for k, r in solved.items():
             q = r.as_quat() * ([1, -1, -1, 1] if flip else [1, 1, 1, 1])
             bones[side + k] = R.from_quat(q)
@@ -204,8 +190,8 @@ def solve(data, sigma=0.9):
             if q[i] @ q[i - 1] < 0:
                 q[i] = -q[i]
         out[name] = q.round(4).tolist()
-    return {"version": 1, "fps": data["fps"], "count": n, "thumbRest": THUMB_REST.round(4).tolist(),
-            "bones": out, "face": face, "points": {k: v.round(3).tolist() for k, v in points.items()}}
+    motion = {"version": 1, "fps": data["fps"], "count": n, "bones": out, "face": face, "points": {k: v.round(3).tolist() for k, v in points.items()}}
+    return motion, report
 
 
 if __name__ == "__main__":
@@ -215,7 +201,9 @@ if __name__ == "__main__":
     a.add_argument("--source", required=True, help="who signed it and the licence, kept with the motion")
     a.add_argument("--says", default="", help="what is being signed")
     a = a.parse_args()
-    motion = solve(json.load(open(a.tracked)))
+    motion, report = solve(json.load(open(a.tracked)))
     motion["source"], motion["says"] = a.source, a.says
     json.dump(motion, open(a.out, "w"), separators=(",", ":"))
+    miss = {k: round(float(np.nanmedian(v["miss"])), 3) for k, v in report.items()}
+    print(f"typical miss in shoulder widths: {miss}")
     print(f"{a.out}: {motion['count']} frames, {len(motion['bones'])} joints, {len(motion['face'])} face values")
