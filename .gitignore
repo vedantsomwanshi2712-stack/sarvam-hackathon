@@ -12,3 +12,10 @@ __pycache__/
 recordings/
 
 .DS_Store
+
+# signing: videos, tracked people and downloaded models
+*.mov
+*.mp4
+*.webm
+*.task
+signing/private/
