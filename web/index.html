@@ -16,68 +16,71 @@
 
 <section id="setup" aria-labelledby="setup-title">
   <header>
-    <h1 id="setup-title" tabindex="-1">Practise your interview, at your pace</h1>
-    <p>Kiran asks you interview questions and listens to what you say. You will never be cut off for pausing. Your turn ends only when you say so.</p>
+    <h1 id="setup-title" tabindex="-1" data-t>Practise your interview, at your pace</h1>
+    <p data-t>Kiran asks you interview questions and listens to what you say. You will never be cut off for pausing. Your turn ends only when you say so.</p>
   </header>
   <form id="setup-form">
-    <label class="field" for="language">Language
+    <label class="field" for="language"><span data-t>Language</span>
       <select id="language" name="language"></select>
     </label>
     <fieldset>
-      <legend>What would help you?</legend>
-      <p class="hint">Pick the closest one. You can change any setting below.</p>
+      <legend data-t>What would help you?</legend>
+      <p class="hint" data-t>Pick the closest one. You can change any setting below.</p>
       <div id="setups" class="choices"></div>
     </fieldset>
     <fieldset>
-      <legend>What do you want to practise?</legend>
+      <legend data-t>What do you want to practise?</legend>
       <div class="choices two">
-        <label class="choice"><input type="radio" name="practice" value="all" checked><span><b>A whole interview</b>Five questions, about 10 minutes.</span></label>
-        <label class="choice"><input type="radio" name="practice" value="hard"><span><b>Only the hard moments</b>Being asked about your disability, and asking for support.</span></label>
+        <label class="choice"><input type="radio" name="practice" value="all" checked><span><b data-t>A whole interview</b><span data-t>Five questions, about 10 minutes.</span></span></label>
+        <label class="choice"><input type="radio" name="practice" value="hard"><span><b data-t>Only the hard moments</b><span data-t>Being asked about your disability, and asking for support.</span></span></label>
+        <label class="choice" id="signed-choice" hidden><input type="radio" name="practice" value="signed"><span><b data-t>An interview in sign language</b><span data-t>Kiran signs the questions in Indian Sign Language. Follow-up questions are in writing.</span></span></label>
       </div>
     </fieldset>
     <details id="settings-box">
-      <summary>Change settings</summary>
+      <summary data-t>Change settings</summary>
       <div id="settings" class="settings"></div>
     </details>
-    <button class="main" type="submit">Start</button>
+    <button class="main" type="submit" data-t>Start</button>
     <p id="setup-error" class="error" role="alert"></p>
-    <p class="hint">Your voice and answers are sent to Sarvam AI to turn into text and to reply. This site does not save them. It forgets the interview within an hour.</p>
+    <p class="hint" data-t>Your voice and answers are sent to Sarvam AI to turn into text and to reply. This site does not save them. It forgets the interview within an hour.</p>
   </form>
 </section>
 
 <section id="interview" aria-label="Interview" hidden>
+  <h1 class="only-read-aloud" data-t>Interview practice coach</h1>
   <div id="stage" aria-hidden="true"></div>
   <div id="talk">
     <p id="step"></p>
     <div id="captions"></div>
     <p id="status" role="status"></p>
     <div id="meter" aria-hidden="true"><i></i></div>
-    <label for="answer">Your answer</label>
+    <label for="answer" data-t>Your answer</label>
     <textarea id="answer" rows="4" maxlength="6000"></textarea>
     <p id="tip" class="hint"></p>
     <div class="buttons">
-      <button id="done" class="main" type="button">I'm done</button>
-      <button id="mic" type="button">Speak</button>
+      <button id="done" class="main" type="button" data-t>I'm done</button>
+      <button id="mic" type="button" data-t>Speak</button>
     </div>
     <div class="buttons small">
-      <button id="again" type="button">Say it again</button>
-      <button id="skip" type="button">Skip this question</button>
-      <button id="captions-toggle" type="button" aria-pressed="true">Captions</button>
-      <button id="voice-toggle" type="button" aria-pressed="true">Voice</button>
-      <label class="pace">Speed <select id="pace"></select></label>
-      <button id="end" type="button">End interview</button>
+      <button id="again" type="button" data-t>Say it again</button>
+      <button id="skip" type="button" data-t>Skip this question</button>
+      <button id="captions-toggle" type="button" aria-pressed="true" data-t>Captions</button>
+      <button id="voice-toggle" type="button" aria-pressed="true" data-t>Voice</button>
+      <label class="pace"><span data-t>Speed</span> <select id="pace"></select></label>
+      <button id="end" type="button" data-t>End interview</button>
     </div>
     <p id="error" class="error" role="alert"></p>
   </div>
 </section>
 
 <section id="notes" aria-labelledby="notes-title" hidden>
-  <h1 id="notes-title" tabindex="-1">Your notes</h1>
-  <p>These are about what you said, never about how you said it.</p>
+  <h1 id="notes-title" tabindex="-1" data-t>Your notes</h1>
+  <p data-t>These are about what you said, never about how you said it.</p>
   <div id="notes-list"></div>
+  <p id="notes-error" class="error" role="alert"></p>
   <div class="buttons">
-    <button id="restart" class="main" type="button">Practise again</button>
-    <button id="print" type="button">Print or save</button>
+    <button id="restart" class="main" type="button" data-t>Practise again</button>
+    <button id="print" type="button" data-t>Print or save</button>
   </div>
 </section>
 

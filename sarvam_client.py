@@ -14,6 +14,7 @@ from sarvamai.play import save
 load_dotenv(Path(__file__).parent / ".env")
 
 _client = None
+RETRY = {"max_retries": 4}  # when Sarvam says "too many requests", wait and try again
 
 
 def client():
@@ -36,6 +37,7 @@ def think(prompt, system="Answer clearly and briefly.", effort="low", **options)
         ],
         reasoning_effort=effort,
         **options,
+        request_options=RETRY,
     )
     return reply.choices[0].message.content
 
@@ -63,6 +65,7 @@ def speak_bytes(text, language, speaker, pace=1.0):
         pace=pace,
         enable_preprocessing=True,
         output_audio_codec="mp3",
+        request_options=RETRY,
     )
     return base64.b64decode(reply.audios[0])
 
@@ -74,6 +77,7 @@ def listen_bytes(wav, language):
         model="saaras:v4",
         mode="transcribe",
         language_code=language,
+        request_options=RETRY,
     )
     return result.transcript or ""
 
@@ -96,6 +100,6 @@ def listen(filename, mode="transcribe", language="unknown"):
 def decide(state, questions):
     """Prism: a situation and some questions in, answers with probabilities out."""
     result = client().decisions.create(
-        model="sarvam-prism", state=state, questions=questions
+        model="sarvam-prism", state=state, questions=questions, request_options=RETRY
     )
     return result.answers

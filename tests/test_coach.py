@@ -2,7 +2,11 @@
 
     python -m unittest discover tests
 """
+import json
+import re
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from coach import brain
@@ -27,7 +31,7 @@ class EndingATurn(unittest.TestCase):
             self.assertTrue(brain.ends_turn(language["done"], code)[0], code)
 
 
-class TheInterview(unittest.TestCase):
+class InterviewCase(unittest.TestCase):
     def setUp(self):
         for target, value in (
             ("in_language", lambda text, *_: text),
@@ -43,6 +47,8 @@ class TheInterview(unittest.TestCase):
         with patch.object(brain, "check", return_value=result):
             return self.interview.answer(text)
 
+
+class TheInterview(InterviewCase):
     def test_it_asks_about_what_is_missing_then_moves_on(self):
         lines = self.reply("I study", judged(background=0.9, strength=0.1, goal=0.2))
         self.assertEqual([x["text"] for x in lines], ["about strength"])
@@ -72,6 +78,74 @@ class TheInterview(unittest.TestCase):
             lines = self.reply("Skip", judged("skip"))
         self.assertTrue(lines[-1]["finished"])
         self.assertFalse(any(self.interview.answers.values()))
+
+
+class HardMoments(unittest.TestCase):
+    def test_each_setup_gets_its_own_and_a_whole_interview_stays_at_five(self):
+        general = ["manage-with-disability", "ask-for-support"]
+        for setup in brain.SETUPS["setups"]:
+            order = Interview("en-IN", practice="hard", setup=setup["id"]).order
+            self.assertEqual(order[:2], general)
+            self.assertEqual(len(order), 2 if setup["id"] == "none" else 4, setup["id"])
+            self.assertEqual(len(Interview("en-IN", setup=setup["id"]).order), 5)
+
+
+class SignedQuestions(unittest.TestCase):
+    def test_a_sign_nobody_checked_is_never_shown(self):
+        with tempfile.TemporaryDirectory() as folder:
+            clips = Path(folder) / "web" / "signing" / "clips"
+            clips.mkdir(parents=True)
+            (clips / "index.json").write_text('[{"id": "salary", "checked": true}, {"id": "shifts", "checked": false}]')
+            with patch.object(brain, "CONTENT", Path(folder) / "content"), patch.dict("os.environ", {"SHOW_UNCHECKED_SIGNS": ""}):
+                interview = Interview("en-IN", practice="signed")
+        self.assertEqual(interview.order, ["signed-salary"])
+
+
+class PractisingAgain(InterviewCase):
+    def test_a_second_answer_goes_back_to_the_notes(self):
+        self.reply("I study", judged(background=0.9, strength=0.9, goal=0.9))
+        lines = self.interview.try_again("introduce-yourself")
+        self.assertEqual((lines[0]["question"], lines[0]["steps"]), ("introduce-yourself", 1))
+        lines = self.reply("I study accounts", judged(background=0.9))
+        self.assertTrue(lines[-1]["finished"])
+        self.assertEqual(self.interview.answers["introduce-yourself"], "I study")
+        self.assertEqual(self.interview.tries["introduce-yourself"][0], "I study accounts")
+
+    def test_notes_are_written_once_and_the_change_is_added(self):
+        self.reply("I study", judged(background=0.9, strength=0.9, goal=0.9))
+        note = {"came_through": "You study.", "quote": "", "add_next": "Say why.", "try_saying": ""}
+        with patch.object(brain, "write_note", return_value=note) as write:
+            self.interview.notes()
+            self.interview.try_again("introduce-yourself")
+            self.reply("I study accounts", judged(background=0.9))
+            with patch.object(brain, "write_change", return_value="You said what you study."):
+                again = self.interview.notes()[0]["again"]
+        self.assertEqual(write.call_count, 1)
+        self.assertEqual(again, {"answer": "I study accounts", "change": "You said what you study."})
+
+    def test_changing_your_mind_keeps_the_old_notes(self):
+        self.reply("I study", judged(background=0.9, strength=0.9, goal=0.9))
+        self.interview.try_again("introduce-yourself")
+        self.assertTrue(self.reply("Skip", judged("skip"))[-1]["finished"])
+        self.assertEqual(self.interview.tries, {})
+
+
+class TheWordsOnScreen(unittest.TestCase):
+    def test_every_language_has_every_line_with_its_blanks(self):
+        root = brain.CONTENT.parent
+        screen = json.loads((brain.CONTENT / "words" / "en-IN.json").read_text(encoding="utf-8"))["screen"]
+        page = (root / "web" / "index.html").read_text(encoding="utf-8")
+        needed = set(screen) | set(re.findall(r"data-t>([^<]+)<", page))
+        needed |= {s[k] for s in brain.SETUPS["setups"] for k in ("name", "about")}
+        needed |= {q[k] for q in brain.SCRIPT["questions"] for k in ("ask", "easy")}
+        needed |= {brain.SCRIPT[k] for k in ("greeting", "hard_greeting", "closing", "skip", "thanks", "tried")}
+        for code in set(brain.LANGUAGES) - {"en-IN"}:
+            words = brain.WORDS[code]
+            self.assertEqual(needed - set(words), set(), code)
+            for english, said in words.items():
+                self.assertEqual(sorted(re.findall(r"{.*?}", english)), sorted(re.findall(r"{.*?}", said)), (code, english))
+                self.assertRegex(said, "[\u0900-\u0dff]", (code, english))
+            self.assertEqual(words["I'm done"], brain.LANGUAGES[code]["done"])
 
 
 class TheNotes(unittest.TestCase):

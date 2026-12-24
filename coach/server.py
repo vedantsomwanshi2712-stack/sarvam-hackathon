@@ -7,6 +7,7 @@ import time
 from datetime import date
 from pathlib import Path
 from threading import Lock
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
@@ -74,7 +75,12 @@ def find(interview_id):
 class Start(BaseModel):
     language: str
     easy: bool = False
-    only_hard: bool = False
+    practice: Literal["all", "hard", "signed"] = "all"
+    setup: str = "none"
+
+
+class Again(BaseModel):
+    question: str
 
 
 class Answer(BaseModel):
@@ -84,15 +90,23 @@ class Answer(BaseModel):
 @app.get("/api/options")
 def options():
     languages = [{"code": k, **{x: v[x] for x in ("name", "own", "done")}} for k, v in brain.LANGUAGES.items()]
-    return {"languages": languages, **brain.SETUPS}
+    return {"languages": languages, "signed": bool(brain.signed_clips()), **brain.SETUPS}
+
+
+@app.get("/api/words/{language}")
+def words(language: str):
+    """The screen in another language."""
+    return brain.WORDS.get(language, {})
 
 
 @app.post("/api/interviews")
 def start(body: Start):
     if body.language not in brain.LANGUAGES:
         raise HTTPException(400, "That language is not available yet.")
+    if body.practice == "signed" and not brain.signed_clips():
+        raise HTTPException(400, "There is nothing to say here.")
     Budget.check()
-    interview = Interview(body.language, body.easy, body.only_hard)
+    interview = Interview(body.language, body.easy, body.practice, body.setup)
     lines = interview.start()
     Budget.add(0.05)
     with lock:
@@ -124,6 +138,16 @@ def answer(interview_id: str, body: Answer):
     lines = interview.answer(body.text)
     Budget.add(0.05)
     return {"lines": lines}
+
+
+@app.post("/api/interviews/{interview_id}/again")
+def again(interview_id: str, body: Again):
+    """Practise one answered question again."""
+    interview = find(interview_id)
+    if not interview.answers.get(body.question):
+        raise HTTPException(404, "There is nothing to say here.")
+    Budget.check()
+    return {"lines": interview.try_again(body.question)}
 
 
 @app.get("/api/interviews/{interview_id}/voice/{line}")

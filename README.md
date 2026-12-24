@@ -10,8 +10,15 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 2. Kiran, a cartoon interviewer, asks a question aloud with captions.
 3. You speak or type. Kiran picks up on what you said and asks about what is missing.
 4. At the end you get notes: what came through, your own words that worked, and one thing to add.
+5. You can try a question again. The notes then show what your new answer says that the first did not.
 
 **Example.** You say "I managed the college fest." Prism sees that the result is missing, so Sarvam 105B asks what happened in the end.
+
+## Practising the hard moments
+
+You can practise only the difficult parts: being asked about your disability, asking for support, and two moments matched to your setup. Kiran says the awkward thing a real interviewer might say, and you practise your reply.
+
+**Example.** With the Deaf setup, Kiran says "We did not arrange an interpreter today. Shall we just begin?" If you only say "that is fine", Kiran asks what would help you follow the interview.
 
 ## Why your turn ends only when you say so
 
@@ -25,7 +32,7 @@ The notes follow the same idea. They are only about what you said. Prism checks 
 |---|---|---|
 | Saaras | `saaras:v4` | Turning spoken answers into text |
 | Prism | `sarvam-prism` | Checking what an answer covered, whether the person wants to repeat, skip or stop, and whether what Kiran says and writes is fair |
-| Sarvam 105B | `sarvam-105b` | Reacting, asking follow-ups, writing notes and translating the questions |
+| Sarvam 105B | `sarvam-105b` | Reacting, asking follow-ups, writing notes and translating the screens |
 | Bulbul | `bulbul:v4-flash` | The interviewer's voice |
 
 ## Setup
@@ -45,11 +52,16 @@ Open http://localhost:8000 in Chrome.
 
 Run the tests, which need no key: `python -m unittest discover tests`. To check how Prism sorts sample replies and catches unfair lines, run `python -m tests.check_prism` (needs a key).
 
+## Put it online for free
+
+`render.yaml` sets up [Render](https://render.com)'s free plan: choose New, then Blueprint, pick this repo and paste your Sarvam key when asked. The site stops for the day after spending `DAILY_RUPEES`, so strangers cannot use up the credits. The free plan sleeps after 15 idle minutes, takes about a minute to wake, and forgets running interviews when it sleeps.
+
 ## Where things are
 
 | Path | What it is |
 |---|---|
 | `content/` | The questions, setups and languages. Change these without touching code. |
+| `content/words/` | Every line on screen in each language. `python tools/translate_words.py` fills in missing lines, and leaves a language alone once a native speaker has checked it. |
 | `coach/` | The interviewer's thinking and the web server |
 | `web/` | The screens and the microphone |
 | `web/character/` | [Kiran, the shared 3D character](web/character/README.md) |
@@ -58,9 +70,9 @@ Run the tests, which need no key: `python -m unittest discover tests`. To check 
 ## Not finished yet
 
 - The interview questions are placeholders until a job coach has reviewed them.
-- Buttons and instructions are in English only.
-- Translations and the "I'm done" phrases need a check by native speakers.
+- Translations of the screens, the words used for disabilities (`content/words/terms.json`) and the "I'm done" phrases still need a check by native speakers.
 - No disabled person has tested it yet.
+- The signed interview stays hidden until a deaf person or a signer has checked the clips. To try it while testing, start the app with `SHOW_UNCHECKED_SIGNS=1`.
 
 ## Privacy
 

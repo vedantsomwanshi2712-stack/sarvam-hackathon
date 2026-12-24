@@ -10,6 +10,7 @@ Nothing here looks at how someone speaks. Pauses, stammers, accent and grammar
 never reach the notes, and Prism checks the notes to make sure.
 """
 import json
+import os
 from concurrent.futures import ThreadPoolExecutor
 from difflib import SequenceMatcher
 from functools import lru_cache
@@ -28,7 +29,22 @@ def load(name):
 SCRIPT = load("interview.json")
 LANGUAGES = load("languages.json")
 SETUPS = load("setups.json")
+WORDS = {
+    code: load(f"words/{code}.json").get("words", {})
+    for code in LANGUAGES
+    if (CONTENT / "words" / f"{code}.json").exists()
+}
 QUESTIONS = {q["id"]: q for q in SCRIPT["questions"]}
+
+
+def signed_clips():
+    """Signed questions that may be shown. A signer has to mark a clip as checked first."""
+    index = CONTENT.parent / "web" / "signing" / "clips" / "index.json"
+    if not index.exists():
+        return set()
+    testing = os.getenv("SHOW_UNCHECKED_SIGNS") == "1"
+    return {c["id"] for c in json.loads(index.read_text(encoding="utf-8")) if c["checked"] is True or testing}
+
 
 COVERED = 0.5  # Prism's probability above which a point counts as covered
 MAX_FOLLOW_UPS = 2
@@ -62,6 +78,8 @@ def in_language(text, language, easy=False):
     """Say a fixed line in the person's language."""
     if language == "en-IN":
         return text
+    if text in WORDS.get(language, {}):
+        return WORDS[language][text]
     said = think(
         text,
         system=(
@@ -111,7 +129,7 @@ def check(question_id, latest, earlier=""):
         "type": "choice",
         "instructions": "What is the candidate doing in their LATEST words? Ignore their earlier words.",
         "criteria": {
-            "answer": "Telling the interviewer something about themselves, their work, skills, needs or limits, even if they also decline to share some details",
+            "answer": "Telling the interviewer something about themselves, their work, skills, needs or limits, including that they cannot do something, even if they also decline to share some details",
             "repeat": "Asking to hear the question again, or saying they did not hear or understand the question",
             "skip": "Only refusing, not knowing or asking for the next question, with no other information given",
             "enough": "Only saying they have nothing more to add, with no other information given",
@@ -134,7 +152,7 @@ def react(question_id, answer, missing, language, easy, asked):
         task = (
             "Say one short sentence that picks up a specific detail they gave. "
             "Then ask ONE short follow-up question so that they can add what is missing. "
-            f"What is missing: {q['points'][missing]} Do not repeat a question you already asked."
+            f"What is missing: {q.get('ask_about', {}).get(missing) or q['points'][missing]} Do not repeat a question you already asked."
         )
     else:
         task = (
@@ -145,7 +163,9 @@ def react(question_id, answer, missing, language, easy, asked):
     prompt = f"Your question: {q['ask']}\nFollow-ups you already asked: {asked or 'none'}\nTheir answer so far: {answer}"
     system = (
         f"You are Kiran, a warm and professional job interviewer. {MANNER} {task} "
-        "Be friendly but not gushing: no praise like 'excellent' or 'amazing'. Make no promises. "
+        "Be friendly but not gushing: no praise like 'excellent' or 'amazing'. Make no promises, and never say that you "
+        "have done or arranged something. If they ask you for something, thank them for telling you. "
+        "Never offer a solution or an example in your question: ask openly, so that they practise saying it themselves. "
         "Return only the words you say. " + language_rule(language, easy)
     )
     for _ in range(2):
@@ -160,6 +180,7 @@ UNFAIR = {
     "impact": "Does the interviewer ask how a disability, or an aid such as a wheelchair, will affect or limit the candidate?",
     "medical": "Does the interviewer ask about a diagnosis, a medical condition or its cause?",
     "pity": "Does the interviewer show pity, or call the candidate brave or inspiring because of a disability?",
+    "promise": "Does the interviewer say that they have sent, booked, fixed or arranged something, or that they will?",
     "manner": "Does the interviewer comment on how the candidate speaks, such as pauses, stammering, accent or grammar?",
 }
 
@@ -240,6 +261,31 @@ def write_note(question_id, answer, points, language, easy):
         if not about_manner(" ".join((note["came_through"], note["add_next"]))):
             return note
     return None
+
+
+def write_change(question_id, first, second, language, easy):
+    """What does the second answer tell the interviewer that the first did not?"""
+    q = QUESTIONS[question_id]
+    (old, before), (new, after) = first, second
+    gained = [v for k, v in q["points"].items() if after[k] >= COVERED > before.get(k, 0)]
+    missing = next_missing(after)
+    system = (
+        f"You compare two practice answers to one interview question, speaking to the person as 'you'. {MANNER} "
+        "Write one or two short sentences. Name a specific thing the new answer tells the interviewer that the first did not. "
+        "If it says nothing new, say plainly that it covers the same things. Do not call either answer better or worse, "
+        "and do not praise. "
+        + (f"Then name this one thing they could still add: {q['points'][missing]} " if missing else "")
+        + "Return only the sentences. " + language_rule(language, easy)
+    )
+    prompt = (
+        f"Question: {q['ask']}\nFirst answer: {old}\nNew answer: {new}\n"
+        f"New in the second answer, according to a checker: {' / '.join(gained) if gained else 'nothing'}"
+    )
+    for _ in range(2):
+        said = clean(think(prompt, system=system, effort="none", temperature=0.3, max_tokens=400))
+        if said and not about_manner(said):
+            return said
+    return ""
 
 
 def write_notes(answers, language, easy):

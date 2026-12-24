@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Character, REST, curl, light } from './character/character.js';
 
+let signs; // the signing player, loaded only when a question is signed
 const smile = (n) => ({ mouthSmileLeft: n, mouthSmileRight: n });
 const hands = {
   ...REST,
@@ -25,12 +26,21 @@ export async function showFace(stage, calm) {
   renderer.shadowMap.enabled = true;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   stage.append(renderer.domElement);
+  let signer = null;
   const fit = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
     camera.aspect = w / h;
-    camera.position.set(0, 1.5, Math.max(1.75, 1.55 / camera.aspect));
-    camera.lookAt(0, 1.47, 0);
+    // signing needs room: hands go from the hips to above the head and past the shoulders
+    if (signer) {
+      const away = 2.35 * Math.max(1, 1 / camera.aspect);
+      const middle = 0.84 + away * Math.tan(THREE.MathUtils.degToRad(13)); // the picture starts just above the end of the body
+      camera.position.set(0, middle, away);
+      camera.lookAt(0, middle, 0);
+    } else {
+      camera.position.set(0, 1.5, Math.max(1.75, 1.55 / camera.aspect));
+      camera.lookAt(0, 1.47, 0);
+    }
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
   };
@@ -44,7 +54,7 @@ export async function showFace(stage, calm) {
     timer.update();
     const dt = Math.min(timer.getDelta(), 0.1);
     if (level) kiran.mouth(level());
-    kiran.update(dt);
+    if (signer) signer.update(dt); else kiran.update(dt);
     if (nod > 0) {
       kiran.bones.head.rotateX(Math.sin((1 - nod) * Math.PI * 4) * 0.022);
       nod = Math.max(0, nod - dt / 0.9);
@@ -55,5 +65,13 @@ export async function showFace(stage, calm) {
     mood(name) { const [pose, look] = MOODS[name]; kiran.pose(calm && name === 'speaking' ? REST : pose); kiran.express(look); },
     talk(getLevel) { level = getLevel; if (!getLevel) kiran.mouth(0); },
     nod() { if (!calm) nod = 1; },
+    async sign(name) {
+      signs ??= await import('./signing/motion.js');
+      const clip = await signs.loadClip(name);
+      signer ??= new signs.Signer(kiran); // keep the wide view for the rest of the interview
+      fit();
+      await signer.play(clip);
+    },
+    stopSigning() { signer?.stop(); },
   };
 }
