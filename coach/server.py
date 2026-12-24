@@ -177,4 +177,13 @@ def forget(interview_id: str):
     return {"forgotten": True}
 
 
+@app.middleware("http")
+async def remember_big_files(request, call_next):
+    """The character and the 3D library rarely change, so a phone downloads them once a day at most."""
+    reply = await call_next(request)
+    if request.url.path.startswith(("/vendor/", "/character/character.glb")) and reply.status_code == 200:
+        reply.headers["Cache-Control"] = "public, max-age=86400"
+    return reply
+
+
 app.mount("/", StaticFiles(directory=Path(__file__).resolve().parents[1] / "web", html=True))
