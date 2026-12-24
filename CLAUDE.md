@@ -1,6 +1,6 @@
 # What I'm building
 
-An interview practice coach for job seekers with disabilities in India. My entry for the Sarvam Year-End Hackathon, and I want to win it.
+An interview practice coach for job seekers with disabilities in India. My entry for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), run by Sarvam AI, and I want to win it. That page has the tracks, scoring and rules.
 
 How you build it is up to you. This is what I want and what's been agreed.
 
@@ -31,6 +31,7 @@ A cartoonish figure that signs 4 or 5 set interview questions in Indian Sign Lan
 - The signs come from real signers or real sign language data, not made up. Sign language has its own grammar, so joining single words isn't enough.
 - A deaf person or a signer checks it before it's shown to anyone.
 - Understanding a candidate's own signing isn't for this week.
+- It uses the same character as the voice interview, so design that character with this in mind.
 - It runs in the background and must not hold up the voice interview.
 
 ## Good to know
