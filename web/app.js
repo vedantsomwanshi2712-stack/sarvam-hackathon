@@ -120,6 +120,7 @@ $('setup-form').onsubmit = async (event) => {
       language: code, setup: chosen.id, easy: settings.easy, practice: new FormData($('setup-form')).get('practice'),
     });
     talk = { id, language: options.languages.find((l) => l.code === code), clips: Promise.resolve(), turn: 0, lines: [] };
+    $('interview').classList.toggle('signed', lines.some((l) => l.clip));
     $('captions').replaceChildren();
     for (const part of ['captions', 'answer']) $(part).lang = code;
     $('pace').value = settings.pace;

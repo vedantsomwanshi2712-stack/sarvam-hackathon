@@ -149,9 +149,11 @@ def react(question_id, answer, missing, language, easy, asked):
     """105B: respond to what was said, and ask about one missing thing if needed."""
     q = QUESTIONS[question_id]
     if missing:
+        # a very short answer has no detail to pick up, and Kiran would end up quoting Kiran
         task = (
-            "Say one short sentence that picks up a specific detail they gave. "
-            "Then ask ONE short follow-up question so that they can add what is missing. "
+            ("Say only a question, without repeating what was said. " if len(answer.split()) < 8
+             else "Say one short sentence that picks up a specific detail from the candidate's answer. ")
+            + "Ask ONE short follow-up question so that they can add what is missing. "
             f"What is missing: {q.get('ask_about', {}).get(missing) or q['points'][missing]} Do not repeat a question you already asked."
         )
     else:
@@ -160,11 +162,12 @@ def react(question_id, answer, missing, language, easy, asked):
             "matters in a job. Do not just repeat their words back, and do not claim results they did not mention. "
             "Do not ask anything, and do not mention a next question."
         )
-    prompt = f"Your question: {q['ask']}\nFollow-ups you already asked: {asked or 'none'}\nTheir answer so far: {answer}"
+    prompt = f"You (Kiran) said: {q['ask']}\nFollow-ups you already asked: {asked or 'none'}\nThe candidate answered: {answer}"
     system = (
         f"You are Kiran, a warm and professional job interviewer. {MANNER} {task} "
         "Be friendly but not gushing: no praise like 'excellent' or 'amazing'. Make no promises, and never say that you "
         "have done or arranged something. If they ask you for something, thank them for telling you. "
+        "Never say that the candidate said something that you said yourself. "
         "Never offer a solution or an example in your question: ask openly, so that they practise saying it themselves. "
         "Return only the words you say. " + language_rule(language, easy)
     )
