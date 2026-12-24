@@ -1,0 +1,36 @@
+# Indian Sign Language: real data found (checked 25 December 2026)
+
+Rule for this work: every sign comes from a real signer. Nothing is made up, and full questions are never built by joining single words.
+
+## Closest match: EnAble India interview videos
+
+EnAble India has a set of 13 videos on interview preparation, made for Deaf job seekers and signed in Indian Sign Language.
+Page: https://www.enableacademy.org/subcategory6-2/
+
+| Question | Video | Where the question is signed |
+|---|---|---|
+| Are you ready to work in shifts? | https://youtu.be/qgR8t69bHn0 | about 0:29 to 0:35, facing the camera |
+| Why do you want a job? | https://youtu.be/TB3rs13qnmg | about 0:26 to 0:32, facing the camera |
+| Why do you want to work in this company? | https://youtu.be/qo7zFmUwtuU | about 0:30 to 0:35, facing the camera |
+| How much salary do you want? | https://youtu.be/2q77CrqmWv8 | about 0:29 to 0:33, facing the camera |
+| Tell me about yourself | https://youtu.be/7PYmEqA6aOM | about 0:56 and 1:46, by an interpreter who is small in the shot |
+
+Times come from still frames and the on-screen subtitles. A signer has not confirmed them.
+
+Permission: the site's terms say content can't be copied, changed or published without the owner's consent. They also mention CC BY-NC-SA 4.0, but for content that users submit. Treat the videos as reference only until EnAble India says yes.
+
+## Research datasets
+
+| Dataset | What it has | Licence and access | Use to us |
+|---|---|---|---|
+| [iSign](https://huggingface.co/datasets/Exploration-Lab/iSign) | About 118,000 video and English pairs, with body and hand points | CC BY-NC-SA 4.0, non-commercial, no re-sharing; sign in and fill a form | Best base for a later signing tool. Mostly education and news, and the pairing is partly automatic. Not opened yet |
+| [ISL-CSLTR](https://data.mendeley.com/datasets/kcmpdxky7p/1) | 700 videos of 100 sentences, 7 signers | CC BY 4.0, open | Free to reuse, but its authors describe only two signers as native |
+| [INCLUDE](https://zenodo.org/records/4010759) | 4,287 videos of 263 single words | CC BY 4.0, open, 57 GB | Single words only, so not enough for questions |
+
+No free, ready-made 3D motion data for Indian Sign Language turned up.
+
+## What the face and head must do
+
+Question words such as WHY usually come at the end of the sentence, though they can also come first or at both ends. The eyebrows and head carry part of the question. Published studies disagree on whether the eyebrows go up or pull together, so copy the signer and don't set a rule.
+
+Sources: [Kulshreshtha, position of question signs](https://www.idgs.uni-hamburg.de/forschung/tagungen/expressing-emotions-in-sign-languages/programm/programm-pdfs/kulshreshtha---the-effect-of-emotional-state-on-the-position-of-wh.pdf); [Kulshreshtha 2020](https://doi.org/10.31009/FEAST.i3.03) (search summary only, the paper would not open).
