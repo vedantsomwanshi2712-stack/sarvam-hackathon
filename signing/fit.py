@@ -137,8 +137,10 @@ def fit_hand(views, solid, solid_ok, forearm, start, start_ok, steps=500):
     with torch.no_grad():
         r = six_to_matrix(palm)
         rots = joint_rotations(fingers, thumb)
-        flat = pose_hand(offsets, r, rots)[..., :2] * size.exp() + where[:, None]
+        shape3d = pose_hand(offsets, r, rots)
+        flat = shape3d[..., :2] * size.exp() + where[:, None]
         miss = torch.where(sure > 0.35, ((flat[:, None] - xy) ** 2).sum(-1).sqrt(), torch.nan)
         miss = torch.nanmedian(miss.reshape(n, -1), 1).values
-    return {"wrist": where.detach().numpy(), "palm": r.numpy(), "joints": {k: v.numpy() for k, v in rots.items()},
+    # "metres" is the character's own hand: 21 points around the wrist, at its real size.
+    return {"metres": shape3d.numpy(), "wrist": where.detach().numpy(), "palm": r.numpy(), "joints": {k: v.numpy() for k, v in rots.items()},
             "size": float(size.detach().exp()), "flat": flat.numpy(), "miss": miss.numpy()}

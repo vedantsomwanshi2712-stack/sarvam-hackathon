@@ -15,7 +15,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d, median_filter
 from scipy.spatial.transform import Rotation as R
 
-from fit import fit_hand
+from fit import character_offsets, fit_hand
 
 MIRROR = np.array([-1.0, 1.0, 1.0])
 
@@ -79,10 +79,78 @@ def arm_points(body, world, side_ids, scale, flip):
     return out * (MIRROR if flip else 1)
 
 
+def fade(x, low, high):
+    x = np.clip((x - low) / (high - low), 0, 1)
+    return x * x * (3 - 2 * x)
+
+
+class Build:
+    """The character's own measurements, in units of its shoulder width."""
+    o = character_offsets()
+    width = 2 * (o["leftShoulder"][0] + o["leftUpperArm"][0])
+    upper, fore = o["leftLowerArm"][0] / width, o["leftHand"][0] / width
+    neck = np.array([0, 0.045, 0]) / width            # from between the shoulders up to the neck joint
+    head = o["head"] / width                          # neck joint to head joint
+    mouth = np.array([0, 0.064, 0.09]) / width        # head joint to mouth
+    skull = np.array([0, 0.12, -0.005]) / width       # head joint to the middle of the head
+    skull_size = np.array([0.10, 0.13, 0.115]) / width
+
+
+def elbow_axis(upper, fore, sigma):
+    """The line the elbow bends about. A straight arm doesn't show it, so nearly straight
+    frames borrow it from bent frames nearby, and only then from a usual one."""
+    hinge = -np.cross(upper, fore)
+    usual = np.cross([0.0, 0.0, 1.0], upper) + [0, 0.1, 0]
+    return unit(gaussian_filter1d(hinge, sigma, axis=0) + 0.4 * gaussian_filter1d(hinge, 6.0, axis=0) + 0.03 * usual)
+
+
+def reach(target, elbow_was, upper, fore):
+    """Bend an arm so the wrist lands on target, keeping the elbow on the side it was on."""
+    far = np.linalg.norm(target, axis=1, keepdims=True)
+    d = np.clip(far, abs(upper - fore) + 0.12, (upper + fore) * 0.995)
+    way = target / np.maximum(far, 1e-6)
+    along = (upper**2 - fore**2 + d**2) / (2 * d)
+    out = elbow_was - (elbow_was * way).sum(1, keepdims=True) * way
+    # A straight arm shows no elbow direction, so lean on "down and a little back" there.
+    # Not made unit length until after smoothing, so frames that show the elbow clearly count for more.
+    out = gaussian_filter1d(out + 0.03 * np.array([0.3, -1.0, -0.2]), 2.0, axis=0)
+    out = unit(out - (out * way).sum(1, keepdims=True) * way)
+    elbow = way * along + out * np.sqrt(np.maximum(upper**2 - along**2, 0))
+    return elbow, way * d
+
+
+def resting_arm():
+    """The character's own relaxed arm (left), the same pose as REST in character.js."""
+    turn = lambda x, y, z: R.from_euler("ZYX", [z, y, x], degrees=True).as_quat()
+    out = {"UpperArm": turn(8, 0, -72), "LowerArm": turn(0, -18, 0), "Hand": turn(0, 0, 0)}
+    c = 0.22
+    for f in ("Index", "Middle", "Ring", "Little"):
+        for joint, most in (("Proximal", 82), ("Intermediate", 98), ("Distal", 62)):
+            out[f + joint] = turn(0, 0, -most * c)
+    out["ThumbMetacarpal"] = turn(48 * c, 22 * c, -6 * c)
+    out["ThumbProximal"], out["ThumbDistal"] = turn(0, 42 * c, 0), turn(0, 52 * c, 0)
+    return out
+
+
+def ease_between(a, b, w):
+    """Rotations a turned towards the single rotation b, by w (0 to 1) in each frame."""
+    q = (a.inv() * R.from_quat(b)).as_quat()
+    for i in range(1, len(q)):  # keep going round the same way, or a half-turn flips in one frame
+        if q[i] @ q[i - 1] < 0:
+            q[i] = -q[i]
+    if (w > 0.5).any() and np.median(q[w > 0.5, 3]) < 0:
+        q = -q
+    angle = 2 * np.arctan2(np.linalg.norm(q[:, :3], axis=1), q[:, 3])
+    return a * R.from_rotvec(unit(q[:, :3]) * (angle * w)[:, None])
+
+
 def palm_of(p):
     """Which way a hand faces, from its 21 points (left-hand convention)."""
     along = unit(p[[5, 9, 13]].mean(0) - p[0])
     return basis(along, np.cross(p[5] - p[17], along))
+
+
+RESTING = resting_arm()
 
 
 def views_of(frame, side, scale, flip):
@@ -96,7 +164,7 @@ def views_of(frame, side, scale, flip):
     return out
 
 
-def solve(data, sigma=0.9):
+def solve(data, sigma=0.9, start=None, end=None):
     frames = data["frames"]
     n = len(frames)
     have = np.array([f["body"] is not None for f in frames])
@@ -110,7 +178,7 @@ def solve(data, sigma=0.9):
     body[..., :2] = steady(body[..., :2], sigma * 0.8)
     world = steady(world, sigma * 1.5)
     scale = np.percentile(np.linalg.norm(body[:, 11, :2] - body[:, 12, :2], axis=1), 80)
-    bones, report = {}, {}
+    bones, report, lowered = {}, {}, {}
 
     # Upper body: lean from the shoulder line, and a damped turn because depth is unsure.
     line = body[:, 11, :2] - body[:, 12, :2]
@@ -131,19 +199,23 @@ def solve(data, sigma=0.9):
     bones["neck"] = R.from_rotvec(local.as_rotvec() * 0.4)
     bones["head"] = bones["neck"].inv() * local
 
-    points = {"nose": body[:, 0, :2] * [1, -1] / scale}
+    # Where the mouth is, on the signer and on the character. A sign made at the chin must
+    # land on the character's chin, even though the character has a taller face.
+    middle = (body[:, 11, :2] + body[:, 12, :2]) / 2
+    signer_mouth = (body[:, [9, 10], :2].mean(1) - middle) * [1, -1] / scale
+    neck_rot = chest * bones["neck"]
+    head_joint = chest.apply(Build.neck) + neck_rot.apply(Build.head)
+    head_rot = neck_rot * bones["head"]
+    mouth, skull = head_joint + head_rot.apply(Build.mouth), head_joint + head_rot.apply(Build.skull)
+    face_shift = mouth[:, :2] - signer_mouth
+
     for side, ids in (("left", (11, 13, 15)), ("right", (12, 14, 16))):
         flip = side == "right"
         arm = arm_points(body, world, ids, scale, flip)
-        points[side] = arm * (MIRROR if flip else 1)
         torso = chest if not flip else R.from_quat(chest.as_quat() * [1, -1, -1, 1])
         upper, fore = unit(arm[:, 1] - arm[:, 0]), unit(arm[:, 2] - arm[:, 1])
 
-        # The elbow is a hinge. When the arm is straight the hinge can't be seen, so use a usual one.
-        hinge = -np.cross(upper, fore)
-        usual = np.cross([0.0, 0.0, 1.0], upper)
-        weight = np.clip(np.linalg.norm(hinge, axis=1, keepdims=True) / 0.5, 0, 1)
-        up = unit(gaussian_filter1d(unit(hinge) * weight + unit(usual) * (1 - weight), sigma, axis=0))
+        up = elbow_axis(upper, fore, sigma)
         upper_rot, fore_rot = basis(upper, up), basis(fore, up)
 
         # Hands: agree with all trackers at once. Frames where the 3D tracker saw the hand give the first guess.
@@ -153,23 +225,50 @@ def solve(data, sigma=0.9):
         guess = np.tile([0.0, 0, 0, 1], (n, 1))
         for i in np.flatnonzero(ok):
             guess[i] = (fore_rot[i].inv() * palm_of(solid[i])).as_quat()
-        start = fore_rot * steady_rot(guess, ok, 2.0)
+        palm_guess = fore_rot * steady_rot(guess, ok, 2.0)
         views = np.array([views_of(f, side, scale, flip) for f in frames])
-        hand = fit_hand(views, solid, ok, fore_rot.as_matrix(), start.as_matrix(), ok)
-        rel = fore_rot.inv() * R.from_matrix(hand["palm"])
+        hand = fit_hand(views, solid, ok, fore_rot.as_matrix(), palm_guess.as_matrix(), ok)
         report[side] = hand
 
-        # Turning the palm is done by the forearm. Give it most of the twist, the wrist the rest.
+        # Now move from the signer's proportions to the character's: put the character's hand
+        # where the signer's hand was, then bend the arm to reach it.
+        side_x = MIRROR[:2] if flip else np.ones(2)
+        own = hand["metres"] / Build.width
+        centre = own[:, [0, 5, 9, 13, 17]].mean(1)
+        seen = hand["flat"][:, [0, 5, 9, 13, 17]].mean(1) - middle * [1, -1] / scale * side_x
+        near_face = fade(seen[:, 1], -0.05, 0.30)[:, None]
+        goal = np.column_stack([seen + near_face * face_shift * side_x, arm[:, 2, 2] + centre[:, 2]])
+        wrist = goal - centre
+        # Keep fingers out of the head: push the hand forward until every point is in front of it.
+        about = own + wrist[:, None] - (skull * (MIRROR if flip else 1))[:, None]
+        inside = 1 - (about[..., 0] / Build.skull_size[0]) ** 2 - (about[..., 1] / Build.skull_size[1]) ** 2
+        surface = Build.skull_size[2] * np.sqrt(np.maximum(inside, 0))
+        push = np.where(inside > 0, surface + 0.05 - about[..., 2], 0).max(1).clip(0, 0.6)
+        wrist[:, 2] += np.maximum(gaussian_filter1d(push, 1.5), 0)
+        shoulder = torso.apply([0.5, 0, 0])
+        elbow, wrist = reach(wrist - shoulder, arm[:, 1] - arm[:, 0], Build.upper, Build.fore)
+        upper, fore = unit(elbow), unit(wrist - elbow)
+        up = elbow_axis(upper, fore, sigma)
+        upper_rot, fore_rot = basis(upper, up), basis(fore, up)
+        rel = fore_rot.inv() * R.from_matrix(hand["palm"])
+
+        # Turning the palm is done by the forearm. Share the twist between them so the wrist doesn't pinch.
         q = rel.as_quat()
         twist = 2 * np.arctan2(q[:, 0], q[:, 3])
         twist = np.unwrap((twist + np.pi) % (2 * np.pi) - np.pi)
-        fore_twist = R.from_rotvec(np.outer(twist * 0.7, [1, 0, 0]))
+        fore_twist = R.from_rotvec(np.outer(twist * 0.55, [1, 0, 0]))
         solved = {"UpperArm": torso.inv() * upper_rot,
                   "LowerArm": upper_rot.inv() * fore_rot * fore_twist,
                   "Hand": fore_twist.inv() * rel}
         for k, v in hand["joints"].items():
             solved[k] = R.from_matrix(v)
+        # A hand hanging by the hips says nothing and is often out of the picture, so the
+        # trackers guess. Let the character stand relaxed there instead.
+        height = (middle[:, 1] - body[:, ids[2], 1]) / scale
+        down = gaussian_filter1d(1 - fade(height, -1.15, -0.85), 1.5)
+        lowered[side] = down
         for k, r in solved.items():
+            r = ease_between(r, RESTING[k], down)
             q = r.as_quat() * ([1, -1, -1, 1] if flip else [1, 1, 1, 1])
             bones[side + k] = R.from_quat(q)
 
@@ -179,18 +278,30 @@ def solve(data, sigma=0.9):
         for name in next(f["face"] for f in frames if f["face"])["shapes"]:
             raw = np.array([f["face"]["shapes"][name] if f["face"] else 0.0 for f in frames])
             v = steady(fill(raw[:, None], face_ok), sigma)[:, 0]
-            # Take away the signer's resting face, so only real expression is copied.
-            if name.startswith("brow") and (resting & face_ok).sum() >= 3:
-                v = v - np.median(v[resting & face_ok])
+            # Take away how this signer's brows sit when relaxed. Use their calmest moments,
+            # not their resting hands: a question face is often held after the hands drop.
+            if name.startswith("brow"):
+                v = v - np.percentile(v, 10)
             face[name] = np.clip(v, 0, 1).round(3).tolist()
+    # On a turned head the far eye is measured badly, so both eyes close together.
+    for kind in ("eyeBlink", "eyeSquint"):
+        if kind + "Left" in face:
+            both = np.mean([face[kind + "Left"], face[kind + "Right"]], axis=0).round(3).tolist()
+            face[kind + "Left"] = face[kind + "Right"] = both
+    # Keep the signing, plus a moment on each side. The question face is held a little longer.
+    up = np.flatnonzero(np.minimum(lowered["left"], lowered["right"]) < 0.5)
+    first = max(0, int(up[0]) - 5) if start is None else start
+    last = min(n, int(up[-1]) + 13) if end is None else end
+    keep = slice(first, last)
     out = {}
     for name, r in bones.items():
         q = r.as_quat()
         for i in range(1, n):
             if q[i] @ q[i - 1] < 0:
                 q[i] = -q[i]
-        out[name] = q.round(4).tolist()
-    motion = {"version": 1, "fps": data["fps"], "count": n, "bones": out, "face": face, "points": {k: v.round(3).tolist() for k, v in points.items()}}
+        out[name] = q[keep].round(4).tolist()
+    face = {k: v[keep] for k, v in face.items() if max(v[keep]) > 0.02}
+    motion = {"version": 1, "fps": data["fps"], "first": first, "count": last - first, "bones": out, "face": face}
     return motion, report
 
 
@@ -200,8 +311,10 @@ if __name__ == "__main__":
     a.add_argument("out")
     a.add_argument("--source", required=True, help="who signed it and the licence, kept with the motion")
     a.add_argument("--says", default="", help="what is being signed")
+    a.add_argument("--start", type=int, help="first frame to keep, if the automatic trim is wrong")
+    a.add_argument("--end", type=int, help="frame to stop before, if the automatic trim is wrong")
     a = a.parse_args()
-    motion, report = solve(json.load(open(a.tracked)))
+    motion, report = solve(json.load(open(a.tracked)), start=a.start, end=a.end)
     motion["source"], motion["says"] = a.source, a.says
     json.dump(motion, open(a.out, "w"), separators=(",", ":"))
     miss = {k: round(float(np.nanmedian(v["miss"])), 3) for k, v in report.items()}

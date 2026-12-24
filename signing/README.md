@@ -1,0 +1,52 @@
+# How Kiran learns to sign
+
+Kiran copies real signers. Nothing here invents a sign or joins single words into a sentence.
+
+Example: in EnAble India's video, the signer turns both palms up and lowers their eyebrows for "why". The program notes where every finger joint, elbow and eyebrow is, 25 times a second. Kiran then makes the same movement.
+
+**Status:** no Deaf person or signer has checked these clips yet. Every clip says `"checked": false` in `web/signing/clips/index.json`. Change it to `true` only after a signer has said yes to that clip, and don't show unchecked clips to candidates.
+
+## Steps
+
+1. `track.py` watches a video and saves points on the hands, body and face. It saves no picture.
+2. `solve.py` turns those points into joint movements for Kiran, using `fit.py` for the hands.
+3. `web/signing/motion.js` plays the result on Kiran. See it at `web/signing/index.html`.
+
+```
+python signing/track.py question.mov tracked.json --models models
+python signing/solve.py tracked.json web/signing/clips/salary.json --source "who signed it, and the licence" --says "How much salary do you want?"
+```
+
+Then add the clip to `web/signing/clips/index.json`.
+
+## What the program corrects
+
+- **Two trackers.** One is good at open hands and loses fists. The other always finds hands but is flat. The hand that best agrees with both is used.
+- **Kiran's face is taller than a person's.** A sign made at the chin is moved so it lands on Kiran's chin, because the place of a sign is part of its meaning.
+- **Eyebrows and mouth are made stronger**, because Kiran's face moves less than a real one and the face carries the question.
+- **Resting hands** hang at Kiran's sides, because cameras often cut them off.
+
+## Known weak spots
+
+- Fast, blurred fingers are a best guess.
+- "Tell me about yourself" comes from an interpreter who is small in the picture and sits at an angle, so it is the least exact.
+- "Are you ready to work in shifts?" begins with an extra sign before the question. A signer should say whether to keep it.
+
+## Setup
+
+`pip install mediapipe opencv-python numpy scipy torch onnxruntime`
+
+Put these in one folder and pass it as `--models`:
+
+| File | From |
+|---|---|
+| `pose_landmarker_heavy.task`, `hand_landmarker.task`, `face_landmarker.task` | [MediaPipe models](https://ai.google.dev/edge/mediapipe/solutions/vision/holistic_landmarker) |
+| `rtmw3d-x_8xb64_cocktail14-384x288-b0a0eab7_20240626.onnx` | [Soykaf/RTMW3D-x](https://huggingface.co/Soykaf/RTMW3D-x) |
+| `rtmpose-hand.onnx` | [RTMPose](https://github.com/open-mmlab/mmpose/tree/main/projects/rtmpose), hand model, `end2end.onnx` renamed |
+
+Videos and model files stay out of this repo.
+
+## Where the movement comes from
+
+- The six questions: [EnAble India's interview videos](https://www.enableacademy.org/subcategory6-2/). See [sources.md](../docs/sign-language/sources.md) for permission and exact links.
+- The greetings: [INCLUDE](https://zenodo.org/records/4010759), AI4Bharat, CC BY 4.0. Movement extracted from the original videos.

@@ -9,6 +9,10 @@
 import * as THREE from 'three';
 
 const a = new THREE.Quaternion(), b = new THREE.Quaternion();
+// Kiran's face moves less than a real one, and in sign language the face is part of the
+// grammar (brows ask the question). So make the signer's expression bigger, not different.
+const FACE_GAIN = [[/^brow/, 1.9], [/^eyeSquint/, 1.5], [/^(mouth|jaw|nose|cheek)/, 1.3]];
+const gain = (name) => FACE_GAIN.find(([kind]) => kind.test(name))?.[1] ?? 1;
 const EASE = 0.35; // seconds to move into and out of a clip
 
 export async function loadClip(name, base = new URL('./clips/', import.meta.url)) {
@@ -30,7 +34,8 @@ export function poseAt(character, clip, seconds, blend = 1) {
     if (blend < 1) bone.quaternion.slerp(a, blend); else bone.quaternion.copy(a);
   }
   for (const [name, track] of Object.entries(clip.face)) {
-    character.shape(name, (track[i] + (track[j] - track[i]) * mix) * blend);
+    const value = (track[i] + (track[j] - track[i]) * mix) * gain(name);
+    character.shape(name, Math.min(value, 1.5) * blend);
   }
 }
 

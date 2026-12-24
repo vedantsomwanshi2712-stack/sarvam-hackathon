@@ -72,7 +72,7 @@ $('speed').onchange = () => { signer.speed = Number($('speed').value); };
 
 // For checking: open with ?still, then show(clip, seconds) draws one exact moment.
 window.show = (clip, seconds) => { character.auto = false; poseAt(character, clip, seconds); draw(); };
-Object.assign(window, { THREE, character, camera, scene });
+Object.assign(window, { THREE, character, camera, scene, drawNow: draw });
 if (!location.search.includes('still')) {
   const clock = new THREE.Timer();
   renderer.setAnimationLoop(() => { clock.update(); signer.update(Math.min(clock.getDelta(), 0.1)); draw(); });

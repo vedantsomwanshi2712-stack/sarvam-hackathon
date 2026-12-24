@@ -18,4 +18,5 @@ recordings/
 *.mp4
 *.webm
 *.task
+*.onnx
 signing/private/

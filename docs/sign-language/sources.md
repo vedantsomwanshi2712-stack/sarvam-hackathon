@@ -17,7 +17,7 @@ Page: https://www.enableacademy.org/subcategory6-2/
 
 Times come from still frames and the on-screen subtitles. A signer has not confirmed them.
 
-Permission: the site's terms say content can't be copied, changed or published without the owner's consent. They also mention CC BY-NC-SA 4.0, but for content that users submit. Treat the videos as reference only until EnAble India says yes.
+Permission: the site's terms say content can't be copied, changed or published without the owner's consent. On 25 December 2026 the project owner reported that EnAble India and the hackathon organisers both agreed to this use on Discord. A written copy of that agreement still needs to be kept with the submission. Only the movement is used. None of the video is shown or stored here.
 
 ## Research datasets
 
