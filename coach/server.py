@@ -77,6 +77,10 @@ class Start(BaseModel):
     only_hard: bool = False
 
 
+class Again(BaseModel):
+    question: str
+
+
 class Answer(BaseModel):
     text: str = Field(min_length=1, max_length=6000)
 
@@ -85,6 +89,12 @@ class Answer(BaseModel):
 def options():
     languages = [{"code": k, **{x: v[x] for x in ("name", "own", "done")}} for k, v in brain.LANGUAGES.items()]
     return {"languages": languages, **brain.SETUPS}
+
+
+@app.get("/api/words/{language}")
+def words(language: str):
+    """The screen in another language."""
+    return brain.WORDS.get(language, {})
 
 
 @app.post("/api/interviews")
@@ -124,6 +134,16 @@ def answer(interview_id: str, body: Answer):
     lines = interview.answer(body.text)
     Budget.add(0.05)
     return {"lines": lines}
+
+
+@app.post("/api/interviews/{interview_id}/again")
+def again(interview_id: str, body: Again):
+    """Practise one answered question again."""
+    interview = find(interview_id)
+    if not interview.answers.get(body.question):
+        raise HTTPException(404, "There is nothing to say here.")
+    Budget.check()
+    return {"lines": interview.try_again(body.question)}
 
 
 @app.get("/api/interviews/{interview_id}/voice/{line}")

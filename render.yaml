@@ -1,0 +1,18 @@
+# Free hosting on Render: New > Blueprint, pick this repo, then paste SARVAM_API_KEY when asked.
+services:
+  - type: web
+    name: interview-practice-coach
+    runtime: python
+    plan: free
+    region: singapore # the closest to India
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn coach.server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/options
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: SARVAM_API_KEY
+        sync: false # typed in on Render, never kept in this repo
+      - key: DAILY_RUPEES # the site stops for the day after spending this much
+        value: "60"
