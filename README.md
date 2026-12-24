@@ -1,8 +1,32 @@
 # Interview practice coach
 
-Interview practice for job seekers with disabilities, in Indian languages. It never interrupts, and it never grades how you speak.
+Interview practice for job seekers with disabilities, in 11 Indian languages including English. It never cuts you off, and it never grades how you speak.
 
-Built for the Sarvam Year-End Hackathon. Work in progress.
+Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Learn a New Skill track. Work in progress.
+
+## How it works
+
+1. You choose a language and what would help you, such as captions, typing, hands-free or short questions.
+2. Kiran, a cartoon interviewer, asks a question aloud with captions.
+3. You speak or type. Kiran picks up on what you said and asks about what is missing.
+4. At the end you get notes: what came through, your own words that worked, and one thing to add.
+
+**Example.** You say "I managed the college fest." Prism sees that the result is missing, so Sarvam 105B asks what happened in the end.
+
+## Why your turn ends only when you say so
+
+Most voice bots decide you have finished when you go quiet. That cuts off people who stammer, who need time to find words, or who use a speech device. Here a pause never ends a turn. It ends when you press "I'm done" or say a phrase such as "That is my answer".
+
+The notes follow the same idea. They are only about what you said. Prism checks each note, and one that judges how you speak is never shown.
+
+## Sarvam products used
+
+| Product | Model | Used for |
+|---|---|---|
+| Saaras | `saaras:v4` | Turning spoken answers into text |
+| Prism | `sarvam-prism` | Checking what an answer covered, whether the person wants to repeat, skip or stop, and whether a note is fair |
+| Sarvam 105B | `sarvam-105b` | Reacting, asking follow-ups, writing notes and translating the questions |
+| Bulbul | `bulbul:v4-flash` | The interviewer's voice |
 
 ## Setup
 
@@ -13,22 +37,35 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env    # then paste your Sarvam API key into .env
-python try_it.py
+python try_it.py        # checks that all four Sarvam products answer
+uvicorn coach.server:app
 ```
 
-## Sarvam products used
+Open http://localhost:8000 in Chrome.
 
-| Product | Model | Used for |
-|---|---|---|
-| Sarvam 105B | `sarvam-105b` | Reacting to answers and wording the notes |
-| Saaras | `saaras:v4` | Turning spoken answers into text |
-| Bulbul | `bulbul:v4-flash` | The interviewer's voice |
-| Prism | `sarvam-prism` | Checking what an answer covered |
+Run the tests, which need no key: `python -m unittest discover tests`
+
+## Where things are
+
+| Path | What it is |
+|---|---|
+| `content/` | The questions, setups and languages. Change these without touching code. |
+| `coach/` | The interviewer's thinking and the web server |
+| `web/` | The screens and the microphone |
+| `web/character/` | [Kiran, the shared 3D character](web/character/README.md) |
+| `sarvam_client.py` | The only file that talks to Sarvam |
+
+## Not finished yet
+
+- The interview questions are placeholders until a job coach has reviewed them.
+- Buttons and instructions are in English only.
+- Translations and the "I'm done" phrases need a check by native speakers.
+- No disabled person has tested it yet.
+
+## Privacy
+
+Voice and answers go to Sarvam AI to be turned into text and answered. This app keeps an interview in memory only, and forgets it an hour after its last use.
 
 ## Demo
 
 _Live link and demo video go here._
-
-## The character
-
-A cartoon interviewer with full hands and an expressive face, shared by the voice interview and the sign language questions. See [web/character](web/character/README.md).

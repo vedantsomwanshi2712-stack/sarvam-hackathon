@@ -1,0 +1,67 @@
+{
+  "_note": "Everything the interviewer asks lives here, so it can change without touching code. source 'placeholder' means the question was written for testing and a job coach has not reviewed it yet.",
+  "greeting": "Hello, I'm Kiran. I'll ask you a few interview questions. Take all the time you need. I will only move on when you tell me you are done.",
+  "closing": "That was the last question. Thank you for talking with me. Your notes are ready.",
+  "skip": "That's fine, we can leave that one.",
+  "questions": [
+    {
+      "id": "introduce-yourself",
+      "kind": "standard",
+      "source": "placeholder",
+      "ask": "Please tell me a little about yourself.",
+      "easy": "Tell me about yourself. What work or study do you do?",
+      "points": {
+        "background": "Does the answer say what the candidate does now, or what they have studied or worked on?",
+        "strength": "Does the answer name something the candidate is good at or enjoys doing?",
+        "goal": "Does the answer say what kind of work the candidate wants, or why?"
+      }
+    },
+    {
+      "id": "proud-of",
+      "kind": "standard",
+      "source": "placeholder",
+      "ask": "Tell me about something you did that you are proud of.",
+      "easy": "Tell me about one thing you did well.",
+      "points": {
+        "situation": "Does the answer describe one particular event or project, not just a general quality?",
+        "own_part": "Does the answer say what the candidate personally did?",
+        "result": "Does the answer say what happened in the end, or what changed because of it?"
+      }
+    },
+    {
+      "id": "problem-at-work",
+      "kind": "standard",
+      "source": "placeholder",
+      "ask": "Tell me about a time something went wrong. What did you do?",
+      "easy": "Think of a time something went wrong. What did you do?",
+      "points": {
+        "problem": "Does the answer say what went wrong?",
+        "own_part": "Does the answer say what the candidate personally did about it?",
+        "learning": "Does the answer say how it ended or what the candidate learned?"
+      }
+    },
+    {
+      "id": "manage-with-disability",
+      "kind": "hard",
+      "source": "placeholder",
+      "ask": "How will you manage this job with your disability?",
+      "easy": "How will you do this job with your disability?",
+      "points": {
+        "can_do": "Does the answer say how the candidate does the work, or give an example of doing it?",
+        "needs": "Does the answer name something that helps the candidate work well, or say clearly that nothing special is needed?",
+        "boundary": "Does the answer bring the talk back to the job or skills, or politely decline to share private medical details?"
+      }
+    },
+    {
+      "id": "ask-for-support",
+      "kind": "hard",
+      "source": "placeholder",
+      "ask": "Is there anything you need from us to do your best here?",
+      "easy": "What can we do to help you work well?",
+      "points": {
+        "request": "Does the answer ask for one specific thing that would help, or say clearly that nothing is needed?",
+        "reason": "Does the answer say how that would help the candidate do the work?"
+      }
+    }
+  ]
+}

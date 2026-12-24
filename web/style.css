@@ -1,0 +1,77 @@
+:root {
+  --paper: #f3e9da; --card: #fffaf2; --ink: #17222f; --soft: #4b5766;
+  --line: #8b7f6d; --main: #173a56; --go: #b8430f; --focus: #b8430f;
+  --size: 1.125rem;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--size)/1.55 system-ui, "Noto Sans", "Nirmala UI", sans-serif; }
+body.large { --size: 1.5rem; }
+h1 { font-size: 1.8em; line-height: 1.2; margin: 0 0 .4em; text-wrap: balance; }
+p { margin: 0 0 .8em; max-width: 65ch; }
+.hint { color: var(--soft); font-size: .9em; }
+.error { color: #9b1c1c; font-weight: 600; }
+.error:empty { display: none; }
+:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+h1:focus-visible { outline: none; }
+
+#setup, #notes { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+fieldset { border: 0; padding: 0; margin: 0 0 28px; }
+legend, .field { font-weight: 650; padding: 0; margin-bottom: 6px; }
+.field { display: block; margin-bottom: 28px; }
+select, textarea, button { font: inherit; color: inherit; }
+select { min-height: 48px; padding: 0 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); max-width: 100%; }
+.field select { display: block; margin-top: 6px; min-width: min(320px, 100%); }
+.choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15em), 1fr)); gap: 12px; }
+.choice { display: flex; gap: 12px; padding: 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
+.choice b { display: block; }
+.choice span { font-size: .95em; }
+.choice:has(input:checked) { border-color: var(--main); box-shadow: inset 0 0 0 2px var(--main); }
+.choice:has(input:focus-visible) { outline: 4px solid var(--focus); outline-offset: 3px; }
+.choice input:focus-visible { outline: none; }
+input[type=radio], input[type=checkbox] { width: 24px; height: 24px; flex: none; accent-color: var(--main); margin: 1px 0 0; }
+details { margin-bottom: 28px; }
+summary { cursor: pointer; font-weight: 650; padding: 10px 0; }
+.settings { display: grid; gap: 14px; padding: 8px 0; }
+.settings label { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+button { min-height: 48px; padding: 8px 18px; border: 2px solid var(--main); border-radius: 10px; background: var(--card); cursor: pointer; }
+button.main { background: var(--main); color: #fff; font-weight: 650; padding: 12px 28px; min-height: 56px; }
+button:disabled { opacity: .5; cursor: default; }
+#mic[aria-pressed=true] { background: var(--go); border-color: var(--go); color: #fff; }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 16px; align-items: center; }
+.buttons.small { font-size: .9em; gap: 8px; }
+.small button { min-height: 44px; padding: 6px 14px; border-color: var(--line); }
+.small button[aria-pressed=false] { text-decoration: line-through; }
+.pace select { min-height: 44px; }
+
+#interview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100dvh; }
+#stage { position: sticky; top: 0; height: 100dvh; overflow: hidden; }
+#stage canvas { display: block; width: 100%; height: 100%; }
+#talk { padding: 28px 28px 28px 8px; max-width: 720px; align-self: center; width: 100%; }
+#step { color: var(--soft); font-size: .9em; margin-bottom: 4px; }
+#captions { font-size: 1.35em; line-height: 1.45; font-weight: 550; min-height: 4.4em; }
+#captions p { margin: 0 0 .4em; }
+#captions p.past { font-weight: 400; color: var(--soft); font-size: .8em; }
+#status { font-weight: 650; min-height: 1.6em; margin-bottom: 6px; }
+#meter { height: 10px; border-radius: 5px; background: #ddcfb9; margin-bottom: 14px; overflow: hidden; visibility: hidden; }
+#meter.on { visibility: visible; }
+#meter i { display: block; height: 100%; width: 100%; background: var(--go); transform-origin: left; transform: scaleX(0); }
+#talk > label { font-weight: 650; }
+textarea { display: block; width: 100%; margin: 6px 0 8px; padding: 12px; border: 2px solid var(--line); border-radius: 10px; background: #fff; resize: vertical; }
+
+.note { background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 20px; margin: 0 0 18px; }
+.note h2 { font-size: 1.15em; line-height: 1.35; margin: 0 0 .6em; }
+.note h3 { font-size: .9em; margin: 1em 0 .1em; color: var(--soft); font-weight: 650; }
+.note p { margin: 0; }
+.note blockquote { margin: .6em 0 0; padding: 0; font-weight: 600; }
+.note details { margin: 1em 0 0; }
+.note button { margin-top: 1em; }
+.tag { font-size: .85em; font-weight: 650; color: var(--go); }
+
+@media (max-width: 800px) {
+  #interview { grid-template-columns: minmax(0, 1fr); }
+  #stage { height: 38dvh; position: static; }
+  #talk { padding: 8px 18px 28px; align-self: start; }
+}
+@media print { button, details:not([open]) { display: none; } body { background: #fff; } }

@@ -1,0 +1,156 @@
+"""The web server. Keeps the Sarvam key away from the browser.
+
+    uvicorn coach.server:app --reload
+"""
+import os
+import time
+from datetime import date
+from pathlib import Path
+from threading import Lock
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+from sarvamai.core.api_error import ApiError
+
+from sarvam_client import listen_bytes, speak_bytes
+
+from . import brain
+from .interview import Interview
+
+app = FastAPI(title="Interview practice coach")
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+
+KEEP_SECONDS = 60 * 60  # an interview is forgotten an hour after its last use
+MAX_CLIP = 16000 * 2 * 29 + 1000  # Saaras takes up to 30 seconds at a time
+PACES = {"slower": 0.65, "slow": 0.8, "normal": 0.95, "fast": 1.15}
+
+interviews = {}
+lock = Lock()
+
+
+class Budget:
+    """Stops a public link from using up the credits. Prices are Sarvam's, in rupees."""
+
+    limit = float(os.getenv("DAILY_RUPEES", "60"))
+    day = None
+    spent = 0.0
+
+    @classmethod
+    def add(cls, rupees):
+        with lock:
+            if cls.day != date.today():
+                cls.day, cls.spent = date.today(), 0.0
+            cls.spent += rupees
+
+    @classmethod
+    def check(cls):
+        cls.add(0)
+        if cls.spent >= cls.limit:
+            raise HTTPException(503, "Today's free practice limit has been reached. Please come back tomorrow.")
+
+
+@app.exception_handler(ApiError)
+async def sarvam_failed(request, error):
+    print("Sarvam error", error.status_code, str(error.body)[:300])
+    return Response('{"detail":"The AI service did not answer. Please try again."}', 502, media_type="application/json")
+
+
+def find(interview_id):
+    now = time.time()
+    with lock:
+        for key in [k for k, v in interviews.items() if now - v.touched > KEEP_SECONDS]:
+            del interviews[key]
+        interview = interviews.get(interview_id)
+    if not interview:
+        raise HTTPException(404, "This interview has ended. Please start again.")
+    interview.touched = now
+    return interview
+
+
+class Start(BaseModel):
+    language: str
+    easy: bool = False
+    only_hard: bool = False
+
+
+class Answer(BaseModel):
+    text: str = Field(min_length=1, max_length=6000)
+
+
+@app.get("/api/options")
+def options():
+    languages = [{"code": k, **{x: v[x] for x in ("name", "own", "done")}} for k, v in brain.LANGUAGES.items()]
+    return {"languages": languages, **brain.SETUPS}
+
+
+@app.post("/api/interviews")
+def start(body: Start):
+    if body.language not in brain.LANGUAGES:
+        raise HTTPException(400, "That language is not available yet.")
+    Budget.check()
+    interview = Interview(body.language, body.easy, body.only_hard)
+    lines = interview.start()
+    Budget.add(0.05)
+    with lock:
+        interviews[interview.id] = interview
+    return {"id": interview.id, "lines": lines}
+
+
+@app.post("/api/interviews/{interview_id}/listen")
+async def listen(interview_id: str, request: Request):
+    """One stretch of speech in, its words out. A pause never ends the turn."""
+    interview = find(interview_id)
+    Budget.check()
+    wav = b""
+    async for part in request.stream():
+        wav += part
+        if len(wav) > MAX_CLIP:
+            raise HTTPException(413, "That clip is too long.")
+    text = await run_in_threadpool(listen_bytes, wav, interview.language)
+    Budget.add(len(wav) / 32000 / 60 * 0.49)
+    done, text = brain.ends_turn(text.strip(), interview.language)
+    return {"text": text, "done": done}
+
+
+@app.post("/api/interviews/{interview_id}/answer")
+def answer(interview_id: str, body: Answer):
+    interview = find(interview_id)
+    if interview.finished:
+        raise HTTPException(409, "This interview is finished.")
+    lines = interview.answer(body.text)
+    Budget.add(0.05)
+    return {"lines": lines}
+
+
+@app.get("/api/interviews/{interview_id}/voice/{line}")
+def voice(interview_id: str, line: int, pace: str = "normal"):
+    interview = find(interview_id)
+    if not 0 <= line < len(interview.lines) or pace not in PACES:
+        raise HTTPException(404, "There is nothing to say here.")
+    Budget.check()
+    text = interview.lines[line]
+    speaker = brain.LANGUAGES[interview.language]["voice"]
+    sound = speak_bytes(text, interview.language, speaker, PACES[pace])
+    Budget.add(len(text) * 0.002)
+    return Response(sound, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=3600"})
+
+
+@app.post("/api/interviews/{interview_id}/notes")
+def notes(interview_id: str):
+    interview = find(interview_id)
+    Budget.add(0.2)
+    return {"notes": interview.notes()}
+
+
+@app.delete("/api/interviews/{interview_id}")
+def forget(interview_id: str):
+    with lock:
+        interviews.pop(interview_id, None)
+    return {"forgotten": True}
+
+
+app.mount("/", StaticFiles(directory=Path(__file__).resolve().parents[1] / "web", html=True))
