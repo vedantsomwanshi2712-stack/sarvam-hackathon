@@ -30,10 +30,10 @@ You can say no. "No" helps us.
 2. Why do you want a job?
 3. Why do you want to work in this company?
 4. Are you ready to work in shifts? *(There is an extra sign at the start. Keep it or cut it?)*
-5. Are you ready to relocate for work?
+5. Are you ready to relocate for work? *(Look at the left hand, about 2 seconds in. The video is blurred there. Are the fingers right?)*
 6. How much salary do you want?
 7. Why did you leave your last job? *(We cut this from a longer video. Is anything missing?)*
-8. What did you do after you left your last job? *(We cut this from a longer video. Is anything missing?)*
+8. What did you do after you left your last job? *(We cut this from a longer video. Is anything missing? Look at the left hand in the first second. Is it turned the right way?)*
 
 ## Your name
 
