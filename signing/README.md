@@ -21,7 +21,7 @@ Then add the clip to `web/signing/clips/index.json`.
 
 ## What the program corrects
 
-- **Two trackers.** One is good at open hands and loses fists. The other always finds hands but is flat. The hand that best agrees with both is used.
+- **Two trackers.** One is good at open hands and loses fists. The other always finds hands but is flat. The hand that best agrees with both is used. If the 3D one misses a pointing finger that the other sees twice, it is ignored for that finger. Fingertips hidden inside a fist are closed onto the palm.
 - **Kiran's face is taller than a person's.** A sign made at the chin is moved so it lands on Kiran's chin, because the place of a sign is part of its meaning.
 - **Eyebrows and mouth are made stronger**, because Kiran's face moves less than a real one and the face carries the question.
 - **Resting hands** hang at Kiran's sides, because cameras often cut them off.

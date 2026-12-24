@@ -28,6 +28,8 @@ Permission: the site's terms say content can't be copied, changed or published w
 |---|---|---|---|
 | [iSign](https://huggingface.co/datasets/Exploration-Lab/iSign) | About 118,000 video and English pairs, with body and hand points | CC BY-NC-SA 4.0, non-commercial, no re-sharing; sign in and fill a form | Best base for a later signing tool. Mostly education and news, and the pairing is partly automatic. Not opened yet |
 | [ISL-CSLTR](https://data.mendeley.com/datasets/kcmpdxky7p/1) | 700 videos of 100 sentences, 7 signers | CC BY 4.0, open | Free to reuse, but its authors describe only two signers as native |
+| [ISL-Connect](https://arxiv.org/abs/2612.32802) | About 87,000 videos of 500 single words, 15 Deaf signers | CC BY 4.0, open, [on Hugging Face](https://huggingface.co/spaces/bsenselab/ISL-Connect-DataCard) | The best open source of signs by Deaf people. Has "job" and "manager", but no sentences, so it can't make questions. Its authors plan to add sentences later |
+| [ISLRTC course](https://islrtc.nic.in/online-basic-isl-course-in-self-learning-mode/) | Government course in 10 parts, one on conversations in real situations | Free to reproduce, but only after emailing ISLRTC for permission and naming them | The most official source. Not opened, because nobody has asked for permission yet |
 | [INCLUDE](https://zenodo.org/records/4010759) | 4,287 videos of 263 single words | CC BY 4.0, open, 57 GB | Single words only, so not enough for questions |
 
 No free, ready-made 3D motion data for Indian Sign Language turned up.
@@ -42,6 +44,6 @@ Sources: [Kulshreshtha, position of question signs](https://www.idgs.uni-hamburg
 
 Yes, with fixed questions. EnAble India's series covers eight, enough for one full mock interview. Kiran has all eight.
 
-No, for new questions made up during the interview. I found no Indian Sign Language data that is openly licensed, made of full questions and confirmed as signed by native signers. Joining single words would break the grammar. So the coach's follow-up questions stay as text and voice until a signer records more.
+No, for new questions made up during the interview. I found no Indian Sign Language data that is openly licensed, made of full questions and confirmed as signed by native signers. ISL-Connect is open and signed by Deaf people, but has single words only. Joining single words would break the grammar. So the coach's follow-up questions stay as text and voice until a signer records more.
 
 The quickest way to add questions is to film a signer: `signing/track.py` needs only a phone video, facing the camera, from the hips to above the head, in good light.
