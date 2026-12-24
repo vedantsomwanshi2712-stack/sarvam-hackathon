@@ -62,7 +62,7 @@ def language_rule(language, easy):
     name = LANGUAGES[language]["name"]
     rule = f"Write in everyday spoken {name}, in its own script."
     if language != "en-IN":
-        rule += " Keep common English work words that people really use."
+        rule += " Keep common English work words that people really use. Always use the polite form of 'you', never the informal one."
     if easy:
         rule += " Use very short sentences and simple words. One idea in each sentence. No idioms."
     return rule
@@ -70,7 +70,7 @@ def language_rule(language, easy):
 
 def clean(text):
     """Plain text that can be read aloud."""
-    return " ".join((text or "").replace("*", "").replace("#", "").split()).strip('"“” ')
+    return " ".join((text or "").replace("*", "").replace("#", "").replace("।।", "।").split()).strip('"“” ')
 
 
 @lru_cache(maxsize=2000)
@@ -241,7 +241,7 @@ def write_note(question_id, answer, points, language, easy):
         "quote: a few words copied exactly from their answer that worked best. "
         "add_next: one sentence on the single most useful thing to add. If nothing is missing, name one "
         "detail that would make it stronger, such as a number or a short example. "
-        "try_saying: one or two sentences they could say next time, built only from facts they gave, with "
+        "try_saying: only the words they could say next time, as 'I', with no introduction. One or two sentences, built only from facts they gave, with "
         "square brackets where they must fill in their own detail. "
         + language_rule(language, easy)
     )
@@ -268,14 +268,17 @@ def write_change(question_id, first, second, language, easy):
     q = QUESTIONS[question_id]
     (old, before), (new, after) = first, second
     gained = [v for k, v in q["points"].items() if after[k] >= COVERED > before.get(k, 0)]
-    missing = next_missing(after)
+    has_new = bool(gained) or decide(f"First answer: {old}\nNew answer: {new}", {"new": {
+        "type": "noul", "instructions": "Does the new answer give any fact, example or request that is not in the first answer?",
+    }})["new"].noul >= 0.5
     system = (
         f"You compare two practice answers to one interview question, speaking to the person as 'you'. {MANNER} "
-        "Write one or two short sentences. Name a specific thing the new answer tells the interviewer that the first did not. "
-        "If it says nothing new, say plainly that it covers the same things. Do not call either answer better or worse, "
-        "and do not praise. "
-        + (f"Then name this one thing they could still add: {q['points'][missing]} " if missing else "")
-        + "Return only the sentences. " + language_rule(language, easy)
+        "Write one or two short sentences. "
+        + ("Name a specific thing the new answer tells the interviewer that the first did not. " if has_new
+           else "Say plainly that the new answer covers the same things as the first. ")
+        + "Do not call either answer better or worse, "
+        "do not praise, and do not suggest anything. "
+        "Return only the sentences. " + language_rule(language, easy)
     )
     prompt = (
         f"Question: {q['ask']}\nFirst answer: {old}\nNew answer: {new}\n"

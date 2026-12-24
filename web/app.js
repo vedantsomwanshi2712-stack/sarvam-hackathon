@@ -96,6 +96,8 @@ async function begin() {
   const own = options.languages.find((l) => l.code.split('-')[0] === navigator.language.split('-')[0]);
   if (own) $('language').value = own.code;
   await speakLanguage($('language').value);
+  // bring the character while the person is still choosing, unless they are saving data
+  if (!navigator.connection?.saveData) for (const file of ['character/character.glb', 'vendor/three/three.module.js']) fetch(file).catch(() => {});
 }
 
 $('language').onchange = () => speakLanguage($('language').value).catch((e) => { $('setup-error').textContent = t(e.message); });
@@ -227,8 +229,8 @@ function yourTurn() {
   $('tip').textContent = settings.answer === 'speak' && settings.phrase
     ? t('Pauses are fine. When you finish, press "{done}" or say "{phrase}".', { done: t("I'm done"), phrase: talk.language.done })
     : t('Take all the time you need. Press "{done}" when you finish.', { done: t("I'm done") });
-  if (settings.answer === 'type') { status('Your turn. Type your answer.'); $('answer').focus(); }
-  else if (settings.autolisten && !talk.noMic) startListening();
+  if (settings.answer === 'type' || talk.noMic) { status('Your turn. Type your answer.'); $('answer').focus(); }
+  else if (settings.autolisten) startListening();
   else { status('Your turn. Press "{speak}", or type.'); $('mic').focus(); }
 }
 
