@@ -4,7 +4,9 @@
 """
 import json
 import re
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from coach import brain
@@ -82,10 +84,21 @@ class HardMoments(unittest.TestCase):
     def test_each_setup_gets_its_own_and_a_whole_interview_stays_at_five(self):
         general = ["manage-with-disability", "ask-for-support"]
         for setup in brain.SETUPS["setups"]:
-            order = Interview("en-IN", only_hard=True, setup=setup["id"]).order
+            order = Interview("en-IN", practice="hard", setup=setup["id"]).order
             self.assertEqual(order[:2], general)
             self.assertEqual(len(order), 2 if setup["id"] == "none" else 4, setup["id"])
             self.assertEqual(len(Interview("en-IN", setup=setup["id"]).order), 5)
+
+
+class SignedQuestions(unittest.TestCase):
+    def test_a_sign_nobody_checked_is_never_shown(self):
+        with tempfile.TemporaryDirectory() as folder:
+            clips = Path(folder) / "web" / "signing" / "clips"
+            clips.mkdir(parents=True)
+            (clips / "index.json").write_text('[{"id": "salary", "checked": true}, {"id": "shifts", "checked": false}]')
+            with patch.object(brain, "CONTENT", Path(folder) / "content"), patch.dict("os.environ", {"SHOW_UNCHECKED_SIGNS": ""}):
+                interview = Interview("en-IN", practice="signed")
+        self.assertEqual(interview.order, ["signed-salary"])
 
 
 class PractisingAgain(InterviewCase):

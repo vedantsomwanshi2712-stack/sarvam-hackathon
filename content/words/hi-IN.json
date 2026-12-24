@@ -86,6 +86,8 @@
     "What is new this time": "इस बार नया क्या है",
     "Your new answer": "आपका नया जवाब",
     "Practising this question again": "इस सवाल की दोबारा प्रैक्टिस",
+    "An interview in sign language": "सांकेतिक भाषा में इंटरव्यू",
+    "Kiran signs the questions in Indian Sign Language. Follow-up questions are in writing.": "किरण भारतीय सांकेतिक भाषा में सवाल पूछती हैं। आगे के छोटे सवाल लिखकर आते हैं।",
     "No special setup": "कोई खास सेटिंग नहीं",
     "Voice and captions together.": "आवाज़ और कैप्शन दोनों।",
     "Deaf or hard of hearing": "बधिर या कम सुनने वाले",
@@ -133,6 +135,12 @@
     "Tell me about your studies, your last job, your strengths and your plans.": "अपनी पढ़ाई, पिछली नौकरी, अपनी खूबियों और आगे की योजनाओं के बारे में बताइए।",
     "Tell me about your studies, your work and your plans.": "अपनी पढ़ाई, काम और आगे की योजनाओं के बारे में बताइए।",
     "It gets loud and busy here. How will you keep up with your work?": "यहाँ बहुत शोर और भागदौड़ रहती है। आप अपना काम कैसे सँभालेंगे?",
-    "It is loud and busy here. How will you do your work?": "यहाँ शोर और भागदौड़ रहती है। आप अपना काम कैसे करेंगे?"
+    "It is loud and busy here. How will you do your work?": "यहाँ शोर और भागदौड़ रहती है। आप अपना काम कैसे करेंगे?",
+    "Tell me about yourself.": "अपने बारे में बताइए।",
+    "Why do you want a job?": "आप नौकरी क्यों करना चाहते हैं?",
+    "Why do you want to work in this company?": "आप इस कंपनी में काम क्यों करना चाहते हैं?",
+    "How much salary do you want?": "आपको कितना वेतन चाहिए?",
+    "Are you ready to work in shifts?": "क्या आप शिफ़्ट में काम करने के लिए तैयार हैं?",
+    "Are you ready to relocate for work?": "क्या आप काम के लिए दूसरी जगह जाने को तैयार हैं?"
   }
 }

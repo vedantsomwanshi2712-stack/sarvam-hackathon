@@ -86,6 +86,8 @@
     "What is new this time": "ఈసారి కొత్తగా ఏముంది",
     "Your new answer": "మీ కొత్త సమాధానం",
     "Practising this question again": "ఈ ప్రశ్నను మళ్లీ ప్రాక్టీస్ చేస్తున్నారు",
+    "An interview in sign language": "సంకేత భాషలో ఒక ఇంటర్వ్యూ",
+    "Kiran signs the questions in Indian Sign Language. Follow-up questions are in writing.": "కిరణ్ ఇండియన్ సైన్ లాంగ్వేజ్‌లో ప్రశ్నలను సంకేతాల ద్వారా అడుగుతున్నారు. అదనపు ప్రశ్నలు వ్రాతపూర్వకంగా ఉంటాయి.",
     "No special setup": "స్పెషల్ సెటప్ ఏమీ లేదు",
     "Voice and captions together.": "వాయిస్, క్యాప్షన్స్ రెండూ కలిపి.",
     "Deaf or hard of hearing": "బధిరులు లేదా తక్కువ వినిపించేవారు",
@@ -133,6 +135,12 @@
     "Tell me about your studies, your last job, your strengths and your plans.": "మీ చదువు, మీ గత ఉద్యోగం, మీ బలాలు మరియు మీ ప్రణాళికల గురించి నాకు చెప్పండి.",
     "Tell me about your studies, your work and your plans.": "మీ చదువు, మీ పని మరియు మీ ప్రణాళికల గురించి నాకు చెప్పండి.",
     "It gets loud and busy here. How will you keep up with your work?": "ఇక్కడ చాలా శబ్దంగా, రద్దీగా ఉంటుంది. మీరు మీ పనిని ఎలా చక్కబెట్టుకుంటారు?",
-    "It is loud and busy here. How will you do your work?": "ఇక్కడ చాలా శబ్దంగా, రద్దీగా ఉంటుంది. మీరు మీ పనిని ఎలా చేస్తారు?"
+    "It is loud and busy here. How will you do your work?": "ఇక్కడ చాలా శబ్దంగా, రద్దీగా ఉంటుంది. మీరు మీ పనిని ఎలా చేస్తారు?",
+    "Tell me about yourself.": "మీ గురించి చెప్పండి.",
+    "Why do you want a job?": "మీరు ఉద్యోగం ఎందుకు చేయాలనుకుంటున్నారు?",
+    "Why do you want to work in this company?": "ఈ కంపెనీలో పనిచేయాలని మీరు ఎందుకు అనుకుంటున్నారు?",
+    "How much salary do you want?": "మీరు ఎంత జీతం ఆశిస్తున్నారు?",
+    "Are you ready to work in shifts?": "మీరు షిఫ్టులలో పనిచేయడానికి సిద్ధంగా ఉన్నారా?",
+    "Are you ready to relocate for work?": "పని కోసం మీరు వేరే ప్రాంతానికి మారడానికి సిద్ధంగా ఉన్నారా?"
   }
 }

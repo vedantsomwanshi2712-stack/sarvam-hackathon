@@ -6,15 +6,12 @@ from . import brain
 
 
 class Interview:
-    def __init__(self, language, easy=False, only_hard=False, setup=None):
+    def __init__(self, language, easy=False, practice="all", setup=None):
         self.id = secrets.token_urlsafe(16)
         self.language = language
         self.easy = easy
-        self.only_hard = only_hard
-        self.order = [
-            q["id"] for q in brain.SCRIPT["questions"]
-            if (q["kind"] == "hard" and q.get("for", setup) == setup if only_hard else "for" not in q)
-        ]
+        self.practice = practice
+        self.order = [q["id"] for q in brain.SCRIPT["questions"] if self._belongs(q, setup)]
         self.at = 0
         self.follow_ups = []
         self.answers = {q: "" for q in self.order}
@@ -25,6 +22,13 @@ class Interview:
         self.tries = {}  # question id -> (new answer, its points)
         self.written = {}  # notes already written, so asking again is instant
         self.touched = time.time()
+
+    def _belongs(self, q, setup):
+        if self.practice == "signed":
+            return q.get("clip") in brain.signed_clips()
+        if self.practice == "hard":
+            return q["kind"] == "hard" and q.get("for", setup) == setup
+        return "for" not in q and "clip" not in q
 
     @property
     def question(self):
@@ -37,6 +41,7 @@ class Interview:
             "line": len(self.lines) - 1,
             "text": text,
             "question": question,
+            "clip": brain.QUESTIONS[question].get("clip") if question else None,
             "step": 1 if self.trying else self.at + 1,
             "steps": 1 if self.trying else len(self.order),
             "finished": self.finished,
@@ -49,7 +54,7 @@ class Interview:
         return brain.question_text(self.question, self.language, self.easy)
 
     def start(self):
-        hello = ["greeting", "hard_greeting"] if self.only_hard else ["greeting"]
+        hello = ["greeting", "hard_greeting"] if self.practice == "hard" else ["greeting"]
         return [self.say(self._fixed(key)) for key in hello] + [self.say(self._ask(), self.question)]
 
     def try_again(self, question_id):

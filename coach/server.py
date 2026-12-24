@@ -7,6 +7,7 @@ import time
 from datetime import date
 from pathlib import Path
 from threading import Lock
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
@@ -74,7 +75,7 @@ def find(interview_id):
 class Start(BaseModel):
     language: str
     easy: bool = False
-    only_hard: bool = False
+    practice: Literal["all", "hard", "signed"] = "all"
     setup: str = "none"
 
 
@@ -89,7 +90,7 @@ class Answer(BaseModel):
 @app.get("/api/options")
 def options():
     languages = [{"code": k, **{x: v[x] for x in ("name", "own", "done")}} for k, v in brain.LANGUAGES.items()]
-    return {"languages": languages, **brain.SETUPS}
+    return {"languages": languages, "signed": bool(brain.signed_clips()), **brain.SETUPS}
 
 
 @app.get("/api/words/{language}")
@@ -102,8 +103,10 @@ def words(language: str):
 def start(body: Start):
     if body.language not in brain.LANGUAGES:
         raise HTTPException(400, "That language is not available yet.")
+    if body.practice == "signed" and not brain.signed_clips():
+        raise HTTPException(400, "There is nothing to say here.")
     Budget.check()
-    interview = Interview(body.language, body.easy, body.only_hard, body.setup)
+    interview = Interview(body.language, body.easy, body.practice, body.setup)
     lines = interview.start()
     Budget.add(0.05)
     with lock:

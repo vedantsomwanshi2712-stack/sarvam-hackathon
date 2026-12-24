@@ -86,6 +86,8 @@
     "What is new this time": "या वेळी नवीन काय आहे",
     "Your new answer": "तुमचे नवीन उत्तर",
     "Practising this question again": "या प्रश्नाचा पुन्हा सराव करत आहेत",
+    "An interview in sign language": "भारतीय सांकेतिक भाषेतली एक मुलाखत",
+    "Kiran signs the questions in Indian Sign Language. Follow-up questions are in writing.": "किरण भारतीय सांकेतिक भाषेतून प्रश्न विचारते. पुढचे प्रश्न लेखी आहेत.",
     "No special setup": "कोणतीही विशेष तयारी नाही",
     "Voice and captions together.": "आवाज आणि कॅप्शन्स एकत्र.",
     "Deaf or hard of hearing": "कर्णबधिर किंवा कमी ऐकू येणारे",
@@ -133,6 +135,12 @@
     "Tell me about your studies, your last job, your strengths and your plans.": "तुमच्या शिक्षणाबद्दल, मागच्या कामाबद्दल, तुमच्या जमेच्या बाजूंबद्दल आणि तुमच्या योजनांबद्दल मला सांगा.",
     "Tell me about your studies, your work and your plans.": "तुमच्या शिक्षणाबद्दल, तुमच्या कामाबद्दल आणि तुमच्या योजनांबद्दल मला सांगा.",
     "It gets loud and busy here. How will you keep up with your work?": "इथे खूप गोंधळ आणि गर्दी असते. तुम्ही तुमचं काम कसं सांभाळाल?",
-    "It is loud and busy here. How will you do your work?": "इथे खूप गोंधळ आणि गर्दी असते. तुम्ही तुमचं काम कसं कराल?"
+    "It is loud and busy here. How will you do your work?": "इथे खूप गोंधळ आणि गर्दी असते. तुम्ही तुमचं काम कसं कराल?",
+    "Tell me about yourself.": "तुमच्याबद्दल सांगा.",
+    "Why do you want a job?": "तुम्हाला नोकरी का हवी आहे?",
+    "Why do you want to work in this company?": "तुम्हाला या कंपनीत का काम करायचे आहे?",
+    "How much salary do you want?": "तुम्हाला किती पगार हवा आहे?",
+    "Are you ready to work in shifts?": "तुम्ही शिफ्टमध्ये काम करायला तयार आहात का?",
+    "Are you ready to relocate for work?": "कामासाठी तुम्ही दुसरीकडे राहायला जायला तयार आहात का?"
   }
 }

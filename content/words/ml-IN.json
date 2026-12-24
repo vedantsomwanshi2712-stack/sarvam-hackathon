@@ -86,6 +86,8 @@
     "What is new this time": "ഇത്തവണ പുതിയതായി എന്താണുള്ളത്",
     "Your new answer": "നിങ്ങളുടെ പുതിയ ഉത്തരം",
     "Practising this question again": "ഈ ചോദ്യം വീണ്ടും പരിശീലിക്കുന്നു",
+    "An interview in sign language": "ആംഗ്യഭാഷയിലുള്ള ഒരു അഭിമുഖം",
+    "Kiran signs the questions in Indian Sign Language. Follow-up questions are in writing.": "കിരൺ ഇന്ത്യൻ ആംഗ്യഭാഷയിൽ ചോദ്യങ്ങൾ ചോദിക്കുന്നു. തുടർചോദ്യങ്ങൾ എഴുത്തിലൂടെയാണ്.",
     "No special setup": "പ്രത്യേക സെറ്റപ്പൊന്നുമില്ല",
     "Voice and captions together.": "വോയ്‌സും അടിക്കുറിപ്പുകളും ഒരുമിച്ച്.",
     "Deaf or hard of hearing": "ബധിരർ അല്ലെങ്കിൽ കേൾവി കുറഞ്ഞവർ",
@@ -133,6 +135,12 @@
     "Tell me about your studies, your last job, your strengths and your plans.": "നിങ്ങളുടെ പഠനത്തെക്കുറിച്ചും, അവസാനത്തെ ജോലിയെക്കുറിച്ചും, നിങ്ങളുടെ കഴിവുകളെക്കുറിച്ചും, ഭാവി പദ്ധതികളെക്കുറിച്ചും എന്നോട് പറയുക.",
     "Tell me about your studies, your work and your plans.": "നിങ്ങളുടെ പഠനത്തെക്കുറിച്ചും, ജോലിയെക്കുറിച്ചും, ഭാവി പദ്ധതികളെക്കുറിച്ചും എന്നോട് പറയുക.",
     "It gets loud and busy here. How will you keep up with your work?": "ഇവിടെ നല്ല ശബ്ദബഹളവും തിരക്കും ഉണ്ടാകും. നിങ്ങളുടെ ജോലി നിങ്ങൾ എങ്ങനെ ചെയ്തുതീർക്കും?",
-    "It is loud and busy here. How will you do your work?": "ഇവിടെ നല്ല ശബ്ദബഹളവും തിരക്കും ഉണ്ടാകും. നിങ്ങളുടെ ജോലി നിങ്ങൾ എങ്ങനെ ചെയ്യും?"
+    "It is loud and busy here. How will you do your work?": "ഇവിടെ നല്ല ശബ്ദബഹളവും തിരക്കും ഉണ്ടാകും. നിങ്ങളുടെ ജോലി നിങ്ങൾ എങ്ങനെ ചെയ്യും?",
+    "Tell me about yourself.": "നിങ്ങളെക്കുറിച്ച് ഒന്ന് പറയാമോ.",
+    "Why do you want a job?": "നിങ്ങൾക്ക് എന്തിനാണ് ഒരു ജോലി വേണ്ടത്?",
+    "Why do you want to work in this company?": "എന്തുകൊണ്ടാണ് ഈ കമ്പനിയിൽ ജോലി ചെയ്യാൻ ആഗ്രഹിക്കുന്നത്?",
+    "How much salary do you want?": "നിങ്ങൾക്ക് എത്ര ശമ്പളമാണ് വേണ്ടത്?",
+    "Are you ready to work in shifts?": "ഷിഫ്റ്റുകളിൽ ജോലി ചെയ്യാൻ നിങ്ങൾ തയ്യാറാണോ?",
+    "Are you ready to relocate for work?": "ജോലിക്കായി താമസം മാറാൻ നിങ്ങൾ തയ്യാറാണോ?"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "_note": "Everything the interviewer asks lives here, so it can change without touching code. source 'placeholder' means the question was written for testing and a job coach has not reviewed it yet. 'for' means the question is only asked in hard-moment practice, for that setup.",
+  "_note": "Everything the interviewer asks lives here, so it can change without touching code. source 'placeholder' means the question was written for testing and a job coach has not reviewed it yet. 'for' means the question is only asked in hard-moment practice, for that setup. 'clip' means the question is signed: its wording must match the signed clip exactly, so do not edit it.",
   "greeting": "Hello, I'm Kiran. I'll ask you a few interview questions. Take all the time you need. I will only move on when you tell me you are done.",
   "closing": "That was the last question. Thank you for talking with me. Your notes are ready.",
   "skip": "That's fine, we can leave that one.",
@@ -76,6 +76,10 @@
       "points": {
         "request": "Does the candidate ask for something that would let them follow the interview, or say what already works for them?",
         "way_forward": "Does the candidate suggest how to go on, such as another way to talk or another time?"
+      },
+      "ask_about": {
+        "request": "What would let them follow and take part in this interview.",
+        "way_forward": "How they would like to go on today."
       }
     },
     {
@@ -88,6 +92,9 @@
       "points": {
         "can_do": "Does the answer say how the candidate would deal with calls, or how that work could be done another way?",
         "example": "Does the answer give an example, or bring the talk back to what the candidate does well?"
+      },
+      "ask_about": {
+        "can_do": "How they would get this part of the work done."
       }
     },
     {
@@ -100,6 +107,10 @@
       "points": {
         "request": "Does the candidate say what would work for them instead, or how they will fill in the form?",
         "way_forward": "Does the candidate suggest a next step, so that the interview can go on?"
+      },
+      "ask_about": {
+        "request": "What way of giving this information works for them.",
+        "way_forward": "How they would like to go on."
       }
     },
     {
@@ -112,6 +123,9 @@
       "points": {
         "can_do": "Does the answer say how the candidate uses a computer?",
         "example": "Does the answer give an example of work the candidate has done or can do on a computer?"
+      },
+      "ask_about": {
+        "can_do": "How they use a computer."
       }
     },
     {
@@ -140,6 +154,9 @@
       "points": {
         "can_do": "Does the answer say how the candidate talks with customers or other people at work?",
         "example": "Does the answer give an example, or bring the talk back to what the candidate does well?"
+      },
+      "ask_about": {
+        "can_do": "How they talk with people at work."
       }
     },
     {
@@ -152,6 +169,10 @@
       "points": {
         "request": "Does the candidate say plainly what they need, or say that it is not a problem for them?",
         "way_forward": "Does the candidate suggest how to go on, such as another room, a video call or another day?"
+      },
+      "ask_about": {
+        "request": "What they need so that this interview can happen.",
+        "way_forward": "How they would like to go on."
       }
     },
     {
@@ -164,6 +185,9 @@
       "points": {
         "can_do": "Does the answer say how the candidate travels, or what they need in order to travel?",
         "example": "Does the answer give an example, or bring the talk back to the job?"
+      },
+      "ask_about": {
+        "can_do": "What makes a work trip go well for them."
       }
     },
     {
@@ -191,6 +215,83 @@
       "points": {
         "can_do": "Does the answer say how the candidate keeps track of work or stays focused?",
         "request": "Does the answer name something that would help, or say that nothing is needed?"
+      },
+      "ask_about": {
+        "can_do": "How they keep track of their work.",
+        "request": "What helps them work well."
+      }
+    },
+    {
+      "id": "signed-introduce-yourself",
+      "kind": "standard",
+      "clip": "introduce-yourself",
+      "source": "EnAble India's sign language interview videos",
+      "ask": "Tell me about yourself.",
+      "easy": "Tell me about yourself.",
+      "points": {
+        "background": "Does the answer say what the candidate does now, or what they have studied or worked on?",
+        "strength": "Does the answer name something the candidate is good at or enjoys doing?",
+        "goal": "Does the answer say what kind of work the candidate wants, or why?"
+      }
+    },
+    {
+      "id": "signed-why-want-job",
+      "kind": "standard",
+      "clip": "why-want-job",
+      "source": "EnAble India's sign language interview videos",
+      "ask": "Why do you want a job?",
+      "easy": "Why do you want a job?",
+      "points": {
+        "reason": "Does the answer say why the candidate wants a job?",
+        "fit": "Does the answer say what kind of work the candidate wants or is good at?"
+      }
+    },
+    {
+      "id": "signed-why-this-company",
+      "kind": "standard",
+      "clip": "why-this-company",
+      "source": "EnAble India's sign language interview videos",
+      "ask": "Why do you want to work in this company?",
+      "easy": "Why do you want to work in this company?",
+      "points": {
+        "reason": "Does the answer give a reason for choosing this company or this kind of company?",
+        "offer": "Does the answer say what the candidate would bring to it?"
+      }
+    },
+    {
+      "id": "signed-salary",
+      "kind": "standard",
+      "clip": "salary",
+      "source": "EnAble India's sign language interview videos",
+      "ask": "How much salary do you want?",
+      "easy": "How much salary do you want?",
+      "points": {
+        "amount": "Does the answer give an amount, a range, or a polite way of leaving it open?",
+        "reason": "Does the answer give a reason, such as experience, skills or the usual pay for the work?"
+      }
+    },
+    {
+      "id": "signed-shifts",
+      "kind": "standard",
+      "clip": "shifts",
+      "source": "EnAble India's sign language interview videos",
+      "ask": "Are you ready to work in shifts?",
+      "easy": "Are you ready to work in shifts?",
+      "points": {
+        "answer": "Does the answer say clearly whether the candidate can work in shifts?",
+        "conditions": "Does the answer say what makes shifts possible, or which hours suit them, or that any hours are fine?"
+      }
+    },
+    {
+      "id": "signed-relocate",
+      "kind": "standard",
+      "clip": "relocate",
+      "source": "EnAble India's sign language interview videos",
+      "ask": "Are you ready to relocate for work?",
+      "easy": "Are you ready to relocate for work?",
+      "points": {
+        "answer": "Does the answer say clearly whether the candidate can move to another place?",
+        "conditions": "Does the answer say what they would need in order to move, or why they can or cannot?"
       }
     }
   ]
