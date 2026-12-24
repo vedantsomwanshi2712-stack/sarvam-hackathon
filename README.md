@@ -28,3 +28,7 @@ python try_it.py
 ## Demo
 
 _Live link and demo video go here._
+
+## The character
+
+A cartoon interviewer with full hands and an expressive face, shared by the voice interview and the sign language questions. See [web/character](web/character/README.md).

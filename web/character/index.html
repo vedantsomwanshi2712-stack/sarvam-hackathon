@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character check</title>
+<style>
+  body { margin: 0; font: 16px/1.4 system-ui, sans-serif; background: #f3e9da; color: #1b2430; }
+  canvas { display: block; }
+  form { position: fixed; inset: auto 0 0; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; justify-content: center; }
+  button { font: inherit; min-height: 44px; padding: 0 16px; border: 2px solid #1b2430; border-radius: 10px; background: #fffaf2; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 4px solid #c4511d; outline-offset: 2px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<form id="buttons" aria-label="Try a pose or expression"></form>
+<script type="module">
+import * as THREE from 'three';
+import { Character, REST, curl, light } from './character.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#f3e9da');
+light(scene);
+const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.shadowMap.enabled = true;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.prepend(renderer.domElement);
+function fit() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.position.set(0, 1.47, Math.max(2.3, 2.3 / camera.aspect));
+  camera.lookAt(0, 1.43, 0);
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', fit);
+fit();
+
+const both = (f) => ({ ...f('left', 1), ...f('right', -1) });
+const smile = { mouthSmileLeft: 0.7, mouthSmileRight: 0.7, cheekSquintLeft: 0.4, cheekSquintRight: 0.4 };
+export const LOOKS = {
+  Rest: [REST, { mouthSmileLeft: 0.25, mouthSmileRight: 0.25 }],
+  Hello: [{ ...REST, rightUpperArm: [0, 0, 40], rightLowerArm: [0, 0, -118], rightHand: [0, 0, 0], ...curl('right', 0.02) }, { ...smile, jawOpen: 0.3, browOuterUpLeft: 0.5, browOuterUpRight: 0.5 }],
+  Question: [{ ...REST, head: [6, 0, 7] }, { browInnerUp: 0.9, browOuterUpLeft: 0.9, browOuterUpRight: 0.9, eyeWideLeft: 0.6, eyeWideRight: 0.6 }],
+  Thinking: [{ ...REST, head: [-4, 12, -5] }, { browDownLeft: 0.7, browOuterUpRight: 0.7, eyeLookUpLeft: 0.7, eyeLookUpRight: 0.7, eyeLookOutLeft: 0.6, eyeLookInRight: 0.6, mouthLeft: 0.5, mouthPucker: 0.3 }],
+  'T-pose': [{}, {}],
+  Fists: [{ ...REST, ...curl('left', 1), ...curl('right', 1) }, {}],
+};
+const character = await Character.load(scene);
+const show = (name) => { character.pose(LOOKS[name][0]); character.express(LOOKS[name][1]); };
+for (const name of Object.keys(LOOKS)) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = name; b.onclick = () => show(name);
+  document.getElementById('buttons').append(b);
+}
+show('Rest');
+character.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock = new THREE.Timer();
+const frame = () => { clock.update(); character.update(Math.min(clock.getDelta(), 0.1)); renderer.render(scene, camera); };
+renderer.setAnimationLoop(frame);
+Object.assign(window, { THREE, scene, camera, renderer, character, LOOKS, REST, curl, ready: true });
+</script>
+</body>
+</html>
