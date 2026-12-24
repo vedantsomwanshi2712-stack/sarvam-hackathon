@@ -72,7 +72,12 @@ textarea { display: block; width: 100%; margin: 6px 0 8px; padding: 12px; border
 .again h3:focus { outline-offset: 4px; }
 .tag { font-size: .85em; font-weight: 650; color: var(--go); }
 
+/* signing needs width for the arms, not height */
+#interview.signed { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+#interview.signed #stage { height: auto; aspect-ratio: 1.3; max-height: 100dvh; align-self: end; top: auto; bottom: 0; }
+
 @media (max-width: 800px) {
+  #interview.signed { grid-template-columns: minmax(0, 1fr); }
   #interview { grid-template-columns: minmax(0, 1fr); }
   #stage { height: 38dvh; position: static; }
   #talk { padding: 8px 18px 28px; align-self: start; }

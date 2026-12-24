@@ -235,6 +235,30 @@
       }
     },
     {
+      "id": "signed-why-left-job",
+      "kind": "standard",
+      "clip": "why-left-job",
+      "source": "EnAble India's sign language interview videos",
+      "ask": "Why did you leave your last job?",
+      "easy": "Why did you leave your last job?",
+      "points": {
+        "reason": "Does the answer give a reason for leaving, or politely decline to go into it?",
+        "forward": "Does the answer say what the candidate learned or wants next?"
+      }
+    },
+    {
+      "id": "signed-after-last-job",
+      "kind": "standard",
+      "clip": "after-last-job",
+      "source": "EnAble India's sign language interview videos",
+      "ask": "What did you do after you left your last job?",
+      "easy": "What did you do after you left your last job?",
+      "points": {
+        "activity": "Does the answer say what the candidate did in that time, such as study, work, care or rest?",
+        "forward": "Does the answer connect that time to the work they want now?"
+      }
+    },
+    {
       "id": "signed-why-want-job",
       "kind": "standard",
       "clip": "why-want-job",
