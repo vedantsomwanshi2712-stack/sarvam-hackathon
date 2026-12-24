@@ -4,7 +4,7 @@ Kiran copies real signers. Nothing here invents a sign or joins single words int
 
 Example: in EnAble India's video, the signer turns both palms up and lowers their eyebrows for "why". The program notes where every finger joint, elbow and eyebrow is, 25 times a second. Kiran then makes the same movement.
 
-**Status:** no Deaf person or signer has checked these clips yet. Every clip says `"checked": false` in `web/signing/clips/index.json`. Change it to `true` only after a signer has said yes to that clip, and don't show unchecked clips to candidates.
+**Status:** no Deaf person or signer has checked these clips yet. Every clip says `"checked": false` in `web/signing/clips/index.json`. Change it to `true` only after a signer has said yes to that clip ([check sheet](../docs/sign-language/signer-check.md)), and don't show unchecked clips to candidates.
 
 ## Steps
 
@@ -31,6 +31,7 @@ Then add the clip to `web/signing/clips/index.json`.
 - Fast, blurred fingers are a best guess.
 - "Tell me about yourself" comes from an interpreter who is small in the picture and sits at an angle, so it is the least exact.
 - "Are you ready to work in shifts?" begins with an extra sign before the question. A signer should say whether to keep it.
+- "Why did you leave your last job?" and "What did you do after you left your last job?" were cut out of longer explanations. A signer should say whether they start and end in the right place.
 
 ## Setup
 
@@ -48,5 +49,5 @@ Videos and model files stay out of this repo.
 
 ## Where the movement comes from
 
-- The six questions: [EnAble India's interview videos](https://www.enableacademy.org/subcategory6-2/). See [sources.md](../docs/sign-language/sources.md) for permission and exact links.
+- The eight questions: [EnAble India's interview videos](https://www.enableacademy.org/subcategory6-2/). See [sources.md](../docs/sign-language/sources.md) for permission and exact links.
 - The greetings: [INCLUDE](https://zenodo.org/records/4010759), AI4Bharat, CC BY 4.0. Movement extracted from the original videos.

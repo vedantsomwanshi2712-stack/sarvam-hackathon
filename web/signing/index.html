@@ -10,6 +10,7 @@
   h1 { font-size: 1.5rem; margin: 0 0 4px; }
   canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 14px; }
   .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 14px 0; }
+  input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; }
   button, select { font: inherit; min-height: 46px; padding: 0 16px; border-radius: 10px; border: 2px solid #26221d; background: #fff; color: inherit; }
   :focus-visible { outline: 3px solid #b4400f; outline-offset: 2px; }
   #says { font-size: 1.25rem; min-height: 1.5em; margin: 12px 0 0; }
@@ -30,6 +31,7 @@
     <button id="again" type="button">Play</button>
     <button id="pause" type="button">Pause</button>
     <label>Speed <select id="speed"><option value="1">Normal</option><option value="0.5">Half</option><option value="0.25">Quarter</option></select></label>
+    <label><input id="words" type="checkbox" checked> Show the words</label>
   </div>
   <small id="source"></small>
 </main>
@@ -57,7 +59,14 @@ const draw = () => {
 };
 
 const clips = await (await fetch('./clips/index.json')).json();
+// Signers who check a clip watch it before reading what it should say, so the words can be hidden.
+function words() {
+  const show = $('words').checked;
+  $('says').hidden = !show;
+  clips.forEach((c, i) => { $('clip').options[i].text = show ? c.label : `Clip ${i + 1}`; });
+}
 for (const c of clips) $('clip').add(new Option(c.label, c.id));
+$('words').onchange = words;
 async function play() {
   const clip = await loadClip($('clip').value);
   $('says').textContent = clip.says;

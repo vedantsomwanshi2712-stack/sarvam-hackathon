@@ -13,6 +13,9 @@ Page: https://www.enableacademy.org/subcategory6-2/
 | Why do you want a job? | https://youtu.be/TB3rs13qnmg | about 0:26 to 0:32, facing the camera |
 | Why do you want to work in this company? | https://youtu.be/qo7zFmUwtuU | about 0:30 to 0:35, facing the camera |
 | How much salary do you want? | https://youtu.be/2q77CrqmWv8 | about 0:29 to 0:33, facing the camera |
+| Are you ready to relocate? | https://youtu.be/vQDzgdE4aNk | about 0:30 to 0:34, facing the camera |
+| Why did you leave your last job? | https://youtu.be/QrSXlAV7M5U | about 0:33 to 0:39, inside a longer explanation, so where it starts and ends is a guess |
+| What did you do after you left your last job? | https://youtu.be/sRn4n2GEk1M | about 1:03 to 1:08, inside a longer explanation, so where it starts and ends is a guess |
 | Tell me about yourself | https://youtu.be/7PYmEqA6aOM | about 0:56 and 1:46, by an interpreter who is small in the shot |
 
 Times come from still frames and the on-screen subtitles. A signer has not confirmed them.
@@ -34,3 +37,11 @@ No free, ready-made 3D motion data for Indian Sign Language turned up.
 Question words such as WHY usually come at the end of the sentence, though they can also come first or at both ends. The eyebrows and head carry part of the question. Published studies disagree on whether the eyebrows go up or pull together, so copy the signer and don't set a rule.
 
 Sources: [Kulshreshtha, position of question signs](https://www.idgs.uni-hamburg.de/forschung/tagungen/expressing-emotions-in-sign-languages/programm/programm-pdfs/kulshreshtha---the-effect-of-emotional-state-on-the-position-of-wh.pdf); [Kulshreshtha 2020](https://doi.org/10.31009/FEAST.i3.03) (search summary only, the paper would not open).
+
+## Can the whole interview be signed? (checked 25 December 2026)
+
+Yes, with fixed questions. EnAble India's series covers eight, enough for one full mock interview. Kiran has all eight.
+
+No, for new questions made up during the interview. I found no Indian Sign Language data that is openly licensed, made of full questions and confirmed as signed by native signers. Joining single words would break the grammar. So the coach's follow-up questions stay as text and voice until a signer records more.
+
+The quickest way to add questions is to film a signer: `signing/track.py` needs only a phone video, facing the camera, from the hips to above the head, in good light.
