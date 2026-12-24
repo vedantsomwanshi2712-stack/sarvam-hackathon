@@ -1,0 +1,222 @@
+"""Translates every line on the screen, the questions and the setups.
+
+    python tools/translate_words.py            only what is missing
+    python tools/translate_words.py --redo     everything again, except checked lines
+
+Sarvam 105B translates and Prism checks that the meaning is the same. Lines that
+Prism doubts are listed under "_doubtful". When a native speaker has checked a
+language, set "_checked_by_native_speaker" to true, and this script leaves it alone.
+"""
+import json
+import re
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from coach.brain import CONTENT, LANGUAGES, SCRIPT, SETUPS, clean  # noqa: E402
+from sarvam_client import decide, think as ask_105b  # noqa: E402
+
+GAP = 1.3  # seconds between 105B requests, because Sarvam allows 60 a minute
+turn, last = threading.Lock(), [0.0]
+
+
+def think(*args, **options):
+    """Sarvam 105B, slowed down to stay under the request limit."""
+    with turn:
+        time.sleep(max(0, last[0] + GAP - time.monotonic()))
+        last[0] = time.monotonic()
+    return ask_105b(*args, **options)
+
+
+HINTS = {
+    "Speak": "a button: press it to answer by voice",
+    "Type": "a choice: answer with the keyboard",
+    "Voice": "a button that turns the interviewer's voice on or off",
+    "Captions": "a button that turns on-screen text of the speech on or off",
+    "Start": "a button that starts the interview",
+    "I'm done": "a button: I have finished my answer",
+    "Hard moment": "a label for a difficult interview question",
+    "One thing to add": "a heading: one thing you could add to your answer",
+    "What came through": "a heading: what the interviewer understood from your answer",
+    "You could say": "a heading before an example sentence",
+    "Large": "text size", "Normal": "ordinary size or speed", "Fast": "speaking speed",
+    "Kiran is talking": "a status line; Kiran is the interviewer's name",
+    "Finishing your words": "a status line: the app is still turning your last words into text",
+    "Writing your notes": "a status line: the app is now writing feedback notes for you",
+    "Listening. Pauses are fine.": "a status line: the app is listening to you, and you may pause",
+    "Try this question again": "a button: practise answering this same interview question once more",
+    "What is new this time": "a heading: what the second answer adds to the first",
+    "Practising this question again": "a status line: the person is practising one interview question a second time",
+    "Say it again": "a button: Kiran repeats the question",
+    "Your words that worked": "a heading above a quote: the best part of what you said",
+    "Let me end my turn by saying a phrase": "a setting you switch on: 'I can finish by saying a set phrase'",
+    "Let me check my words before they are sent": "a setting you switch on: 'I can check my words before sending'",
+    "Deaf or hard of hearing": "a group name to choose for yourself; use the respectful community term",
+    "Blind or low vision": "a group name to choose for yourself; use the respectful community term",
+    "Speech disability": "a group name to choose for yourself; use the respectful community term",
+    "Physical disability": "a group name to choose for yourself; use the respectful community term",
+}
+TERMS = json.loads((CONTENT / "words" / "terms.json").read_text(encoding="utf-8"))
+GROUPS = [s["name"] for s in SETUPS["setups"]][1:]
+
+
+def by_hand(language):
+    """Lines that are written by people, in content/words/terms.json and languages.json."""
+    fixed = {"I'm done": LANGUAGES[language]["done"]}  # the button and the spoken phrase match
+    if language in TERMS:
+        fixed |= dict(zip(GROUPS, TERMS[language]["groups"]))
+        fixed |= TERMS[language].get("lines", {})
+        fixed["Question {step} of {steps}"] = TERMS[language]["question"] + " {step} / {steps}"
+    return fixed
+
+
+# Short English lines that a translator can misread, said in full.
+CLEARER = {
+    "Finishing your words": "Your last words are being written down.",
+    "Writing your notes": "Your notes are being prepared.",
+    "I have no words yet. Speak or type your answer, or skip this question.":
+        "No words have come in yet. Speak or type your answer, or leave this question.",
+    "I'm done": "My answer is finished",
+    "Hard moment": "Difficult question",
+    "Only the hard moments": "Only the difficult questions",
+    "Being asked about your disability, and asking for support.":
+        "When someone asks about your disability, and when you need to ask for support.",
+    "Your words that worked": "The best part of what you said",
+    "Let me end my turn by saying a phrase": "I can finish my answer by saying a set sentence",
+    "Let me check my words before they are sent": "I can check my words before they are sent",
+    "What came through": "What we understood from your answer",
+    "Type": "By typing", "Speak (you can still type)": "By speaking (you can also type)",
+}
+
+
+def english():
+    screen = json.loads((CONTENT / "words" / "en-IN.json").read_text(encoding="utf-8"))["screen"]
+    setups = [s[k] for s in SETUPS["setups"] for k in ("name", "about")]
+    said = [SCRIPT[k] for k in ("greeting", "closing", "skip", "tried")]
+    said += [q[k] for q in SCRIPT["questions"] for k in ("ask", "easy")]
+    return list(dict.fromkeys(screen + setups + said)), set(said)
+
+
+def rules(language):
+    name = LANGUAGES[language]["name"]
+    return (
+        f"Translate from English into everyday {name}, in its own script. The reader may have a disability "
+        "or little schooling, so use plain, common words. English words that people really use are fine, but spell them "
+        f"in the {name} script. Use the standard polite written form, not slang spellings. "
+        "Address the reader politely as 'you'. Do not guess anyone's gender: reword if the grammar needs one. "
+        "Copy anything in {curly brackets} exactly as it is, and never add brackets or English glosses of your own. "
+        "Kiran, the interviewer, speaks as a woman. "
+        f"For 'disability' always use the word {TERMS.get(language, {}).get('disability', 'that disabled people prefer')}. "
+        "Keep each line about as short as the English. "
+    )
+
+
+def kind(text, said):
+    return "an interviewer says this aloud" if text in said else HINTS.get(text, "text on an app screen")
+
+
+def translate_many(lines, said, language):
+    """Up to 12 lines in one request, because Sarvam allows 60 requests a minute."""
+    ask = {str(i): {"english": CLEARER.get(x, x), "what it is": kind(x, said)} for i, x in enumerate(lines)}
+    shape = {"type": "json_schema", "json_schema": {"name": "lines", "schema": {
+        "type": "object", "properties": {k: {"type": "string"} for k in ask},
+        "required": list(ask), "additionalProperties": False,
+    }}}
+    name = LANGUAGES[language]["name"]
+    system = rules(language) + f"Return JSON with the same keys. Each value is only the {name} translation of that line, never the English."
+    try:
+        reply = json.loads(think(f"Translate each line into {name}:\n" + json.dumps(ask, ensure_ascii=False), system=system, effort="none",
+                                 temperature=0.2, max_tokens=9000, response_format=shape))
+    except (TypeError, ValueError):
+        return {}
+    return {x: clean(reply.get(str(i), "")) for i, x in enumerate(lines)}
+
+
+def translate(text, said, language):
+    system = f"{rules(language)}What it is: {kind(text, said)}. Return only the translation."
+    return clean(think(CLEARER.get(text, text), system=system, effort="none", temperature=0.6, max_tokens=1500))
+
+
+def check_many(pairs):
+    """Prism checks up to 12 translations in one request."""
+    state = "\n\n".join(f"Pair {i}\nEnglish: {CLEARER.get(a, a)}\nTranslation: {b}" for i, (a, b) in enumerate(pairs))
+    answer = decide(state, {str(i): {
+        "type": "noul", "instructions": f"In pair {i}, does the translation mean the same as the English, with nothing important missing or added?",
+    } for i in range(len(pairs))})
+    return [answer[str(i)].noul for i in range(len(pairs))]
+
+
+def same_meaning(text, translated):
+    answer = decide(f"English: {CLEARER.get(text, text)}\nTranslation: {translated}", {"same": {
+        "type": "noul", "instructions": "Does the translation mean the same as the English, with nothing important missing or added?",
+    }})
+    return answer["same"].noul
+
+
+def usable(text, translated):
+    if not re.search(r"[\u0900-\u0dff]", translated or ""):
+        return False  # still in English
+    if re.search(r"[\[\]]|[A-Za-z]{2,}", re.sub(r"\{\w+\}|Sarvam AI|ADHD|\bAI\b", "", translated)):
+        return False  # brackets that were not there, or English left in
+    return set(re.findall(r"\{[^}]*\}?", translated)) == set(re.findall(r"\{[^}]*\}", text))
+
+
+def one(job):
+    """Check a first translation, and try again if it is missing or doubtful."""
+    text, first, score, said, language = job
+    best = first
+    for _ in range(3):
+        if score >= 0.7:
+            break
+        again = translate(text, said, language)
+        if usable(text, again) and (agrees := same_meaning(text, again)) > score:
+            best, score = again, agrees
+    return text, best, score
+
+
+def main():
+    lines, said = english()
+    redo = "--redo" in sys.argv
+    only = [x for x in sys.argv[1:] if x in LANGUAGES]
+    with ThreadPoolExecutor(4) as pool:
+        for language in only or LANGUAGES:
+            if language == "en-IN":
+                continue
+            path = CONTENT / "words" / f"{language}.json"
+            old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+            if old.get("_checked_by_native_speaker"):
+                continue
+            words = {} if redo else old.get("words", {})
+            doubtful = {} if redo else old.get("_doubtful", {})
+            todo = [x for x in lines if x not in words and x not in by_hand(language)]
+            groups = [todo[i:i + 12] for i in range(0, len(todo), 12)]
+            first = {}
+            for part in pool.map(lambda g: translate_many(g, said, language), groups):
+                first.update({k: v for k, v in part.items() if usable(k, v)})
+            pairs = list(first.items())
+            groups = [pairs[i:i + 12] for i in range(0, len(pairs), 12)]
+            scores = [x for part in pool.map(check_many, groups) for x in part]
+            score = {k: x for (k, _), x in zip(pairs, scores)}
+            for text, translated, sure in pool.map(one, [(x, first.get(x), score.get(x, -1.0), said, language) for x in todo]):
+                if translated:
+                    words[text] = translated
+                    if sure < 0.6:
+                        doubtful[text] = round(sure, 2)
+            words |= by_hand(language)
+            doubtful = {k: v for k, v in doubtful.items() if k not in by_hand(language)}
+            for text, translated in words.items():
+                if text[-1] not in ".?!":  # a label, not a sentence
+                    words[text] = translated.rstrip(" .।")
+            path.write_text(json.dumps({
+                "_checked_by_native_speaker": False,
+                "_doubtful": {k: v for k, v in doubtful.items() if k in lines},
+                "words": {k: words[k] for k in lines if k in words},
+            }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            print(language, len(todo), "translated,", len(doubtful), "doubtful,", len(lines) - len(words), "missing", flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -3,6 +3,7 @@
   "greeting": "Hello, I'm Kiran. I'll ask you a few interview questions. Take all the time you need. I will only move on when you tell me you are done.",
   "closing": "That was the last question. Thank you for talking with me. Your notes are ready.",
   "skip": "That's fine, we can leave that one.",
+  "tried": "Thank you. Let's look at your notes again.",
   "questions": [
     {
       "id": "introduce-yourself",

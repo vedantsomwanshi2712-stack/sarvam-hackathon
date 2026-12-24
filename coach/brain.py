@@ -28,6 +28,11 @@ def load(name):
 SCRIPT = load("interview.json")
 LANGUAGES = load("languages.json")
 SETUPS = load("setups.json")
+WORDS = {
+    code: load(f"words/{code}.json").get("words", {})
+    for code in LANGUAGES
+    if (CONTENT / "words" / f"{code}.json").exists()
+}
 QUESTIONS = {q["id"]: q for q in SCRIPT["questions"]}
 
 COVERED = 0.5  # Prism's probability above which a point counts as covered
@@ -62,6 +67,8 @@ def in_language(text, language, easy=False):
     """Say a fixed line in the person's language."""
     if language == "en-IN":
         return text
+    if text in WORDS.get(language, {}):
+        return WORDS[language][text]
     said = think(
         text,
         system=(
@@ -240,6 +247,31 @@ def write_note(question_id, answer, points, language, easy):
         if not about_manner(" ".join((note["came_through"], note["add_next"]))):
             return note
     return None
+
+
+def write_change(question_id, first, second, language, easy):
+    """What does the second answer tell the interviewer that the first did not?"""
+    q = QUESTIONS[question_id]
+    (old, before), (new, after) = first, second
+    gained = [v for k, v in q["points"].items() if after[k] >= COVERED > before.get(k, 0)]
+    missing = next_missing(after)
+    system = (
+        f"You compare two practice answers to one interview question, speaking to the person as 'you'. {MANNER} "
+        "Write one or two short sentences. Name a specific thing the new answer tells the interviewer that the first did not. "
+        "If it says nothing new, say plainly that it covers the same things. Do not call either answer better or worse, "
+        "and do not praise. "
+        + (f"Then name this one thing they could still add: {q['points'][missing]} " if missing else "")
+        + "Return only the sentences. " + language_rule(language, easy)
+    )
+    prompt = (
+        f"Question: {q['ask']}\nFirst answer: {old}\nNew answer: {new}\n"
+        f"New in the second answer, according to a checker: {' / '.join(gained) if gained else 'nothing'}"
+    )
+    for _ in range(2):
+        said = clean(think(prompt, system=system, effort="none", temperature=0.3, max_tokens=400))
+        if said and not about_manner(said):
+            return said
+    return ""
 
 
 def write_notes(answers, language, easy):

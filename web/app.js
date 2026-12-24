@@ -15,8 +15,27 @@ const SETTINGS = {
   calm: 'Less movement on screen',
 };
 
-let options, settings, talk; // talk: the interview that is running
+let options, settings, chosen, talk; // talk: the interview that is running
 let sound, face;
+
+// ------------------------------------------------------------ words on screen
+// The English text is the key. content/words/<language>.json holds the rest.
+
+let words = {};
+const t = (text, fill = {}) => (words[text] ?? text).replace(/\{(\w+)\}/g, (all, name) => fill[name] ?? all);
+
+async function speakLanguage(code) {
+  words = code === 'en-IN' ? {} : await (await call(`api/words/${code}`)).json();
+  document.documentElement.lang = code;
+  for (const e of document.querySelectorAll('[data-t]')) {
+    e.dataset.t ||= e.textContent.trim();
+    e.textContent = t(e.dataset.t);
+  }
+  document.title = t('Interview practice coach');
+  showSetups();
+  showSettings();
+  fillPaces();
+}
 
 const element = (tag, props = {}, ...children) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -39,33 +58,46 @@ function showSettings() {
   $('settings').replaceChildren(...Object.entries(SETTINGS).map(([key, label]) => {
     if (typeof label === 'string') {
       const box = element('input', { type: 'checkbox', checked: settings[key], onchange: () => { settings[key] = box.checked; } });
-      return element('label', {}, box, label);
+      return element('label', {}, box, t(label));
     }
     const list = element('select', { onchange: () => { settings[key] = list.value; applyLook(); } },
-      ...Object.entries(label[1]).map(([value, name]) => element('option', { value, textContent: name })));
+      ...Object.entries(label[1]).map(([value, name]) => element('option', { value, textContent: t(name) })));
     list.value = settings[key];
-    return element('label', {}, label[0], list);
+    return element('label', {}, t(label[0]), list);
   }));
 }
 
 function applyLook() { document.body.classList.toggle('large', settings.text === 'large'); }
 
 function pick(setup) {
+  chosen = setup;
   settings = { ...options.defaults, ...setup.settings };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) settings.calm = true;
   showSettings();
   applyLook();
 }
 
+function showSetups() {
+  $('setups').replaceChildren(...options.setups.map((s) => element('label', { className: 'choice' },
+    element('input', { type: 'radio', name: 'setup', value: s.id, checked: s === chosen, onchange: () => pick(s) }),
+    element('span', {}, element('b', { textContent: t(s.name) }), t(s.about)))));
+}
+
+function fillPaces() {
+  $('pace').replaceChildren(...Object.entries(PACES).map(([value, name]) => element('option', { value, textContent: t(name) })));
+}
+
 async function begin() {
   options = await (await call('api/options')).json();
   $('language').append(...options.languages.map((l) => element('option', { value: l.code, textContent: l.own === l.name ? l.name : `${l.own} (${l.name})` })));
-  $('setups').append(...options.setups.map((s, i) => element('label', { className: 'choice' },
-    element('input', { type: 'radio', name: 'setup', value: s.id, checked: i === 0, onchange: () => pick(s) }),
-    element('span', {}, element('b', { textContent: s.name }), s.about))));
-  $('pace').append(...Object.entries(PACES).map(([value, textContent]) => element('option', { value, textContent })));
   pick(options.setups[0]);
+  // start in the language the browser already uses, when we have it
+  const own = options.languages.find((l) => l.code.split('-')[0] === navigator.language.split('-')[0]);
+  if (own) $('language').value = own.code;
+  await speakLanguage($('language').value);
 }
+
+$('language').onchange = () => speakLanguage($('language').value).catch((e) => { $('setup-error').textContent = t(e.message); });
 
 function show(id) {
   for (const s of ['setup', 'interview', 'notes']) $(s).hidden = s !== id;
@@ -96,7 +128,7 @@ $('setup-form').onsubmit = async (event) => {
         .catch((e) => { console.warn('No 3D here:', e); });
     }
     await kiranSays(lines);
-  } catch (e) { (talk && !$('interview').hidden ? $('error') : $('setup-error')).textContent = e.message; }
+  } catch (e) { (talk && !$('interview').hidden ? $('error') : $('setup-error')).textContent = t(e.message); }
   button.disabled = false;
 };
 
@@ -111,7 +143,7 @@ function toggles() {
 }
 
 const mood = (name) => { talk.mood = name; face.mood(name); };
-const status = (text) => { $('status').textContent = text; };
+const status = (text) => { $('status').textContent = t(text, { done: t("I'm done"), speak: t('Speak') }); };
 
 function beep(high) {
   if (!settings.voice) return;
@@ -156,7 +188,7 @@ async function kiranSays(lines, repeat = false) {
     $('answer').value = '';
   }
   const { step, steps, finished } = lines.at(-1);
-  $('step').textContent = finished ? '' : `Question ${step} of ${steps}`;
+  $('step').textContent = finished ? '' : talk.again ? t('Practising this question again') : t('Question {step} of {steps}', { step, steps });
   const voices = settings.voice ? lines.map((l) => fetchVoice(l.line).catch(() => null)) : [];
   mood('speaking');
   status('Kiran is talking');
@@ -181,11 +213,11 @@ function yourTurn() {
   mood('listening');
   $('mic').hidden = settings.answer === 'type';
   $('tip').textContent = settings.answer === 'speak' && settings.phrase
-    ? `Pauses are fine. When you finish, press "I'm done" or say "${talk.language.done}".`
-    : 'Take all the time you need. Press "I\'m done" when you finish.';
+    ? t('Pauses are fine. When you finish, press "{done}" or say "{phrase}".', { done: t("I'm done"), phrase: talk.language.done })
+    : t('Take all the time you need. Press "{done}" when you finish.', { done: t("I'm done") });
   if (settings.answer === 'type') { status('Your turn. Type your answer.'); $('answer').focus(); }
   else if (settings.autolisten) startListening();
-  else { status('Your turn. Press Speak, or type.'); $('mic').focus(); }
+  else { status('Your turn. Press "{speak}", or type.'); $('mic').focus(); }
 }
 
 function addWords(text) {
@@ -207,7 +239,7 @@ function onClip(blob) {
       if (done && settings.phrase) finishTurn(); // the set phrase
       else if (done) addWords(talk.language.done);
       else if (text) face.nod();
-    } catch (e) { $('error').textContent = `${e.message} Some words may be missing. You can type them.`; }
+    } catch (e) { $('error').textContent = `${t(e.message)} ${t('Some words may be missing. You can type them.')}`; }
   });
 }
 
@@ -217,12 +249,12 @@ async function startListening() {
   talk.ears ??= new Ears(sound, { onClip, onLevel: (n) => { $('meter').firstElementChild.style.transform = `scaleX(${n})`; } });
   try { await talk.ears.start(); } catch {
     talk.ears = null;
-    $('error').textContent = 'The microphone is not available. You can type your answer, or allow the microphone in your browser.';
+    $('error').textContent = t('The microphone is not available. You can type your answer, or allow the microphone in your browser.');
     status('Your turn. Type your answer.');
     return $('answer').focus();
   }
   beep(true);
-  $('mic').textContent = 'Pause listening';
+  $('mic').textContent = t('Pause listening');
   $('mic').setAttribute('aria-pressed', true);
   $('meter').classList.add('on');
   status('Listening. Pauses are fine.');
@@ -231,7 +263,7 @@ async function startListening() {
 function stopListening() {
   if (!talk.ears?.on) return;
   talk.ears.stop();
-  $('mic').textContent = 'Speak';
+  $('mic').textContent = t('Speak');
   $('mic').setAttribute('aria-pressed', false);
   $('meter').classList.remove('on');
 }
@@ -252,7 +284,7 @@ async function finishTurn() {
   const text = $('answer').value.trim();
   if (!text) { status('I have no words yet. Speak or type your answer, or skip this question.'); return; }
   if (settings.review && spoke) {
-    status('Is this what you said? Fix anything, then press "I\'m done" to send it.');
+    status('Is this what you said? Fix anything, then press "{done}" to send it.');
     return $('answer').focus();
   }
   send(text);
@@ -267,16 +299,16 @@ async function send(text) {
     const { lines } = await post(`api/interviews/${talk.id}/answer`, { text });
     if (turn === talk?.turn) await kiranSays(lines);
   } catch (e) {
-    $('error').textContent = e.message;
+    $('error').textContent = t(e.message);
     busy(false); // the answer is still in the box
     mood('listening');
-    status('Your answer was not sent. Press "I\'m done" to try again.');
+    status('Your answer was not sent. Press "{done}" to try again.');
   }
 }
 
 $('done').onclick = finishTurn;
 $('mic').onclick = () => {
-  if (talk.ears?.on) { stopListening(); status('Paused. Press Speak to go on, or "I\'m done".'); } else startListening();
+  if (talk.ears?.on) { stopListening(); status('Paused. Press "{speak}" to go on, or "{done}".'); } else startListening();
 };
 $('answer').onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !$('done').disabled) finishTurn(); };
 $('again').onclick = () => { hush(); kiranSays(talk.lines.slice(-1), true); };
@@ -298,33 +330,57 @@ async function showNotes() {
   status('Writing your notes');
   try {
     const { notes } = await post(`api/interviews/${id}/notes`);
+    let latest; // the note for the question that was just practised again
     $('notes-list').lang = talk.language.code;
-    const part = (title, text) => (text ? [element('h3', { textContent: title, lang: 'en' }), element('p', { textContent: text })] : []);
-    $('notes-list').replaceChildren(...notes.filter((n) => n.answer).map(({ question, kind, answer, note, line }) => {
+    const part = (title, text) => (text ? [element('h3', { textContent: t(title) }), element('p', { textContent: text })] : []);
+    $('notes-list').replaceChildren(...notes.filter((n) => n.answer).map(({ id: topic, question, kind, answer, note, line, again }) => {
       const card = element('article', { className: 'note' });
-      if (kind === 'hard') card.append(element('p', { className: 'tag', textContent: 'Hard moment', lang: 'en' }));
+      if (kind === 'hard') card.append(element('p', { className: 'tag', textContent: t('Hard moment') }));
       card.append(element('h2', { textContent: question }));
       if (note) {
         card.append(...part('What came through', note.came_through));
-        if (note.quote) card.append(element('h3', { textContent: 'Your words that worked', lang: 'en' }), element('blockquote', { textContent: `“${note.quote}”` }));
+        if (note.quote) card.append(element('h3', { textContent: t('Your words that worked') }), element('blockquote', { textContent: `“${note.quote}”` }));
         card.append(...part('One thing to add', note.add_next), ...part('You could say', note.try_saying));
-      } else card.append(element('p', { textContent: 'There is no note for this answer.', lang: 'en' }));
-      card.append(element('details', {}, element('summary', { textContent: 'Your full answer', lang: 'en' }), element('p', { textContent: answer })));
-      if (line !== undefined) {
-        card.append(element('button', { type: 'button', textContent: 'Read this note aloud', lang: 'en', onclick: async () => { hush(); play(await fetchVoice(line)); } }));
+      } else card.append(element('p', { textContent: t('There is no note for this answer.') }));
+      if (again) {
+        const heading = element('h3', { textContent: t('What is new this time') });
+        const box = element('div', { className: 'again' });
+        if (again.change) box.append(heading, element('p', { textContent: again.change }));
+        box.append(element('h3', { textContent: t('Your new answer') }), element('p', { textContent: again.answer }));
+        card.append(box);
       }
+      if (topic === talk.again) latest = card;
+      card.append(element('details', {}, element('summary', { textContent: t('Your full answer') }), element('p', { textContent: answer })));
+      if (line !== undefined) {
+        card.append(element('button', { type: 'button', textContent: t('Read this note aloud'), onclick: async () => { hush(); play(await fetchVoice(line)); } }));
+      }
+      card.append(element('button', { type: 'button', textContent: t('Try this question again'), onclick: () => tryAgain(topic) }));
       return card;
     }));
-    if (!$('notes-list').children.length) $('notes-list').append(element('p', { textContent: 'You did not answer any questions this time, so there are no notes.', lang: 'en' }));
+    if (!$('notes-list').children.length) $('notes-list').append(element('p', { textContent: t('You did not answer any questions this time, so there are no notes.') }));
     show('notes');
-    $('notes-title').focus();
+    const changed = latest?.querySelector('.again h3');
+    if (changed) { changed.tabIndex = -1; changed.focus(); latest.scrollIntoView({ block: 'start' }); } else $('notes-title').focus();
   } catch (e) {
-    $('error').textContent = e.message;
-    status('Your notes are not ready. Press "End interview" to try again.');
+    $('error').textContent = t(e.message);
+    status('Your notes are not ready. Please try again.');
   }
+}
+
+async function tryAgain(topic) {
+  hush();
+  sound.resume();
+  try {
+    const { lines } = await post(`api/interviews/${talk.id}/again`, { question: topic });
+    talk.again = topic;
+    $('captions').replaceChildren();
+    $('error').textContent = '';
+    show('interview');
+    await kiranSays(lines);
+  } catch (e) { $('notes-error').textContent = t(e.message); }
 }
 
 $('restart').onclick = () => { hush(); call(`api/interviews/${talk.id}`, { method: 'DELETE' }).catch(() => {}); talk = null; show('setup'); $('setup-title').focus(); };
 $('print').onclick = () => print();
 
-begin().catch((e) => { $('setup-error').textContent = e.message; });
+begin().catch((e) => { $('setup-error').textContent = t(e.message); });

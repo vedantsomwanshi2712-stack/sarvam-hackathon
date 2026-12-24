@@ -17,11 +17,14 @@ class Interview:
         self.points = {q: {} for q in self.order}
         self.lines = []  # everything the interviewer has said, so only these can be spoken
         self.finished = False
+        self.trying = None  # the question being practised again from the notes
+        self.tries = {}  # question id -> (new answer, its points)
+        self.written = {}  # notes already written, so asking again is instant
         self.touched = time.time()
 
     @property
     def question(self):
-        return self.order[self.at]
+        return self.trying or self.order[self.at]
 
     def say(self, text, question=None):
         """question is set when the line is a scripted question, so a signed clip can stand in for it."""
@@ -30,8 +33,8 @@ class Interview:
             "line": len(self.lines) - 1,
             "text": text,
             "question": question,
-            "step": self.at + 1,
-            "steps": len(self.order),
+            "step": 1 if self.trying else self.at + 1,
+            "steps": 1 if self.trying else len(self.order),
             "finished": self.finished,
         }
 
@@ -44,8 +47,33 @@ class Interview:
     def start(self):
         return [self.say(self._fixed("greeting")), self.say(self._ask(), self.question)]
 
+    def try_again(self, question_id):
+        """Practise one question again after reading the notes."""
+        self.trying = question_id
+        self.finished = False
+        self.follow_ups = []
+        return [self.say(self._ask(), question_id)]
+
+    def _second_answer(self, text):
+        """One answer, no follow-ups, then straight back to the notes."""
+        q = self.trying
+        result = brain.check(q, text)
+        if result["doing"] == "repeat":
+            return [self.say(brain.question_text(q, self.language, True), q)]
+        said = None
+        if result["doing"] == "answer":
+            self.tries[q] = (text, result["points"])
+            said = brain.react(q, text, None, self.language, self.easy, [])
+        lines = [self.say(said)] if said else []
+        self.finished = True
+        lines.append(self.say(self._fixed("tried" if q in self.tries else "skip")))
+        self.trying = None
+        return lines
+
     def answer(self, text):
         """Take a finished answer and return what the interviewer says next."""
+        if self.trying:
+            return self._second_answer(text)
         q = self.question
         so_far = f"{self.answers[q]} {text}".strip()
         result = brain.check(q, text, self.answers[q])
@@ -83,9 +111,18 @@ class Interview:
         return lines + [self.say(self._fixed("closing"))]
 
     def notes(self):
+        self.trying = None
         done = [(q, self.answers[q], self.points[q]) for q in self.order[: self.at + 1]]
-        notes = brain.write_notes(done, self.language, self.easy)
+        new = [x for x in done if self.written.get(x[0], {}).get("answer") != x[1] or not self.written[x[0]]["note"]]
+        for item in brain.write_notes(new, self.language, self.easy):
+            self.written[item["id"]] = item
+        for q, (text, points) in self.tries.items():
+            again = self.written[q].get("again")
+            if not again or again["answer"] != text:
+                change = brain.write_change(q, (self.answers[q], self.points[q]), (text, points), self.language, self.easy)
+                self.written[q]["again"] = {"answer": text, "change": change}
+        notes = [self.written[q] for q, _, _ in done]
         for item in notes:
-            if item["note"]:
+            if item["note"] and "line" not in item:
                 item["line"] = self.say(" ".join(filter(None, (item["question"], *(item["note"][k] for k in ("came_through", "add_next"))))))["line"]
         return notes
