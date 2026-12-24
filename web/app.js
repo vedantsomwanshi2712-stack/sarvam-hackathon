@@ -114,7 +114,7 @@ $('setup-form').onsubmit = async (event) => {
   try {
     const code = $('language').value;
     const { id, lines } = await post('api/interviews', {
-      language: code, easy: settings.easy, only_hard: new FormData($('setup-form')).get('practice') === 'hard',
+      language: code, setup: chosen.id, easy: settings.easy, only_hard: new FormData($('setup-form')).get('practice') === 'hard',
     });
     talk = { id, language: options.languages.find((l) => l.code === code), clips: Promise.resolve(), turn: 0, lines: [] };
     $('captions').replaceChildren();

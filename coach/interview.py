@@ -6,11 +6,15 @@ from . import brain
 
 
 class Interview:
-    def __init__(self, language, easy=False, only_hard=False):
+    def __init__(self, language, easy=False, only_hard=False, setup=None):
         self.id = secrets.token_urlsafe(16)
         self.language = language
         self.easy = easy
-        self.order = [q["id"] for q in brain.SCRIPT["questions"] if q["kind"] == "hard" or not only_hard]
+        self.only_hard = only_hard
+        self.order = [
+            q["id"] for q in brain.SCRIPT["questions"]
+            if (q["kind"] == "hard" and q.get("for", setup) == setup if only_hard else "for" not in q)
+        ]
         self.at = 0
         self.follow_ups = []
         self.answers = {q: "" for q in self.order}
@@ -45,7 +49,8 @@ class Interview:
         return brain.question_text(self.question, self.language, self.easy)
 
     def start(self):
-        return [self.say(self._fixed("greeting")), self.say(self._ask(), self.question)]
+        hello = ["greeting", "hard_greeting"] if self.only_hard else ["greeting"]
+        return [self.say(self._fixed(key)) for key in hello] + [self.say(self._ask(), self.question)]
 
     def try_again(self, question_id):
         """Practise one question again after reading the notes."""
@@ -97,7 +102,7 @@ class Interview:
         if missing and words:
             self.follow_ups.append(words)
             return [self.say(words)]
-        return self._move_on([self.say(words)] if words else [])
+        return self._move_on([self.say(words or self._fixed("thanks"))])
 
     def _move_on(self, lines):
         if self.at + 1 >= len(self.order):

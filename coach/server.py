@@ -75,6 +75,7 @@ class Start(BaseModel):
     language: str
     easy: bool = False
     only_hard: bool = False
+    setup: str = "none"
 
 
 class Again(BaseModel):
@@ -102,7 +103,7 @@ def start(body: Start):
     if body.language not in brain.LANGUAGES:
         raise HTTPException(400, "That language is not available yet.")
     Budget.check()
-    interview = Interview(body.language, body.easy, body.only_hard)
+    interview = Interview(body.language, body.easy, body.only_hard, body.setup)
     lines = interview.start()
     Budget.add(0.05)
     with lock:
