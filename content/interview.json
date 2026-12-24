@@ -48,7 +48,7 @@
       "easy": "How will you do this job with your disability?",
       "points": {
         "can_do": "Does the answer say how the candidate does the work, or give an example of doing it?",
-        "needs": "Does the answer name something that helps the candidate work well, or say clearly that nothing special is needed?",
+        "needs": "Does the answer name something that helps the candidate work, say that nothing special is needed, or say they prefer not to discuss their disability or health?",
         "boundary": "Does the answer bring the talk back to the job or skills, or politely decline to share private medical details?"
       }
     },
@@ -59,8 +59,8 @@
       "ask": "Is there anything you need from us to do your best here?",
       "easy": "What can we do to help you work well?",
       "points": {
-        "request": "Does the answer ask for one specific thing that would help, or say clearly that nothing is needed?",
-        "reason": "Does the answer say how that would help the candidate do the work?"
+        "request": "Does the candidate either ask for something that would help them, or say no because they need nothing?",
+        "reason": "Does the answer say how the support would help the candidate do the work, or say that no support is needed?"
       }
     }
   ]

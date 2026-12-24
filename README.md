@@ -24,7 +24,7 @@ The notes follow the same idea. They are only about what you said. Prism checks 
 | Product | Model | Used for |
 |---|---|---|
 | Saaras | `saaras:v4` | Turning spoken answers into text |
-| Prism | `sarvam-prism` | Checking what an answer covered, whether the person wants to repeat, skip or stop, and whether a note is fair |
+| Prism | `sarvam-prism` | Checking what an answer covered, whether the person wants to repeat, skip or stop, and whether what Kiran says and writes is fair |
 | Sarvam 105B | `sarvam-105b` | Reacting, asking follow-ups, writing notes and translating the questions |
 | Bulbul | `bulbul:v4-flash` | The interviewer's voice |
 
@@ -43,7 +43,7 @@ uvicorn coach.server:app
 
 Open http://localhost:8000 in Chrome.
 
-Run the tests, which need no key: `python -m unittest discover tests`
+Run the tests, which need no key: `python -m unittest discover tests`. To check how Prism sorts sample replies and catches unfair lines, run `python -m tests.check_prism` (needs a key).
 
 ## Where things are
 

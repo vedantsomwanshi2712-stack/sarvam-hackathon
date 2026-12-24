@@ -48,7 +48,7 @@ class Interview:
         """Take a finished answer and return what the interviewer says next."""
         q = self.question
         so_far = f"{self.answers[q]} {text}".strip()
-        result = brain.check(q, so_far if self.follow_ups else text)
+        result = brain.check(q, text, self.answers[q])
         doing = result["doing"]
         if doing == "repeat":
             simpler = brain.question_text(q, self.language, True)

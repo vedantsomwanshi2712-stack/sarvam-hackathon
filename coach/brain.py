@@ -103,22 +103,23 @@ def ends_turn(text, language):
 
 # ---------------------------------------------------------------- after an answer
 
-def check(question_id, answer):
-    """Prism: which points are covered, and what is the person doing?"""
+def check(question_id, latest, earlier=""):
+    """Prism: which points are covered so far, and what is the person doing right now?"""
     q = QUESTIONS[question_id]
     questions = {k: {"type": "noul", "instructions": v} for k, v in q["points"].items()}
     questions["doing"] = {
         "type": "choice",
-        "instructions": "What is the candidate doing in their latest words?",
+        "instructions": "What is the candidate doing in their LATEST words? Ignore their earlier words.",
         "criteria": {
-            "answer": "Answering the interviewer's question, even briefly or partly",
-            "repeat": "Asking the interviewer to repeat, explain or simplify the question",
-            "skip": "Saying they do not want to answer, do not know, or want the next question",
-            "enough": "Saying they have nothing more to add, or do not want to say more about this",
+            "answer": "Telling the interviewer something about themselves, their work, skills, needs or limits, even if they also decline to share some details",
+            "repeat": "Asking to hear the question again, or saying they did not hear or understand the question",
+            "skip": "Only refusing, not knowing or asking for the next question, with no other information given",
+            "enough": "Only saying they have nothing more to add, with no other information given",
             "stop": "Saying they want to end the whole interview now",
         },
     }
-    result = decide(f"Interviewer's question: {q['ask']}\nCandidate's answer: {answer}", questions)
+    before = f"Candidate's earlier words: {earlier}\n" if earlier else ""
+    result = decide(f"Interviewer's question: {q['ask']}\n{before}Candidate's latest words: {latest}", questions)
     doing = result["doing"]
     return {
         "points": {k: result[k].noul for k in q["points"]},
@@ -141,18 +142,35 @@ def react(question_id, answer, missing, language, easy, asked):
             "matters in a job. Do not just repeat their words back, and do not claim results they did not mention. "
             "Do not ask anything, and do not mention a next question."
         )
-    said = think(
-        f"Your question: {q['ask']}\nFollow-ups you already asked: {asked or 'none'}\nTheir answer so far: {answer}",
-        system=(
-            f"You are Kiran, a warm and professional job interviewer. {MANNER} {task} "
-            "Be friendly but not gushing: no praise like 'excellent' or 'amazing'. "
-            "Return only the words you say. " + language_rule(language, easy)
-        ),
-        effort="none",
-        temperature=0.5,
-        max_tokens=300,
+    prompt = f"Your question: {q['ask']}\nFollow-ups you already asked: {asked or 'none'}\nTheir answer so far: {answer}"
+    system = (
+        f"You are Kiran, a warm and professional job interviewer. {MANNER} {task} "
+        "Be friendly but not gushing: no praise like 'excellent' or 'amazing'. Make no promises. "
+        "Return only the words you say. " + language_rule(language, easy)
     )
-    return clean(said)
+    for _ in range(2):
+        said = clean(think(prompt, system=system, effort="none", temperature=0.5, max_tokens=300))
+        asks = any(mark in said for mark in "?\uff1f\u061f")
+        if said and asks == bool(missing) and is_respectful(said):
+            return said
+    return ""  # better to say nothing than something unfair
+
+
+UNFAIR = {
+    "impact": "Does the interviewer ask how a disability, or an aid such as a wheelchair, will affect or limit the candidate?",
+    "medical": "Does the interviewer ask about a diagnosis, a medical condition or its cause?",
+    "pity": "Does the interviewer show pity, or call the candidate brave or inspiring because of a disability?",
+    "manner": "Does the interviewer comment on how the candidate speaks, such as pauses, stammering, accent or grammar?",
+}
+
+
+def is_respectful(line):
+    """Prism: is this line fair to a candidate with a disability?"""
+    answer = decide(
+        f"An interviewer says to a candidate: {line}",
+        {k: {"type": "noul", "instructions": v} for k, v in UNFAIR.items()},
+    )
+    return all(answer[k].noul < 0.5 for k in UNFAIR)
 
 
 def next_missing(points):
