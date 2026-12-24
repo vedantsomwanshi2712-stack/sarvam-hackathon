@@ -1,45 +1,41 @@
-# Interview practice coach
+# What I'm building
 
-A place for job seekers with disabilities in India to practise interviews in their own language, at their own pace. The coach never interrupts and never grades how someone speaks. It reacts to what they say.
+An interview practice coach for job seekers with disabilities in India. My entry for the Sarvam Year-End Hackathon, and I want to win it.
 
-Built for the Sarvam Year-End Hackathon, track "Learn a New Skill".
+How you build it is up to you. This is what I want and what's been agreed.
 
-## Read first
+## What I want
 
-- `docs/interview-app.md`: the main product. This comes first.
-- `docs/signing-prototype.md`: a separate experiment, a character that signs a few interview questions in Indian Sign Language.
+- A voice AI interviewer that talks to me in whatever language I choose, at a slower pace if I want.
+- Different settings for the most common disabilities.
+- It's reactive. The interviewer responds to what I actually said, asks follow-ups and gives feedback.
+- A friendly character on screen, a robot or simple humanoid, not a realistic human. Doing this with someone on screen is easier to relate to.
+- Voice and text together, with captions you can turn off.
+- Something ambitious, not just another voice bot.
 
-## Dates (all IST)
+## Agreed so far
 
-- Kickoff: 25 December 2026
-- Feature freeze: 28 December, 22:00. Anything not working is removed, not hidden.
-- Submit by: 29 December, 21:00. The official closing hour on the 30th is unconfirmed.
+- The voice interview comes first.
+- It never cuts people off when they pause, and it gives feedback on what they say, not how they speak.
+- It also practises the hard moments, like asking for an interpreter or being asked about your disability.
+- Deaf candidates get everything on screen and can type their answers.
+- Sarvam does the core work: Saaras for listening, Prism for checking answers, Sarvam 105B for reacting and feedback, Bulbul for the voice.
+- People with disabilities will test it, and their reviews go in the submission, named only the way each person chooses. Keep their details and recordings out of this repo, because it's public.
+- A job coach is giving me real interview questions and more insight. Leave room for that.
 
-## Rules that never bend
+## Separate thread: sign language
 
-1. Never score or comment on pace, pauses, fillers, repetition, accent, pronunciation, voice, eye contact, "confidence", answer length or typing speed. For anyone.
-2. Never end an answer because someone went quiet. Only the candidate ends an answer.
-3. Never ask for or store a diagnosis. Ask how the interview should work.
-4. Every voice feature has a text equivalent, and every action works from the keyboard and with a screen reader.
-5. Never invent signs. See the signing doc.
-6. Never commit keys, recordings, photos, names of testers or anything about their disability. Git history here is public.
-7. Do not store candidate audio or answers. Process and discard.
+A cartoonish figure that signs 4 or 5 set interview questions in Indian Sign Language. A prototype is fine. If it goes well, try a working sign language tool, which I know is harder.
 
-## Working here
+- It needs proper hands and an expressive face, so a humanoid, not an animal.
+- The signs come from real signers or real sign language data, not made up. Sign language has its own grammar, so joining single words isn't enough.
+- A deaf person or a signer checks it before it's shown to anyone.
+- Understanding a candidate's own signing isn't for this week.
+- It runs in the background and must not hold up the voice interview.
 
-- Python 3.9+, FastAPI backend, one plain HTML, CSS and JavaScript frontend served by it. No frontend framework.
-- `sarvam_client.py` has the four Sarvam calls and has been tested against the real API: `think`, `speak`, `listen`, `decide`. Extend it, don't replace it.
-- The key comes from the `SARVAM_API_KEY` environment variable or `.env`. It stays on the server and never reaches the browser. In a cloud session a network secret may add the real key to requests, with the variable set to a placeholder.
-- Automated tests use a fake Sarvam client. Live calls cost credits: keep live testing under 100 credits per thread, and ask before going over.
-- If something you need is missing, such as a key, a domain or a dataset, say exactly what in your first message. Don't fake the result.
-- Commit and push small, working steps. Never pad or backdate commits.
+## Good to know
 
-## The owner has to be able to explain this
-
-He is a second-year electrical engineering student who will present it himself. For every finished piece of work:
-
-- Add an entry to `BUILDLOG.md`: what was decided and why, what the AI wrote, what broke, what changed.
-- End with a plain-language explanation of under 150 words, with one concrete example.
-- Prefer simple code he can follow over clever code.
-
-The README must say openly that AI tools wrote much of the code.
+- Kickoff is 25 December 2026. I'm submitting by 9 PM IST on 29 December.
+- Judges' review is 90% of the score. The rest is a leaderboard: a public repo, commits on each day, Sarvam products used, and a working link or demo video.
+- `sarvam_client.py` already works with all four Sarvam products. The key is in `SARVAM_API_KEY` and never goes in the repo. I have about 1,100 credits.
+- I have to explain this project myself, so tell me what you did in simple words, with an example.

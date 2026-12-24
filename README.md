@@ -28,7 +28,3 @@ python try_it.py
 ## Demo
 
 _Live link and demo video go here._
-
-## How this was built
-
-AI tools wrote much of the code. See `BUILDLOG.md` for what was decided and why.
