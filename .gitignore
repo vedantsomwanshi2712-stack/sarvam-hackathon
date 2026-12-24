@@ -1,0 +1,14 @@
+# secrets
+.env
+
+# python
+.venv/
+__pycache__/
+
+# recordings of real people stay off GitHub
+*.wav
+*.mp3
+*.m4a
+recordings/
+
+.DS_Store
