@@ -26,7 +26,7 @@ NAIL = "#ecc3aa"
 SWEATER = "#173a56"
 TRIM = "#102a40"
 HAIR = "#241a1a"
-LIP = "#a8523f"
+LIP = "#b0604c"
 BROW = "#1f1616"
 
 
@@ -104,7 +104,14 @@ def bone(name, parent, pos):
 SHOULDER = np.array([0.172, 1.375, 0.0])
 ELBOW = np.array([0.436, 1.375, 0.0])
 WRIST = np.array([0.678, 1.375, 0.0])
-HEAD_DROP = 0.040  # the head is drawn a little high, then lowered onto the neck
+HEAD_BASE = np.array([0, 1.475, 0.0])
+HEAD_SIZE = 1.10  # a slightly large head keeps the face easy to read
+
+
+def place_head(p):
+    """The head is drawn a little high and small, then set on the neck."""
+    return (np.asarray(p, float) - [0, 1.530, 0]) * HEAD_SIZE + HEAD_BASE + [0, 0.006, 0]
+
 
 
 def direction(degrees):
@@ -132,7 +139,7 @@ def joints(finger):
     return [WRIST + base + d * s for s in np.cumsum((0,) + lengths)]
 
 
-EYE = np.array([0.047, 1.664, 0.0])
+EYE = np.array([0.0355, 1.660, 0.0])
 
 
 def build_skeleton():
@@ -141,10 +148,10 @@ def build_skeleton():
     bone("chest", "spine", [0, 1.16, 0])
     bone("upperChest", "chest", [0, 1.28, 0])
     bone("neck", "upperChest", [0, 1.420, 0])
-    bone("head", "neck", [0, 1.515 - HEAD_DROP, 0.005])
+    bone("head", "neck", [0, 1.475, 0.005])
     for side, s in (("left", 1), ("right", -1)):
         m = np.array([s, 1, 1])
-        bone(f"{side}Eye", "head", [s * EYE[0], EYE[1] - HEAD_DROP, 0.075])
+        bone(f"{side}Eye", "head", place_head([s * EYE[0], EYE[1], 0.055]))
         bone(f"{side}Shoulder", "upperChest", [s * 0.045, 1.375, 0])
         bone(f"{side}UpperArm", f"{side}Shoulder", SHOULDER * m)
         bone(f"{side}LowerArm", f"{side}UpperArm", ELBOW * m)
@@ -215,7 +222,7 @@ def sweater_part():
 
 def neck_part():
     v, n, f = surface(
-        lambda p: round_cone(p, [0, 1.36, 0], [0, 1.56, 0.008], 0.050, 0.046),
+        lambda p: round_cone(p, [0, 1.36, 0], [0, 1.55, 0.000], 0.051, 0.043),
         (-0.07, 1.30, -0.07), (0.07, 1.62, 0.08), 0.005,
     )
     w = chain_weights(v[:, 1], [0, 1.42, 1.475], ["upperChest", "neck", "head"], [0, 0.025, 0.03])
@@ -304,39 +311,47 @@ def mirror(part):
 
 
 def skull(p):
-    d = ellipsoid(p, [0, 1.662, 0.004], [0.121, 0.134, 0.122])
-    d = join(d, ellipsoid(p, [0, 1.588, 0.026], [0.088, 0.076, 0.088]), 0.055)
+    """The smooth head that eyes, brows and mouth are laid onto."""
+    ax = np.stack([np.abs(p[..., 0]), p[..., 1], p[..., 2]], -1)
+    d = ellipsoid(p, [0, 1.676, -0.010], [0.092, 0.110, 0.108])
+    d = join(d, ellipsoid(p, [0, 1.604, 0.024], [0.074, 0.074, 0.074]), 0.050)
+    d = join(d, ellipsoid(p, [0, 1.545, 0.066], [0.022, 0.013, 0.015]), 0.030)  # chin
+    d = join(d, ellipsoid(ax, [0.049, 1.622, 0.058], [0.026, 0.022, 0.025]), 0.030)  # cheekbones
     return d
 
 
 def head_shape(p):
     ax = np.stack([np.abs(p[..., 0]), p[..., 1], p[..., 2]], -1)
-    d = join(skull(p), ellipsoid(p, [0, 1.628, 0.131], [0.0150, 0.0130, 0.0165]), 0.010)
-    ear = ellipsoid(ax, [0.121, 1.640, -0.004], [0.017, 0.034, 0.023])
-    dent = ellipsoid(ax, [0.137, 1.641, 0.004], [0.011, 0.021, 0.013])
-    return join(d, -join(-ear, dent, 0.006), 0.010)
+    d = skull(p)
+    # nose: bridge, tip and wings
+    d = join(d, round_cone(p, [0, 1.670, 0.088], [0, 1.634, 0.1045], 0.0050, 0.0075), 0.016)
+    d = join(d, ellipsoid(p, [0, 1.6285, 0.1070], [0.0102, 0.0086, 0.0098]), 0.008)
+    d = join(d, ellipsoid(ax, [0.0100, 1.6255, 0.0985], [0.0062, 0.0058, 0.0080]), 0.007)
+    ear = ellipsoid(ax, [0.0925, 1.640, -0.010], [0.0125, 0.0320, 0.0200])
+    dent = ellipsoid(ax, [0.1040, 1.642, -0.002], [0.0080, 0.0200, 0.0110])
+    return join(d, -join(-ear, dent, 0.005), 0.008)
 
 
 def hair_shape(p):
+    """Chin-length hair, side-parted and tucked behind the ears."""
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
     ax = np.abs(x)
-    shell = skull(p) - 0.017
-    # hairline: high at the forehead, above the ears, low at the back
-    line = 1.753 - 0.075 * smoothstep(0.075, 0.118, ax) + 0.010 * np.sin(x * 38 + 0.8)
-    back = 1.560 + 0.03 * smoothstep(0.03, 0.10, ax)
-    front = smoothstep(-0.045, 0.035, z)
-    d = cut(shell, (back + (line - back) * front - y) * 0.9, 0.012)
-    for c, r in (
-        ([0.030, 1.797, 0.062], [0.066, 0.030, 0.052]),
-        ([-0.042, 1.790, 0.052], [0.056, 0.030, 0.050]),
-        ([0.078, 1.768, 0.034], [0.040, 0.036, 0.050]),
-        ([-0.086, 1.758, 0.026], [0.034, 0.038, 0.050]),
-        ([0.000, 1.800, -0.020], [0.082, 0.028, 0.070]),
-        ([0.052, 1.784, 0.088], [0.040, 0.021, 0.028]),
-        ([-0.006, 1.788, 0.094], [0.042, 0.021, 0.026]),
-        ([-0.058, 1.781, 0.080], [0.034, 0.021, 0.030]),
+    shell = skull(p) - 0.0165
+    fall = ellipsoid(p, [0, 1.622, -0.046], [0.108, 0.122, 0.074])
+    shell = join(shell, fall, 0.035)
+    # hairline: over the forehead, in front of the ears, then behind them
+    line = 1.733 - 0.052 * smoothstep(0.046, 0.088, ax) + 0.012 * np.exp(-(((x - 0.026) / 0.018) ** 2))
+    behind = smoothstep(-0.052, -0.026, z)
+    low = 1.490
+    d = cut(shell, (low + (line - low) * behind - y) * 0.62, 0.012)
+    # soft locks sweeping away from the parting
+    for a, b, ra, rb in (
+        ([0.022, 1.774, 0.052], [-0.052, 1.758, 0.060], 0.021, 0.020),
+        ([-0.046, 1.760, 0.058], [-0.092, 1.704, 0.018], 0.019, 0.009),
+        ([0.028, 1.772, 0.050], [0.072, 1.746, 0.044], 0.020, 0.018),
+        ([0.068, 1.750, 0.042], [0.095, 1.698, 0.008], 0.018, 0.008),
     ):
-        d = join(d, ellipsoid(p, c, r), 0.013)
+        d = join(d, round_cone(p, a, b, ra, rb), 0.026)
     return d
 
 
@@ -378,18 +393,18 @@ class Face:
             return np.exp(-(((p - np.asarray(c)) / np.asarray(r)) ** 2).sum(-1))
 
         front = smoothstep(-0.02, 0.06, p[..., 2])
-        chin = smoothstep(1.592, 1.530, p[..., 1]) * front
-        d[..., 1] -= 0.020 * self.get("jawOpen") * chin
+        chin = smoothstep(1.594, 1.545, p[..., 1]) * front
+        d[..., 1] -= 0.017 * self.get("jawOpen") * chin
         d[..., 2] += 0.010 * self.get("jawForward") * chin
         d[..., 0] += 0.010 * (self.get("jawLeft") - self.get("jawRight")) * chin
         for s in (1, -1):
-            cheek = bump([s * 0.074, 1.592, 0.085], [0.030, 0.028, 0.045])
-            puff = 0.017 * self.get("cheekPuff")
+            cheek = bump([s * 0.052, 1.594, 0.072], [0.022, 0.024, 0.040])
+            puff = 0.013 * self.get("cheekPuff")
             lift = 0.006 * self.pair("cheekSquint", s) + 0.005 * self.pair("mouthSmile", s)
             d[..., 0] += s * cheek * (puff * 0.8 + lift * 0.5)
             d[..., 2] += cheek * (puff * 0.7 + lift)
             d[..., 1] += cheek * lift
-            nose = bump([s * 0.010, 1.628, 0.140], [0.010, 0.012, 0.02])
+            nose = bump([s * 0.010, 1.624, 0.106], [0.009, 0.010, 0.02])
             d[..., 1] += 0.005 * self.pair("noseSneer", s) * nose
         return d
 
@@ -420,11 +435,11 @@ class Face:
     def eye_edges(self, s, t):
         """Upper and lower lid height (from the eye centre) at t in -1..1."""
         arch = np.sqrt(np.maximum(1 - t * t, 0))
-        top, bottom = 0.0290 * arch, -0.0270 * arch
+        top, bottom = 0.0188 * arch ** 0.92, -0.0150 * arch
         wide = self.pair("eyeWide", s)
         squint = self.pair("eyeSquint", s)
         blink = self.pair("eyeBlink", s)
-        cover = np.clip(0.23 - 0.23 * wide + 0.24 * squint + 0.24 * self.pair("eyeLookDown", s), 0, 1)
+        cover = np.clip(0.20 - 0.24 * wide + 0.24 * squint + 0.24 * self.pair("eyeLookDown", s), 0, 1)
         lift = 0.03 + 0.46 * squint + 0.14 * self.pair("cheekSquint", s) + 0.10 * self.pair("mouthSmile", s)
         shut = bottom * 0.50
         lid = top * (1 - cover)
@@ -434,41 +449,41 @@ class Face:
     # --- eyes
     def eyes(self, s, parts):
         cx, cy = s * EYE[0], EYE[1]
-        half = 0.0245
+        half = 0.0202
         t = np.linspace(-1, 1, 33)[:, None]
         v = np.linspace(0, 1, 13)[None]
         top, bottom, lid, low = self.eye_edges(s, t)
         parts.sheet("white", "#fbf7f0", cx + half * t, cy + bottom + (top - bottom) * v, 0.0010, self, bone_name="head")
         # iris, pupil and two highlights slide over the white
         side = self.pair("eyeLookOut", s) - self.pair("eyeLookIn", s)
-        ix = cx - s * 0.0015 + s * 0.0085 * side
-        iy = cy - 0.0005 + 0.0085 * (self.pair("eyeLookUp", s) - self.pair("eyeLookDown", s))
+        ix = cx - s * 0.0006 + s * 0.0070 * side
+        iy = cy + 0.0012 + 0.0048 * (self.pair("eyeLookUp", s) - self.pair("eyeLookDown", s))
         eye = "leftEye" if s > 0 else "rightEye"
         for colour, r, dx, dy, lift in (
-            ("#4a2a18", 0.0148, 0, 0, 0.0018),
-            ("#120c0b", 0.0092, 0, 0, 0.0025),
-            ("#ffffff", 0.0040, 0.0048, 0.0058, 0.0032),
-            ("#ffffff", 0.0018, -0.0050, -0.0052, 0.0032),
+            ("#4a2a18", 0.0112, 0, 0, 0.0018),
+            ("#120c0b", 0.0062, 0, 0, 0.0025),
+            ("#ffffff", 0.0028, 0.0034, 0.0042, 0.0032),
+            ("#ffffff", 0.0012, -0.0036, -0.0038, 0.0032),
         ):
             a = np.linspace(0, 2 * np.pi, 29)[:, None]
             rad = np.linspace(0, 1, 4)[None] * r
             parts.sheet("gloss", colour, ix + dx - np.cos(a) * rad, iy + dy + np.sin(a) * rad, lift, self, bone_name=eye)
         # lids are skin-coloured shutters in front of the eye
         grow = 1.10
-        parts.sheet("skin", SKIN, cx + half * grow * t, cy + lid + (top * grow + 0.0015 - lid) * v, 0.0046 - 0.0036 * v ** 3, self)
+        parts.sheet("skin", SKIN, cx + half * grow * t, cy + lid + (top * grow + 0.0012 - lid) * v, 0.0042 - 0.0034 * v ** 3, self)
         parts.sheet("skin", SKIN, cx + half * grow * t, cy + bottom * grow - 0.0015 + (low - bottom * grow + 0.0015) * v, 0.0042 - 0.0034 * (1 - v) ** 3, self)
-        parts.tube("dark", BROW, cx + half * 1.03 * t[:, 0], cy + lid[:, 0], 0.0050, 0.0017 * (1 - 0.55 * t[:, 0] ** 4), self)
+        parts.tube("dark", BROW, cx + half * 1.03 * t[:, 0], cy + lid[:, 0], 0.0044, 0.0014 * (1 - 0.55 * t[:, 0] ** 4), self)
 
     def brow(self, s, parts):
         t = np.linspace(0, 1, 22)  # 0 is next to the nose
         up_in = self.get("browInnerUp")
         up_out = self.pair("browOuterUp", s)
         down = self.pair("browDown", s)
-        x = s * (0.021 + 0.055 * t - 0.007 * down * (1 - t))
-        y = 1.7050 + 0.0085 * np.sin(np.pi * (0.12 + 0.72 * t)) - 0.004 * t
-        y = y + 0.0175 * up_in * (1 - t) ** 1.2 + 0.0165 * up_out * t ** 0.8 - down * (0.0165 * (1 - t) + 0.005 * t)
-        r = 0.0046 * np.sqrt(np.clip(1.15 - (1.5 * t - 0.62) ** 2, 0.05, 1))
-        parts.tube("dark", BROW, x, y, 0.0036, r, self, flat=0.62)
+        x = s * (0.0155 + 0.0430 * t - 0.0050 * down * (1 - t))
+        y = 1.6885 + 0.0066 * np.sin(np.pi * (0.12 + 0.72 * t)) - 0.004 * t
+        y = y + 0.0150 * up_in * (1 - t) ** 1.2 + 0.0145 * up_out * t ** 0.8 - down * (0.0100 * (1 - t) + 0.0035 * t)
+        r = 0.0034 * np.sqrt(np.clip(1.15 - (1.5 * t - 0.62) ** 2, 0.05, 1))
+        parts.tube("dark", BROW, x, y, 0.0014, r, self, flat=0.60)
 
     # --- mouth
     def mouth(self, parts):
@@ -479,21 +494,21 @@ class Face:
         open_jaw = g("jawOpen") * (1 - 0.92 * g("mouthClose"))
         narrow = 1 - 0.50 * g("mouthPucker") - 0.34 * g("mouthFunnel") - 0.10 * g("jawOpen")
         wide = 1 + 0.17 * side("mouthSmile") + 0.20 * side("mouthStretch") + 0.09 * side("mouthDimple")
-        x = 0.0315 * t * narrow * wide
+        x = 0.0232 * t * narrow * wide
         x = x + 0.013 * (g("mouthLeft") - g("mouthRight")) + 0.007 * (g("jawLeft") - g("jawRight"))
-        corner = 0.0042 + 0.0125 * side("mouthSmile") - 0.0135 * side("mouthFrown") - 0.004 * side("mouthStretch")
-        base = 1.5700 + corner * np.abs(t) ** 1.7 + 0.004 * g("mouthShrugLower")
+        corner = 0.0026 + 0.0105 * side("mouthSmile") - 0.0110 * side("mouthFrown") - 0.004 * side("mouthStretch")
+        base = 1.5830 + corner * np.abs(t) ** 1.7 + 0.004 * g("mouthShrugLower")
         base = base - 0.0065 * open_jaw * np.abs(t) ** 1.7
         bow = np.sqrt(np.maximum(1 - np.abs(t) ** 2.2, 0))
         up = 0.0035 * open_jaw + 0.0085 * g("mouthFunnel") + 0.0035 * g("mouthPucker") + 0.0080 * side("mouthUpperUp") + 0.003 * g("mouthShrugUpper")
-        dn = 0.0285 * open_jaw + 0.0085 * g("mouthFunnel") + 0.0030 * g("mouthPucker") + 0.0095 * side("mouthLowerDown")
+        dn = 0.0235 * open_jaw + 0.0085 * g("mouthFunnel") + 0.0030 * g("mouthPucker") + 0.0095 * side("mouthLowerDown")
         top, low = base + up * bow, base - dn * bow
         gap = top - low
         out = 0.007 * g("mouthPucker") + 0.0055 * g("mouthFunnel")
         v = np.linspace(0, 1, 9)[None]
         X = x[:, None]
         parts.sheet("dark", "#3a1114", X, low[:, None] + gap[:, None] * v, 0.0012, self)
-        teeth = np.minimum(gap * 0.36, 0.0078)
+        teeth = np.minimum(gap * 0.36, 0.0062)
         parts.sheet("white", "#fffaf2", X * 0.90, top[:, None] - teeth[:, None] * (1 - v), 0.0020, self)
         # tongue rests low inside, and can come out over the lip
         out_t = g("tongueOut")
@@ -502,11 +517,11 @@ class Face:
         t_top = low + height + 0.0025 * out_t * c
         t_low = low - 0.021 * out_t * c
         parts.sheet("skin", "#c65f5f", X * (0.70 - 0.08 * out_t), t_low[:, None] + (t_top - t_low)[:, None] * v, 0.0016 + 0.0062 * out_t * np.sin(np.pi * np.clip(v, 0.02, 0.98)), self)
-        taper = 0.42 + 0.58 * np.sqrt(np.maximum(1 - t ** 2, 0))
+        taper = 0.24 + 0.76 * np.sqrt(np.maximum(1 - t ** 2, 0))
         press = 0.5 * (self.pair("mouthPress", 1) + self.pair("mouthPress", -1))
         full = 1 + 0.38 * g("mouthPucker") + 0.25 * g("mouthFunnel") - 0.35 * press
-        parts.tube("skin", LIP, x, top + 0.0009, 0.0016 + out, 0.0030 * taper * full * (1 - 0.75 * g("mouthRollUpper")), self)
-        parts.tube("skin", LIP, x, low - 0.0009, 0.0018 + out, 0.0037 * taper * full * (1 - 0.75 * g("mouthRollLower")), self)
+        parts.tube("skin", LIP, x, top + 0.0018, 0.0008 + out, 0.0036 * taper * full * (1 - 0.75 * g("mouthRollUpper")), self)
+        parts.tube("skin", LIP, x, low - 0.0022, 0.0010 + out, 0.0045 * taper * full * (1 - 0.75 * g("mouthRollLower")), self)
 
     def draw(self):
         parts = Pieces()
@@ -550,11 +565,11 @@ class Pieces:
 
 def face_parts():
     """Head skin, hair and features, each with 52 blendshape offsets."""
-    v, n, f = surface(head_shape, (-0.15, 1.49, -0.14), (0.15, 1.82, 0.17), 0.0045)
-    blush = sum(np.exp(-(((v - [s * 0.076, 1.606, 0.085]) / [0.026, 0.019, 0.05]) ** 2).sum(1)) for s in (1, -1))
-    c = rgb(SKIN) + 0.42 * blush[:, None] * (rgb("#cf6a4c") - rgb(SKIN))
+    v, n, f = surface(head_shape, (-0.12, 1.49, -0.13), (0.12, 1.80, 0.14), 0.0036)
+    blush = sum(np.exp(-(((v - [s * 0.056, 1.608, 0.075]) / [0.021, 0.016, 0.05]) ** 2).sum(1)) for s in (1, -1))
+    c = rgb(SKIN) + 0.26 * blush[:, None] * (rgb("#cf6a4c") - rgb(SKIN))
     head = dict(v=v, n=n, f=f, c=c, material="skin", w={"head": np.ones(len(v))})
-    v2, n2, f2 = surface(hair_shape, (-0.16, 1.50, -0.16), (0.16, 1.86, 0.16), 0.0034)
+    v2, n2, f2 = surface(hair_shape, (-0.14, 1.47, -0.15), (0.14, 1.84, 0.12), 0.0032)
     hair = dict(v=v2, n=n2, f=f2, c=np.tile(rgb(HAIR), (len(v2), 1)), material="hair", w={"head": np.ones(len(v2))})
     parts = [head, hair] + Face().draw()
     for p in parts:
@@ -564,9 +579,9 @@ def face_parts():
         drawn = [head["v"] + face.push(head["v"]), hair["v"]] + [q["v"] for q in face.draw()]
         for p, target in zip(parts, drawn):
             p["morph"].append(target - p["v"])
-    # blendshapes are offsets, so lowering the head does not change them
     for p in parts:
-        p["v"] = p["v"] - [0, HEAD_DROP, 0]
+        p["v"] = place_head(p["v"])
+        p["morph"] = [m * HEAD_SIZE for m in p["morph"]]
     return parts
 
 
