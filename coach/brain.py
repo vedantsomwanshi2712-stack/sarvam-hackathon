@@ -141,7 +141,7 @@ def react(question_id, answer, missing, language, easy, asked):
         task = (
             "Say one short sentence that picks up a specific detail they gave. "
             "Then ask ONE short follow-up question so that they can add what is missing. "
-            f"What is missing: {q['points'][missing]} Do not repeat a question you already asked."
+            f"What is missing: {q.get('ask_about', {}).get(missing) or q['points'][missing]} Do not repeat a question you already asked."
         )
     else:
         task = (
@@ -152,7 +152,9 @@ def react(question_id, answer, missing, language, easy, asked):
     prompt = f"Your question: {q['ask']}\nFollow-ups you already asked: {asked or 'none'}\nTheir answer so far: {answer}"
     system = (
         f"You are Kiran, a warm and professional job interviewer. {MANNER} {task} "
-        "Be friendly but not gushing: no praise like 'excellent' or 'amazing'. Make no promises. "
+        "Be friendly but not gushing: no praise like 'excellent' or 'amazing'. Make no promises, and never say that you "
+        "have done or arranged something. If they ask you for something, thank them for telling you. "
+        "Never offer a solution or an example in your question: ask openly, so that they practise saying it themselves. "
         "Return only the words you say. " + language_rule(language, easy)
     )
     for _ in range(2):
@@ -167,6 +169,7 @@ UNFAIR = {
     "impact": "Does the interviewer ask how a disability, or an aid such as a wheelchair, will affect or limit the candidate?",
     "medical": "Does the interviewer ask about a diagnosis, a medical condition or its cause?",
     "pity": "Does the interviewer show pity, or call the candidate brave or inspiring because of a disability?",
+    "promise": "Does the interviewer say that they have sent, booked, fixed or arranged something, or that they will?",
     "manner": "Does the interviewer comment on how the candidate speaks, such as pauses, stammering, accent or grammar?",
 }
 

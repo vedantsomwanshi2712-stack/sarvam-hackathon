@@ -78,6 +78,16 @@ class TheInterview(InterviewCase):
         self.assertFalse(any(self.interview.answers.values()))
 
 
+class HardMoments(unittest.TestCase):
+    def test_each_setup_gets_its_own_and_a_whole_interview_stays_at_five(self):
+        general = ["manage-with-disability", "ask-for-support"]
+        for setup in brain.SETUPS["setups"]:
+            order = Interview("en-IN", only_hard=True, setup=setup["id"]).order
+            self.assertEqual(order[:2], general)
+            self.assertEqual(len(order), 2 if setup["id"] == "none" else 4, setup["id"])
+            self.assertEqual(len(Interview("en-IN", setup=setup["id"]).order), 5)
+
+
 class PractisingAgain(InterviewCase):
     def test_a_second_answer_goes_back_to_the_notes(self):
         self.reply("I study", judged(background=0.9, strength=0.9, goal=0.9))
@@ -115,7 +125,7 @@ class TheWordsOnScreen(unittest.TestCase):
         needed = set(screen) | set(re.findall(r"data-t>([^<]+)<", page))
         needed |= {s[k] for s in brain.SETUPS["setups"] for k in ("name", "about")}
         needed |= {q[k] for q in brain.SCRIPT["questions"] for k in ("ask", "easy")}
-        needed |= {brain.SCRIPT[k] for k in ("greeting", "closing", "skip", "tried")}
+        needed |= {brain.SCRIPT[k] for k in ("greeting", "hard_greeting", "closing", "skip", "thanks", "tried")}
         for code in set(brain.LANGUAGES) - {"en-IN"}:
             words = brain.WORDS[code]
             self.assertEqual(needed - set(words), set(), code)

@@ -14,6 +14,12 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 **Example.** You say "I managed the college fest." Prism sees that the result is missing, so Sarvam 105B asks what happened in the end.
 
+## Practising the hard moments
+
+You can practise only the difficult parts: being asked about your disability, asking for support, and two moments matched to your setup. Kiran says the awkward thing a real interviewer might say, and you practise your reply.
+
+**Example.** With the Deaf setup, Kiran says "We did not arrange an interpreter today. Shall we just begin?" If you only say "that is fine", Kiran asks what would help you follow the interview.
+
 ## Why your turn ends only when you say so
 
 Most voice bots decide you have finished when you go quiet. That cuts off people who stammer, who need time to find words, or who use a speech device. Here a pause never ends a turn. It ends when you press "I'm done" or say a phrase such as "That is my answer".

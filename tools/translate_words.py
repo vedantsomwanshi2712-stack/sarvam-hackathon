@@ -95,7 +95,7 @@ CLEARER = {
 def english():
     screen = json.loads((CONTENT / "words" / "en-IN.json").read_text(encoding="utf-8"))["screen"]
     setups = [s[k] for s in SETUPS["setups"] for k in ("name", "about")]
-    said = [SCRIPT[k] for k in ("greeting", "closing", "skip", "tried")]
+    said = [SCRIPT[k] for k in ("greeting", "hard_greeting", "closing", "skip", "thanks", "tried")]
     said += [q[k] for q in SCRIPT["questions"] for k in ("ask", "easy")]
     return list(dict.fromkeys(screen + setups + said)), set(said)
 

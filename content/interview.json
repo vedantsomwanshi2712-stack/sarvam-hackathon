@@ -1,9 +1,11 @@
 {
-  "_note": "Everything the interviewer asks lives here, so it can change without touching code. source 'placeholder' means the question was written for testing and a job coach has not reviewed it yet.",
+  "_note": "Everything the interviewer asks lives here, so it can change without touching code. source 'placeholder' means the question was written for testing and a job coach has not reviewed it yet. 'for' means the question is only asked in hard-moment practice, for that setup.",
   "greeting": "Hello, I'm Kiran. I'll ask you a few interview questions. Take all the time you need. I will only move on when you tell me you are done.",
   "closing": "That was the last question. Thank you for talking with me. Your notes are ready.",
   "skip": "That's fine, we can leave that one.",
+  "thanks": "Thank you for telling me.",
   "tried": "Thank you. Let's look at your notes again.",
+  "hard_greeting": "Some of these are awkward things that real interviewers say. Here you can practise your reply safely.",
   "questions": [
     {
       "id": "introduce-yourself",
@@ -62,6 +64,133 @@
       "points": {
         "request": "Does the candidate either ask for something that would help them, or say no because they need nothing?",
         "reason": "Does the answer say how the support would help the candidate do the work, or say that no support is needed?"
+      }
+    },
+    {
+      "id": "no-interpreter",
+      "kind": "hard",
+      "for": "deaf",
+      "source": "placeholder",
+      "ask": "We did not arrange an interpreter today. Shall we just begin?",
+      "easy": "There is no interpreter today. Shall we start?",
+      "points": {
+        "request": "Does the candidate ask for something that would let them follow the interview, or say what already works for them?",
+        "way_forward": "Does the candidate suggest how to go on, such as another way to talk or another time?"
+      }
+    },
+    {
+      "id": "phone-calls",
+      "kind": "hard",
+      "for": "deaf",
+      "source": "placeholder",
+      "ask": "This job has some phone calls. How would you handle them?",
+      "easy": "This job has phone calls. What will you do?",
+      "points": {
+        "can_do": "Does the answer say how the candidate would deal with calls, or how that work could be done another way?",
+        "example": "Does the answer give an example, or bring the talk back to what the candidate does well?"
+      }
+    },
+    {
+      "id": "paper-form",
+      "kind": "hard",
+      "for": "blind",
+      "source": "placeholder",
+      "ask": "Please fill in this paper form before we start.",
+      "easy": "Please fill in this paper form.",
+      "points": {
+        "request": "Does the candidate say what would work for them instead, or how they will fill in the form?",
+        "way_forward": "Does the candidate suggest a next step, so that the interview can go on?"
+      }
+    },
+    {
+      "id": "our-computers",
+      "kind": "hard",
+      "for": "blind",
+      "source": "placeholder",
+      "ask": "How will you use our computers if you cannot see the screen well?",
+      "easy": "How will you use our computers?",
+      "points": {
+        "can_do": "Does the answer say how the candidate uses a computer?",
+        "example": "Does the answer give an example of work the candidate has done or can do on a computer?"
+      }
+    },
+    {
+      "id": "finish-my-sentence",
+      "kind": "hard",
+      "for": "speech",
+      "source": "placeholder",
+      "ask": "Let me finish that for you. You were going to say you like teamwork, right?",
+      "easy": "You mean you like teamwork, right?",
+      "points": {
+        "boundary": "Does the candidate ask to finish their own sentences, or ask for more time?",
+        "own_words": "Does the candidate say in their own words what they want the interviewer to know?"
+      },
+      "ask_about": {
+        "boundary": "What they themselves wanted to say, in their own words.",
+        "own_words": "What they themselves wanted to say, in their own words."
+      }
+    },
+    {
+      "id": "talking-to-customers",
+      "kind": "hard",
+      "for": "speech",
+      "source": "placeholder",
+      "ask": "This job means talking to customers. Will that be a problem?",
+      "easy": "In this job you talk to customers. Is that a problem?",
+      "points": {
+        "can_do": "Does the answer say how the candidate talks with customers or other people at work?",
+        "example": "Does the answer give an example, or bring the talk back to what the candidate does well?"
+      }
+    },
+    {
+      "id": "lift-not-working",
+      "kind": "hard",
+      "for": "physical",
+      "source": "placeholder",
+      "ask": "Our office is upstairs and the lift is not working. Is that all right?",
+      "easy": "The lift is not working. Is that all right?",
+      "points": {
+        "request": "Does the candidate say plainly what they need, or say that it is not a problem for them?",
+        "way_forward": "Does the candidate suggest how to go on, such as another room, a video call or another day?"
+      }
+    },
+    {
+      "id": "travel-for-work",
+      "kind": "hard",
+      "for": "physical",
+      "source": "placeholder",
+      "ask": "Some days you will need to travel for work. Can you manage that?",
+      "easy": "Some days you must travel for work. Can you do that?",
+      "points": {
+        "can_do": "Does the answer say how the candidate travels, or what they need in order to travel?",
+        "example": "Does the answer give an example, or bring the talk back to the job?"
+      }
+    },
+    {
+      "id": "many-questions",
+      "kind": "hard",
+      "for": "focus",
+      "source": "placeholder",
+      "ask": "Tell me about your studies, your last job, your strengths and your plans.",
+      "easy": "Tell me about your studies, your work and your plans.",
+      "points": {
+        "request": "Does the candidate ask for one question at a time or for the questions in writing, or choose an order to answer them in?",
+        "answer": "Does the candidate answer at least one of the things that were asked?"
+      },
+      "ask_about": {
+        "request": "How they would like these questions to be asked."
+      }
+    },
+    {
+      "id": "busy-office",
+      "kind": "hard",
+      "for": "focus",
+      "source": "placeholder",
+      "ask": "It gets loud and busy here. How will you keep up with your work?",
+      "easy": "It is loud and busy here. How will you do your work?",
+      "points": {
+        "can_do": "Does the answer say how the candidate keeps track of work or stays focused?",
+        "request": "Does the answer name something that would help, or say that nothing is needed?"
       }
     }
   ]
