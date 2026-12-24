@@ -10,6 +10,7 @@ Nothing here looks at how someone speaks. Pauses, stammers, accent and grammar
 never reach the notes, and Prism checks the notes to make sure.
 """
 import json
+import os
 from concurrent.futures import ThreadPoolExecutor
 from difflib import SequenceMatcher
 from functools import lru_cache
@@ -34,6 +35,16 @@ WORDS = {
     if (CONTENT / "words" / f"{code}.json").exists()
 }
 QUESTIONS = {q["id"]: q for q in SCRIPT["questions"]}
+
+
+def signed_clips():
+    """Signed questions that may be shown. A signer has to mark a clip as checked first."""
+    index = CONTENT.parent / "web" / "signing" / "clips" / "index.json"
+    if not index.exists():
+        return set()
+    testing = os.getenv("SHOW_UNCHECKED_SIGNS") == "1"
+    return {c["id"] for c in json.loads(index.read_text(encoding="utf-8")) if c["checked"] is True or testing}
+
 
 COVERED = 0.5  # Prism's probability above which a point counts as covered
 MAX_FOLLOW_UPS = 2
@@ -118,7 +129,7 @@ def check(question_id, latest, earlier=""):
         "type": "choice",
         "instructions": "What is the candidate doing in their LATEST words? Ignore their earlier words.",
         "criteria": {
-            "answer": "Telling the interviewer something about themselves, their work, skills, needs or limits, even if they also decline to share some details",
+            "answer": "Telling the interviewer something about themselves, their work, skills, needs or limits, including that they cannot do something, even if they also decline to share some details",
             "repeat": "Asking to hear the question again, or saying they did not hear or understand the question",
             "skip": "Only refusing, not knowing or asking for the next question, with no other information given",
             "enough": "Only saying they have nothing more to add, with no other information given",

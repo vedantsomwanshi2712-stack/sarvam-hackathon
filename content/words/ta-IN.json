@@ -86,6 +86,8 @@
     "What is new this time": "இந்த முறை என்ன புதியது",
     "Your new answer": "உங்கள் புதிய பதில்",
     "Practising this question again": "இந்தக் கேள்விக்கு மீண்டும் பயிற்சி",
+    "An interview in sign language": "சைகை மொழியில் ஒரு நேர்காணல்",
+    "Kiran signs the questions in Indian Sign Language. Follow-up questions are in writing.": "கிரண் இந்திய சைகை மொழியில் கேள்விகளைக் கேட்கிறார். கூடுதல் கேள்விகள் எழுத்து வடிவில் இருக்கும்.",
     "No special setup": "சிறப்பு அமைப்பு எதுவும் இல்லை",
     "Voice and captions together.": "குரலும் கேப்ஷன்களும் ஒன்றாக.",
     "Deaf or hard of hearing": "காது கேளாதோர் அல்லது குறைவாகக் கேட்போர்",
@@ -133,6 +135,12 @@
     "Tell me about your studies, your last job, your strengths and your plans.": "உங்க படிப்பு, உங்க கடைசி வேலை, உங்க பலம் மற்றும் உங்க திட்டங்கள் பத்தி சொல்லுங்க.",
     "Tell me about your studies, your work and your plans.": "உங்க படிப்பு, உங்க வேலை மற்றும் உங்க திட்டங்கள் பத்தி சொல்லுங்க.",
     "It gets loud and busy here. How will you keep up with your work?": "இங்க கொஞ்சம் சத்தமாவும் பிஸியாவும் இருக்கும். உங்க வேலையை எப்படி சரியா செய்வீங்க?",
-    "It is loud and busy here. How will you do your work?": "இங்க கொஞ்சம் சத்தமாவும் பிஸியாவும் இருக்கும். உங்க வேலையை எப்படி செய்வீங்க?"
+    "It is loud and busy here. How will you do your work?": "இங்க கொஞ்சம் சத்தமாவும் பிஸியாவும் இருக்கும். உங்க வேலையை எப்படி செய்வீங்க?",
+    "Tell me about yourself.": "உங்களைப் பற்றி சொல்லுங்கள்.",
+    "Why do you want a job?": "உங்களுக்கு ஏன் வேலை வேண்டும்?",
+    "Why do you want to work in this company?": "இந்த நிறுவனத்தில் ஏன் வேலை செய்ய விரும்புகிறீர்கள்?",
+    "How much salary do you want?": "உங்களுக்கு எவ்வளவு சம்பளம் வேண்டும்?",
+    "Are you ready to work in shifts?": "ஷிப்ட் முறையில் வேலை செய்ய நீங்கள் தயாரா?",
+    "Are you ready to relocate for work?": "வேலைக்காக வேறு இடத்திற்குச் செல்ல நீங்கள் தயாரா?"
   }
 }

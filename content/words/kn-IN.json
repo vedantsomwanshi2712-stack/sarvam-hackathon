@@ -86,6 +86,8 @@
     "What is new this time": "ಈ ಬಾರಿ ಏನು ಹೊಸದು",
     "Your new answer": "ನಿಮ್ಮ ಹೊಸ ಉತ್ತರ",
     "Practising this question again": "ಈ ಪ್ರಶ್ನೆಯನ್ನು ಮತ್ತೆ ಪ್ರಾಕ್ಟೀಸ್ ಮಾಡಲಾಗುತ್ತಿದೆ",
+    "An interview in sign language": "ಸನ್ನೆ ಭಾಷೆಯಲ್ಲಿ ಒಂದು ಸಂದರ್ಶನ",
+    "Kiran signs the questions in Indian Sign Language. Follow-up questions are in writing.": "ಕಿರಣ್ ಅವರು ಭಾರತೀಯ ಸನ್ನೆ ಭಾಷೆಯಲ್ಲಿ ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳುತ್ತಾರೆ. ಮುಂದಿನ ಪ್ರಶ್ನೆಗಳನ್ನು ಬರವಣಿಗೆಯಲ್ಲಿ ನೀಡಲಾಗಿದೆ.",
     "No special setup": "ಯಾವುದೇ ವಿಶೇಷ ಸೆಟಪ್ ಇಲ್ಲ",
     "Voice and captions together.": "ಧ್ವನಿ ಮತ್ತು ಕ್ಯಾಪ್ಶನ್ಸ್ ಒಟ್ಟಿಗೆ.",
     "Deaf or hard of hearing": "ಶ್ರವಣ ವಿಕಲಚೇತನರು ಅಥವಾ ಕಡಿಮೆ ಕೇಳಿಸುವವರು",
@@ -133,6 +135,12 @@
     "Tell me about your studies, your last job, your strengths and your plans.": "ನಿಮ್ಮ ಓದಿನ ಬಗ್ಗೆ, ಹಿಂದಿನ ಕೆಲಸದ ಬಗ್ಗೆ, ನಿಮ್ಮ ಸಾಮರ್ಥ್ಯಗಳ ಬಗ್ಗೆ ಮತ್ತು ನಿಮ್ಮ ಯೋಜನೆಗಳ ಬಗ್ಗೆ ನನಗೆ ತಿಳಿಸಿ.",
     "Tell me about your studies, your work and your plans.": "ನಿಮ್ಮ ಓದಿನ ಬಗ್ಗೆ, ನಿಮ್ಮ ಕೆಲಸದ ಬಗ್ಗೆ ಮತ್ತು ನಿಮ್ಮ ಯೋಜನೆಗಳ ಬಗ್ಗೆ ನನಗೆ ತಿಳಿಸಿ.",
     "It gets loud and busy here. How will you keep up with your work?": "ಇಲ್ಲಿ ತುಂಬಾ ಶಬ್ದ ಮತ್ತು ಜನಜಂಗುಳಿ ಇರುತ್ತದೆ. ನಿಮ್ಮ ಕೆಲಸವನ್ನು ನೀವು ಹೇಗೆ ನಿಭಾಯಿಸುವಿರಿ?",
-    "It is loud and busy here. How will you do your work?": "ಇಲ್ಲಿ ತುಂಬಾ ಶಬ್ದ ಮತ್ತು ಜನಜಂಗುಳಿ ಇರುತ್ತದೆ. ನಿಮ್ಮ ಕೆಲಸವನ್ನು ನೀವು ಹೇಗೆ ಮಾಡುವಿರಿ?"
+    "It is loud and busy here. How will you do your work?": "ಇಲ್ಲಿ ತುಂಬಾ ಶಬ್ದ ಮತ್ತು ಜನಜಂಗುಳಿ ಇರುತ್ತದೆ. ನಿಮ್ಮ ಕೆಲಸವನ್ನು ನೀವು ಹೇಗೆ ಮಾಡುವಿರಿ?",
+    "Tell me about yourself.": "ನಿಮ್ಮ ಬಗ್ಗೆ ನನಗೆ ತಿಳಿಸಿ.",
+    "Why do you want a job?": "ನಿಮಗೆ ಏಕೆ ಕೆಲಸ ಬೇಕು?",
+    "Why do you want to work in this company?": "ನೀವು ಈ ಕಂಪನಿಯಲ್ಲಿ ಏಕೆ ಕೆಲಸ ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?",
+    "How much salary do you want?": "ನಿಮಗೆ ಎಷ್ಟು ಸಂಬಳ ಬೇಕು?",
+    "Are you ready to work in shifts?": "ನೀವು ಶಿಫ್ಟ್‌ಗಳಲ್ಲಿ ಕೆಲಸ ಮಾಡಲು ಸಿದ್ಧರಿದ್ದೀರಾ?",
+    "Are you ready to relocate for work?": "ಕೆಲಸಕ್ಕಾಗಿ ಬೇರೆಡೆಗೆ ಹೋಗಲು ನೀವು ಸಿದ್ಧರಿದ್ದೀರಾ?"
   }
 }

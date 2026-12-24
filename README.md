@@ -72,6 +72,7 @@ Run the tests, which need no key: `python -m unittest discover tests`. To check 
 - The interview questions are placeholders until a job coach has reviewed them.
 - Translations of the screens, the words used for disabilities (`content/words/terms.json`) and the "I'm done" phrases still need a check by native speakers.
 - No disabled person has tested it yet.
+- The signed interview stays hidden until a deaf person or a signer has checked the clips. To try it while testing, start the app with `SHOW_UNCHECKED_SIGNS=1`.
 
 ## Privacy
 

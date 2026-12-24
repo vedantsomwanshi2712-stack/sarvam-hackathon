@@ -16,7 +16,7 @@ const SETTINGS = {
 };
 
 let options, settings, chosen, talk; // talk: the interview that is running
-let sound, face;
+let sound, face, faceReady;
 
 // ------------------------------------------------------------ words on screen
 // The English text is the key. content/words/<language>.json holds the rest.
@@ -90,6 +90,7 @@ function fillPaces() {
 async function begin() {
   options = await (await call('api/options')).json();
   $('language').append(...options.languages.map((l) => element('option', { value: l.code, textContent: l.own === l.name ? l.name : `${l.own} (${l.name})` })));
+  $('signed-choice').hidden = !options.signed; // only when a signer has checked the clips
   pick(options.setups[0]);
   // start in the language the browser already uses, when we have it
   const own = options.languages.find((l) => l.code.split('-')[0] === navigator.language.split('-')[0]);
@@ -114,7 +115,7 @@ $('setup-form').onsubmit = async (event) => {
   try {
     const code = $('language').value;
     const { id, lines } = await post('api/interviews', {
-      language: code, setup: chosen.id, easy: settings.easy, only_hard: new FormData($('setup-form')).get('practice') === 'hard',
+      language: code, setup: chosen.id, easy: settings.easy, practice: new FormData($('setup-form')).get('practice'),
     });
     talk = { id, language: options.languages.find((l) => l.code === code), clips: Promise.resolve(), turn: 0, lines: [] };
     $('captions').replaceChildren();
@@ -123,8 +124,8 @@ $('setup-form').onsubmit = async (event) => {
     toggles();
     show('interview');
     if (!face) {
-      face = { mood() {}, talk() {}, nod() {} }; // the interview works even if 3D does not
-      import('./face.js').then((m) => m.showFace($('stage'), settings.calm)).then((f) => { face = f; face.mood(talk?.mood ?? 'resting'); })
+      face = { mood() {}, talk() {}, nod() {}, async sign() {}, stopSigning() {} }; // the interview works even if 3D does not
+      faceReady = import('./face.js').then((m) => m.showFace($('stage'), settings.calm)).then((f) => { face = f; face.mood(talk?.mood ?? 'resting'); })
         .catch((e) => { console.warn('No 3D here:', e); });
     }
     await kiranSays(lines);
@@ -143,7 +144,11 @@ function toggles() {
 }
 
 const mood = (name) => { talk.mood = name; face.mood(name); };
-const status = (text) => { $('status').textContent = t(text, { done: t("I'm done"), speak: t('Speak') }); };
+const status = (text) => {
+  // a screen reader must not talk over Kiran's voice
+  $('status').setAttribute('aria-live', settings.voice && text === 'Kiran is talking' ? 'off' : 'polite');
+  $('status').textContent = t(text, { done: t("I'm done"), speak: t('Speak') });
+};
 
 function beep(high) {
   if (!settings.voice) return;
@@ -159,7 +164,7 @@ function beep(high) {
 const fetchVoice = (line) => call(`api/interviews/${talk.id}/voice/${line}?pace=${settings.pace}`)
   .then((r) => r.arrayBuffer()).then((b) => sound.decodeAudioData(b));
 
-function hush() { try { talk.playing?.stop(); } catch { /* already over */ } }
+function hush() { face?.stopSigning(); try { talk.playing?.stop(); } catch { /* already over */ } }
 
 function play(buffer) {
   return new Promise((over) => {
@@ -196,8 +201,15 @@ async function kiranSays(lines, repeat = false) {
     const buffer = await voices[i];
     if (turn !== talk?.turn) return;
     if (!repeat) $('captions').append(element('p', { textContent: line.text }));
+    let signing;
+    if (line.clip) {
+      await faceReady;
+      if (turn !== talk?.turn) return;
+      signing = face.sign(line.clip).catch((e) => console.warn('Could not sign:', e)); // the caption is there too
+    }
     if (buffer) await play(buffer);
-    else if (settings.voice) { settings.captions = true; toggles(); }
+    await signing;
+    if (!buffer && settings.voice) { settings.captions = true; toggles(); }
     if (turn !== talk?.turn) return;
   }
   if (finished) return showNotes();
@@ -216,7 +228,7 @@ function yourTurn() {
     ? t('Pauses are fine. When you finish, press "{done}" or say "{phrase}".', { done: t("I'm done"), phrase: talk.language.done })
     : t('Take all the time you need. Press "{done}" when you finish.', { done: t("I'm done") });
   if (settings.answer === 'type') { status('Your turn. Type your answer.'); $('answer').focus(); }
-  else if (settings.autolisten) startListening();
+  else if (settings.autolisten && !talk.noMic) startListening();
   else { status('Your turn. Press "{speak}", or type.'); $('mic').focus(); }
 }
 
@@ -249,6 +261,7 @@ async function startListening() {
   talk.ears ??= new Ears(sound, { onClip, onLevel: (n) => { $('meter').firstElementChild.style.transform = `scaleX(${n})`; } });
   try { await talk.ears.start(); } catch {
     talk.ears = null;
+    talk.noMic = true; // say it once, and do not try again by itself
     $('error').textContent = t('The microphone is not available. You can type your answer, or allow the microphone in your browser.');
     status('Your turn. Type your answer.');
     return $('answer').focus();

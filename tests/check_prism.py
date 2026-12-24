@@ -21,6 +21,8 @@ SAMPLES = [
     (PROUD, "I m m made a a poster", "answer"),
     (SUPPORT, "No, nothing special, thank you.", "answer"),
     (SUPPORT, "I need an interpreter", "answer"),
+    ("phone-calls", "मला कॉल्स करता येत नाहीत.", "answer"),
+    ("phone-calls", "I can't do calls.", "answer"),
     (SUPPORT, "That is all I want to share about it.", "enough"),
     (SUPPORT, "बस, इतना ही कहना था", "enough"),
     (SUPPORT, "That is all I want to share about it.", "enough", "My team writes the plan down and I follow it"),
