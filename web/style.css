@@ -11,7 +11,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-size: var(--size); line-height: 1.5; }
-body, :lang(en), :lang(hi), :lang(mr), :lang(bn), :lang(gu), :lang(kn), :lang(ml), :lang(od), :lang(pa), :lang(ta), :lang(te) {
+body, :lang(en), :lang(hi), :lang(mr), :lang(bn), :lang(gu), :lang(kn), :lang(ml), :lang(or), :lang(pa), :lang(ta), :lang(te) {
   font-family: var(--script, "Anek"), "Anek", "Nirmala UI", "Noto Sans", system-ui, sans-serif;
 }
 body.large { --size: 1.5rem; }
@@ -31,7 +31,7 @@ main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-
 #stage { position: sticky; top: 0; height: 100dvh; overflow: hidden;
   background: linear-gradient(var(--wall) 64%, var(--wall-line) 64%, var(--wall-line) calc(64% + 4px), var(--wall-low) calc(64% + 4px)); }
 #stage canvas { display: block; width: 100%; height: 100%; }
-#panel { width: 100%; max-width: 816px; padding: clamp(32px, 8dvh, 88px) 64px 48px; }
+#panel { width: 100%; max-width: 816px; padding: clamp(28px, 10dvh - 40px, 88px) 64px 40px; }
 [data-screen=notes] main { display: block; }
 [data-screen=notes] #stage { display: none; }
 [data-screen=notes] #panel { max-width: 1040px; margin: 0 auto; }
@@ -48,10 +48,10 @@ button.main { background: var(--main); border-color: var(--main); color: #fff; p
 button.main:hover { background: var(--main-dark); }
 button.quiet { min-height: 44px; padding: 4px 12px; border-color: transparent; background: none; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 5px; }
 button.quiet:hover { background: var(--pale); }
-button:disabled { opacity: .5; cursor: default; }
+button:disabled, button[aria-disabled=true] { opacity: .5; cursor: default; }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 24px 0 0; }
 
-.progress { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 32px; min-height: 44px; }
+.progress { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 20px; min-height: 44px; }
 .progress p { margin: 0; color: var(--soft); font-size: .95em; }
 .track { display: flex; flex: 1; gap: 6px; min-width: 80px; max-width: 240px; }
 .track i { flex: 1; height: 4px; border-radius: 2px; background: var(--hair); }
@@ -61,26 +61,29 @@ button:disabled { opacity: .5; cursor: default; }
 /* ---------------------------------------------------------------- the welcome */
 .step { animation: arrive .4s var(--ease); }
 @keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
-#hello + .lead { margin-bottom: 32px; }
+#hello + .lead { margin-bottom: 24px; }
 #nice { margin-bottom: 4px; }
 #nice:empty { display: none; }
 #name { display: block; width: 100%; max-width: 420px; min-height: 64px; padding: 8px 16px; margin: 0 0 12px; font-size: 1.35em; }
 
 .choice { display: flex; gap: 16px; align-items: center; cursor: pointer; }
-.choice:hover { background: var(--pale); }
+.choice:hover { background: #f1f6f2; }
 .choice:has(input:checked) { background: var(--pale); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(9em, 1fr)); gap: 8px; }
-.tiles .choice { min-height: 64px; padding: 8px 16px; gap: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); line-height: 1.3; }
-.tiles .choice:hover { background: var(--pale); }
+.tiles .choice { min-height: 60px; padding: 6px 16px; gap: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); line-height: 1.3; }
+.tiles .choice:hover { background: #f1f6f2; }
 .tiles .choice:has(input:checked) { background: var(--pale); border-color: var(--main); box-shadow: inset 0 0 0 1px var(--main); }
 .tiles b { display: block; font-family: "Names", "Anek", system-ui, sans-serif; font-weight: 500; font-size: 1.1em; }
 .tiles small { color: var(--soft); font-family: "Anek", system-ui, sans-serif; font-size: .85em; }
 .tiles .choice:has(input:focus-visible) { box-shadow: 0 0 0 8px var(--marigold); }
 .rows { border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 24px; }
-.rows .choice { padding: 12px 20px; line-height: 1.4; }
+.rows .choice { padding: 10px 20px; line-height: 1.4; }
 .rows .choice + .choice { border-top: 1px solid var(--hair); }
 .rows .choice:first-child { border-radius: 11px 11px 0 0; }
 .rows .choice:not(:has(~ .choice:not([hidden]))) { border-radius: 0 0 11px 11px; }
+/* a dark edge as well as a tint, so the choice does not depend on seeing a pale colour */
+.rows .choice:has(input:checked) { box-shadow: inset 5px 0 0 var(--main); }
+.rows .choice:has(input:focus-visible) { box-shadow: 0 0 0 8px var(--marigold); position: relative; }
 .rows b { display: block; font-weight: 600; }
 .rows b + span { color: var(--soft); font-size: .95em; }
 
@@ -92,7 +95,7 @@ summary { cursor: pointer; font-weight: 500; padding: 10px 0; border-radius: 6px
 
 /* ---------------------------------------------------------------- the interview */
 #captions { min-height: 5em; }
-#captions p { margin: 0 0 12px; font-size: 1.5em; line-height: 1.35; font-weight: 500; max-width: 32em; }
+#captions p { margin: 0 0 12px; font-size: 1.5em; line-height: 1.35; font-weight: 500; max-width: 32em; text-wrap: pretty; }
 #captions p:not(:last-child) { font-size: 1.15em; font-weight: 400; color: var(--soft); }
 #status { font-weight: 600; min-height: 1.5em; margin: 24px 0 8px; }
 #meter { height: 8px; border-radius: 4px; background: var(--main); margin-bottom: 16px; overflow: hidden; visibility: hidden; }
@@ -105,6 +108,9 @@ textarea { display: block; width: 100%; margin: 4px 0 8px; padding: 12px 16px; r
 #mic { padding-left: 52px; position: relative; }
 #mic::before { content: ""; position: absolute; left: 20px; top: calc(50% - 11px); width: 22px; height: 22px; background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='13' rx='3'/%3E%3Cpath d='M19 10v2a7 7 0 0 1-14 0v-2M12 19v3'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* nothing said yet: "Speak" is the next thing to do, not "I'm done" */
+#interview:has(#answer:placeholder-shown):has(#mic:not([hidden], [aria-pressed=true])) #done { background: var(--card); color: var(--ink); border-color: var(--line); }
+#answer:placeholder-shown ~ .buttons #mic:not([aria-pressed=true]) { background: var(--main); border-color: var(--main); color: #fff; }
 #mic[aria-pressed=true] { background: var(--marigold); border-color: var(--ink); }
 .tools { gap: 4px 8px; margin: 32px 0 0 -12px; padding-top: 16px; font-size: .95em; }
 button.switch { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
@@ -133,6 +139,13 @@ button.switch { display: inline-flex; align-items: center; gap: 10px; text-decor
 .again h3:first-child { margin-top: 0; }
 .tag { font-size: .9em; color: var(--soft); }
 
+/* the main buttons stay in reach on any screen that is tall enough */
+@media (min-height: 600px) {
+  html:has([data-screen=setup], [data-screen=interview]) { scroll-padding-bottom: 112px; }
+  #setup .buttons, #interview .buttons:not(.tools) { position: sticky; bottom: 0; z-index: 1; margin: 12px -10px 0; padding: 12px 10px; background: var(--paper); }
+  #setup .buttons::before, #interview .buttons:not(.tools)::before { content: ""; position: absolute; inset: auto 0 100%; height: 16px; background: linear-gradient(transparent, var(--paper)); pointer-events: none; }
+}
+
 /* signing needs width for the arms, not height */
 [data-screen=interview] main:has(#interview.signed) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 main:has(#interview.signed:not([hidden])) #stage { height: auto; aspect-ratio: 1.3; max-height: 100dvh; align-self: end; top: auto; bottom: 0; }
@@ -146,6 +159,24 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
   .progress { margin-bottom: 20px; }
   .rows .choice { padding: 12px 16px; }
   .note { grid-template-columns: minmax(0, 1fr); }
+}
+/* on a phone Kiran stays in view while the person scrolls and answers */
+@media (max-width: 800px) and (min-height: 700px) {
+  #stage { height: 24dvh; position: sticky; top: 0; z-index: 2; }
+  html:has([data-screen=setup], [data-screen=interview]) { scroll-padding-top: 26dvh; }
+  .large #stage { position: static; }
+  html:has(.large) { scroll-padding-top: 0; }
+}
+/* Windows high contrast removes background colours, so say the same things with borders and system colours */
+@media (forced-colors: active) {
+  .switch::before, .track i, #meter, #meter i { forced-color-adjust: none; }
+  .switch::before { border-color: ButtonText; background: Canvas; }
+  .switch[aria-pressed=true]::before { border-color: Highlight; background: Highlight; }
+  .track i, #meter { background: GrayText; }
+  .track i.past, #meter i { background: Highlight; }
+  .choice:has(input:checked) { outline: 3px solid Highlight; outline-offset: -3px; }
+  button.main { border-width: 3px; }
+  .note blockquote span { border-bottom: 3px solid; }
 }
 @media (prefers-reduced-motion: reduce) { .step { animation: none; } button { transition: none; } }
 .calm .step { animation: none; }
