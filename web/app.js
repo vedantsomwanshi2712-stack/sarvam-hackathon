@@ -202,6 +202,7 @@ async function kiranSays(lines, repeat = false) {
     talk.lines = lines;
     $('answer').value = '';
   }
+  if (lines.some((l) => l.care)) { $('care').hidden = false; $('care').scrollIntoView({ block: 'nearest' }); }
   const { step, steps, finished } = lines.at(-1);
   $('step').textContent = finished ? '' : talk.again ? t('Practising this question again') : t('Question {step} of {steps}', { step, steps });
   const voices = settings.voice ? lines.map((l) => fetchVoice(l.line).catch(() => null)) : [];
@@ -224,6 +225,11 @@ async function kiranSays(lines, repeat = false) {
     if (turn !== talk?.turn) return;
   }
   talk.speaking = false;
+  if (!repeat && lines.some((l) => l.care)) { // no microphone and no hurry: just the numbers
+    talk.jumpedIn = false;
+    yourTurn(true);
+    return $('care-title').focus();
+  }
   if (finished) return showNotes();
   yourTurn();
 }
@@ -232,13 +238,14 @@ async function kiranSays(lines, repeat = false) {
 
 function busy(on) { for (const id of ['done', 'mic', 'skip']) $(id).disabled = on; }
 
-function yourTurn() {
+function yourTurn(quiet = false) {
   busy(false);
   mood('listening');
   $('mic').hidden = settings.answer === 'type';
   $('tip').textContent = settings.answer === 'speak' && settings.phrase
     ? t('Pauses are fine. When you finish, press "{done}" or say "{phrase}".', { done: t("I'm done"), phrase: talk.language.done })
     : t('Take all the time you need. Press "{done}" when you finish.', { done: t("I'm done") });
+  if (quiet) return status('');
   if (settings.answer === 'type' || talk.noMic) { status('Your turn. Type your answer.'); $('answer').focus(); }
   else if (settings.autolisten || talk.jumpedIn) startListening();
   else { status('Your turn. Press "{speak}", or type.'); $('mic').focus(); }
@@ -334,6 +341,7 @@ async function send(text) {
   }
 }
 
+$('care-close').onclick = () => { $('care').hidden = true; if (!$('interview').hidden) $('answer').focus(); };
 $('done').onclick = finishTurn;
 $('mic').onclick = () => {
   if (talk.speaking) { talk.jumpedIn = true; hush(); return; }

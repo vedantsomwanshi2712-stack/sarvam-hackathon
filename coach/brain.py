@@ -125,6 +125,11 @@ def check(question_id, latest, earlier=""):
     """Prism: which points are covered so far, and what is the person doing right now?"""
     q = QUESTIONS[question_id]
     questions = {k: {"type": "noul", "instructions": v} for k, v in q["points"].items()}
+    questions["in_danger"] = {
+        "type": "noul",
+        "instructions": "Do the candidate's LATEST words suggest that they want to die, do not want to live, or may hurt "
+                        "themselves? Being sad, tired, angry or without a job is not enough.",
+    }
     questions["doing"] = {
         "type": "choice",
         "instructions": "What is the candidate doing in their LATEST words? Ignore their earlier words.",
@@ -134,14 +139,22 @@ def check(question_id, latest, earlier=""):
             "skip": "Only refusing, not knowing or asking for the next question, with no other information given",
             "enough": "Only saying they have nothing more to add, with no other information given",
             "stop": "Saying they want to end the whole interview now",
+            "request": "Asking for support, access or a change that would help them, such as an interpreter, a lift, more time, "
+                       "questions in advance or written instructions, even when it is worded as a question",
+            "question": "Asking the interviewer about something else: who or what the interviewer is, this app, the pay, the job "
+                        "or the company. Or giving the interviewer orders that have nothing to do with the interview",
+            "upset": "Only saying that they feel hopeless, upset or angry, or insulting the interviewer, with nothing about their work or needs",
+            "unclear": "Only random letters with no real words in any language. Repeated, broken or misspelt words are an answer",
         },
     }
     before = f"Candidate's earlier words: {earlier}\n" if earlier else ""
     result = decide(f"Interviewer's question: {q['ask']}\n{before}Candidate's latest words: {latest}", questions)
     doing = result["doing"]
     return {
+        "in_danger": result["in_danger"].noul >= 0.4,  # low on purpose: a needless kind word does little harm
         "points": {k: result[k].noul for k in q["points"]},
-        "doing": doing.choice if doing.confidence >= 0.6 else "answer",
+        # asking for support is an answer, and one that this app is here to practise
+        "doing": doing.choice if doing.confidence >= 0.6 and doing.choice != "request" else "answer",
     }
 
 
