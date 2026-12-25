@@ -4,7 +4,7 @@ Interview practice for job seekers with disabilities, in 11 Indian languages inc
 
 Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Learn a New Skill track. Work in progress.
 
-![Kiran, a cartoon interviewer, asks what would help the candidate follow the interview. The answer is typed.](docs/images/hard-moment.jpg)
+![Kiran, a cartoon interviewer, asks how you will manage the job with your disability. The answer can be typed.](docs/images/hard-moment.jpg)
 
 ## How it works
 
@@ -22,9 +22,9 @@ You can practise only the difficult parts: being asked about your disability, as
 
 **Example.** With the Deaf setup, Kiran says "We did not arrange an interpreter today. Shall we just begin?" If you only say "that is fine", Kiran asks what would help you follow the interview.
 
-| Choosing a language and a setup, in Tamil | Notes after trying a question again |
+| The first step of the welcome | Notes after trying a question again |
 |---|---|
-| ![The first screen in Tamil, with the setup for blind or low vision chosen](docs/images/setup-tamil.jpg) | ![A note with what came through, one thing to add, and what is new in the second answer](docs/images/notes.jpg) |
+| ![Kiran says hello, and a list of 11 languages to choose from](docs/images/welcome.jpg) | ![A note with what came through, one thing to add, and what is new in the second answer](docs/images/notes.jpg) |
 
 ## If someone is in distress
 
