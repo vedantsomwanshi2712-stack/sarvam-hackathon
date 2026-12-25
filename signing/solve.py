@@ -94,6 +94,7 @@ class Build:
     mouth = np.array([0, 0.064, 0.09]) / width        # head joint to mouth
     blade = o["leftShoulder"] / width                 # from between the shoulders to where the collarbone starts
     collar = o["leftUpperArm"] / width                # along the collarbone to the arm
+    chest = np.array([0.6, 0.35])                     # half width and depth of the chest, seen from above
     skull = np.array([0, 0.12, -0.005]) / width       # head joint to the middle of the head
     skull_size = np.array([0.10, 0.13, 0.115]) / width
 
@@ -119,6 +120,45 @@ def reach(target, elbow_was, upper, fore):
     out = unit(out - (out * way).sum(1, keepdims=True) * way)
     elbow = way * along + out * np.sqrt(np.maximum(upper**2 - along**2, 0))
     return elbow, way * d
+
+
+def gap_points(views, flat):
+    """Where a hand is for judging the gap to the other hand. The first two trackers look at each hand
+    on its own and can put touching fingertips apart. The last two see both hands in one picture, so
+    trust them where they are sure and agree, and the fitted hand elsewhere."""
+    a, b = views[:, 2], views[:, 3]
+    sure = np.minimum(a[..., 2], b[..., 2]).mean(1)
+    differ = np.linalg.norm(a[..., :2] - b[..., :2], axis=-1).mean(1)
+    trust = gaussian_filter1d(fade(sure, 0.12, 0.28) * (1 - fade(differ, 0.05, 0.12)), 1.0)[:, None, None]
+    return flat + trust * ((a[..., :2] + b[..., :2]) / 2 - flat)
+
+
+def together(left, right):
+    """The character's hands are not the signer's size, so fingertips that touch in the video would
+    miss each other. When two hands are close, keep the gap between their nearest points the same.
+    Returns how much to change that gap by, as x and y."""
+    signer = left["points"][:, :, None] - right["points"][:, None]
+    far = np.linalg.norm(signer, axis=-1)
+    mine = [(h["own"] + h["wrist"][:, None])[..., :2] * m for h, m in ((left, 1), (right, MIRROR[:2]))]
+    character = mine[0][:, :, None] - mine[1][:, None]
+    share = np.exp(-(far - far.min((1, 2), keepdims=True)) / 0.03)
+    share /= share.sum((1, 2), keepdims=True)
+    change = ((signer - character) * share[..., None]).sum((1, 2)).clip(-0.3, 0.3)
+    close = 1 - fade(far.min((1, 2)), 0.10, 0.35)
+    return gaussian_filter1d(change * close[:, None], 1.0, axis=0)
+
+
+def sunk(upright, shoulder, elbow, wrist, hand):
+    """How far the wrist must come forward so the forearm and hand stay in front of the chest."""
+    along = [(t, shoulder + elbow + (wrist - elbow) * t, 0.12) for t in (0.4, 0.6, 0.8, 1.0)]
+    along += [(1.0, shoulder + wrist + hand[:, k], 0.05) for k in (5, 9, 17, 8, 12, 20)]
+    need = np.zeros(len(wrist))
+    for share, point, thick in along:
+        x, y, z = upright.apply(point).T
+        front = Build.chest[1] * np.sqrt(np.clip(1 - (x / Build.chest[0]) ** 2, 0, None))
+        here = fade(y, -1.75, -1.5) * (1 - fade(y, 0.0, 0.15)) * (np.abs(x) < Build.chest[0])
+        need = np.maximum(need, here * (front + thick - z) / share)
+    return np.maximum(gaussian_filter1d(need.clip(0, 0.8), 1.2), 0)
 
 
 def resting_arm():
@@ -263,7 +303,9 @@ def solve(data, sigma=0.9, start=None, end=None):
     mouth, skull = head_joint + head_rot.apply(Build.mouth), head_joint + head_rot.apply(Build.skull)
     face_shift = mouth[:, :2] - signer_mouth
 
-    for side, ids in (("left", (11, 13, 15)), ("right", (12, 14, 16))):
+    sides = {"left": (11, 13, 15), "right": (12, 14, 16)}
+    seen_as = {}
+    for side, ids in sides.items():
         flip = side == "right"
         arm = arm_points(body, world, ids, scale, flip)
         torso = chest if not flip else R.from_quat(chest.as_quat() * [1, -1, -1, 1])
@@ -292,7 +334,16 @@ def solve(data, sigma=0.9, start=None, end=None):
         seen = hand["flat"][:, [0, 5, 9, 13, 17]].mean(1) - middle * [1, -1] / scale * side_x
         near_face = fade(seen[:, 1], -0.05, 0.30)[:, None]
         goal = np.column_stack([seen + near_face * face_shift * side_x, arm[:, 2, 2] + centre[:, 2]])
-        wrist = goal - centre
+        seen_as[side] = {"hand": hand, "own": own, "wrist": goal - centre, "arm": arm, "torso": torso, "upper": upper,
+                         "points": (gap_points(views, hand["flat"]) - middle[:, None] * [1, -1] / scale * side_x) * side_x}
+
+    apart = together(seen_as["left"], seen_as["right"])
+    seen_as["left"]["wrist"][:, :2] += apart / 2
+    seen_as["right"]["wrist"][:, :2] -= apart / 2 * MIRROR[:2]
+
+    for side, ids in sides.items():
+        flip = side == "right"
+        hand, own, wrist, arm, torso, upper = (seen_as[side][k] for k in ("hand", "own", "wrist", "arm", "torso", "upper"))
         # Keep fingers out of the head: push the hand forward until every point is in front of it.
         about = own + wrist[:, None] - (skull * (MIRROR if flip else 1))[:, None]
         inside = 1 - (about[..., 0] / Build.skull_size[0]) ** 2 - (about[..., 1] / Build.skull_size[1]) ** 2
@@ -301,7 +352,11 @@ def solve(data, sigma=0.9, start=None, end=None):
         wrist[:, 2] += np.maximum(gaussian_filter1d(push, 1.5), 0)
         collar = torso * shoulder_blade(torso.inv().apply(upper), fps)
         shoulder = torso.apply(Build.blade * [1, 0, 0]) + collar.apply(Build.collar)
-        elbow, wrist = reach(wrist - shoulder, arm[:, 1] - arm[:, 0], Build.upper, Build.fore)
+        target = wrist - shoulder
+        elbow, wrist = reach(target, arm[:, 1] - arm[:, 0], Build.upper, Build.fore)
+        for _ in range(3):  # depth is the least sure measure, so an arm that would sink into the chest comes forward
+            target[:, 2] += sunk(torso.inv(), shoulder, elbow, wrist, own)
+            elbow, wrist = reach(target, arm[:, 1] - arm[:, 0], Build.upper, Build.fore)
         upper, fore = unit(elbow), unit(wrist - elbow)
         up = elbow_axis(upper, fore, sigma)
         upper_rot, fore_rot = basis(upper, up), basis(fore, up)
@@ -342,6 +397,14 @@ def solve(data, sigma=0.9, start=None, end=None):
             if name.startswith("brow"):
                 v = v - np.percentile(v, 10)
             face[name] = np.clip(v, 0, 1).round(3).tolist()
+    # Pushing the chin up bends the mouth down. The tracker calls that a "shrug", which hardly shows
+    # on the character, so show it as the frown people see.
+    if "mouthShrugLower" in face:
+        # Lips pressed together or smiling push the chin up too, and that is not a frown.
+        other = np.max([face[k] for k in ("mouthPressLeft", "mouthPressRight", "mouthSmileLeft", "mouthSmileRight") if k in face], 0)
+        bent = 0.9 * np.clip(np.array(face["mouthShrugLower"]) - 0.25, 0, 1) * (1 - np.clip(other / 0.25, 0, 1))
+        for name in ("mouthFrownLeft", "mouthFrownRight"):
+            face[name] = np.clip(np.array(face[name]) + bent, 0, 1).round(3).tolist()
     # On a turned head the far eye is measured badly, so both eyes close together.
     for kind in ("eyeBlink", "eyeSquint"):
         if kind + "Left" in face:

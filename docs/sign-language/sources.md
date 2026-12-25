@@ -22,6 +22,16 @@ Times come from still frames and the on-screen subtitles. A signer has not confi
 
 Permission: the site's terms say content can't be copied, changed or published without the owner's consent. On 25 December 2026 the project owner reported that EnAble India and the hackathon organisers both agreed to this use on Discord. A written copy of that agreement still needs to be kept with the submission. Only the movement is used. None of the video is shown or stored here.
 
+## Best source of words: the government's ISL Dictionary
+
+The [Indian Sign Language Research and Training Centre](https://islrtc.nic.in/) (ISLRTC) publishes the official ISL Dictionary. The copy we opened has 13,665 clips, most in full HD, with one signer facing the camera on a plain background.
+
+- **Terms:** its [FAQ, question 23](https://islrtc.nic.in/faq/) says it can be used for "development of ISL-related technology". It must not be resold or used for profit, and it must be credited to ISLRTC, the Department of Empowerment of Persons with Disabilities, the Ministry of Social Justice and Empowerment, Government of India. It is also listed on the government's [open data site](https://www.data.gov.in/catalog/indian-sign-language-dictionary).
+- **Where the files came from:** a [smaller-file copy on Hugging Face](https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded). That page says "MIT licence", but the copier can't change the terms, so we follow ISLRTC's.
+- **What we use:** 50 clips, listed in `web/signing/words/index.json`. 9 are complete phrases, such as "What is your name?" and "I don't understand". The rest are single words, such as "salary" and "interpreter". Only the movement is kept.
+- **Left out on purpose:** "resume" (it means "start again" here), "goal" (it is the football goal), and "shift" (it has several signs, and we can't tell which one means a work shift). "Skill", "employer" and "colleague" are mixed with long explanations, so they need cutting by hand.
+- **Not known:** the site does not say whether each signer is Deaf.
+
 ## Research datasets
 
 | Dataset | What it has | Licence and access | Use to us |
@@ -40,10 +50,16 @@ Question words such as WHY usually come at the end of the sentence, though they 
 
 Sources: [Kulshreshtha, position of question signs](https://www.idgs.uni-hamburg.de/forschung/tagungen/expressing-emotions-in-sign-languages/programm/programm-pdfs/kulshreshtha---the-effect-of-emotional-state-on-the-position-of-wh.pdf); [Kulshreshtha 2020](https://doi.org/10.31009/FEAST.i3.03) (search summary only, the paper would not open).
 
-## Can the whole interview be signed? (checked 25 December 2026)
+## What can be built from all this (checked 25 December 2026)
 
-Yes, with fixed questions. EnAble India's series covers eight, enough for one full mock interview. Kiran has all eight.
+| Part of a signed interview | Possible? | From |
+|---|---|---|
+| Greeting, "nice to meet you", "what is your name?", "thank you" | Yes, each is one complete signed clip | ISL Dictionary, INCLUDE |
+| Eight interview questions | Yes | EnAble India |
+| "I don't understand", "repeat", "slow", "wait" | Yes, for a candidate to learn and use | ISL Dictionary |
+| Looking up a work word, such as "salary" | Yes, as a word list | ISL Dictionary |
+| New questions made up during the interview | No | Nothing found |
 
-No, for new questions made up during the interview. I found no Indian Sign Language data that is openly licensed, made of full questions and confirmed as signed by native signers. ISL-Connect is open and signed by Deaf people, but has single words only. Joining single words would break the grammar. So the coach's follow-up questions stay as text and voice until a signer records more.
+Why new questions don't work: they would need signs joined into sentences. Indian Sign Language has its own word order, and the face changes across the whole sentence. Playing dictionary words one after another gives English in signs, not Indian Sign Language. So follow-up questions stay as text and voice.
 
-The quickest way to add questions is to film a signer: `signing/track.py` needs only a phone video, facing the camera, from the hips to above the head, in good light.
+No open dataset of full questions, confirmed as signed by native signers, turned up. The quickest way to add questions is still to film a signer: `signing/track.py` needs only a phone video, facing the camera, from the hips to above the head, in good light.
