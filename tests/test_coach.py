@@ -112,9 +112,9 @@ class TheJob(InterviewCase):
         self.interview = Interview("en-IN")
 
     def name_a_job(self, situation):
-        with patch.object(brain, "name_job", return_value="shop assistant"), patch.object(brain, "write_situation", return_value=situation):
+        with patch.object(brain, "name_job", return_value="shop assistant"), patch.object(brain, "write_job_question", return_value=situation):
             lines = self.reply("I want to work in a shop", judged(job=0.9))
-            self.interview.situation.result()
+            [writing.result() for _, writing in self.interview.coming.values()]
         return lines
 
     def test_kiran_asks_which_job_first_and_it_is_not_counted_as_a_question(self):
@@ -128,6 +128,15 @@ class TheJob(InterviewCase):
         lines = self.reply("", judged(doing="skip"))
         self.assertEqual(lines[-1]["text"], "A shelf is empty. What would you do?")
         self.assertEqual(lines[-1]["steps"], 5)
+
+    def test_a_pasted_advert_gives_two_questions_and_is_not_an_answer(self):
+        with patch.object(brain, "is_advert", return_value=True):
+            self.name_a_job("A question from the advert?")
+        self.reply("", judged(doing="skip"))
+        self.assertEqual(self.interview.question, "job-skill")
+        self.reply("", judged(doing="skip"))
+        self.assertEqual(self.interview.question, "on-the-job")
+        self.assertEqual("".join(self.interview.answers.values()), "")
 
     def test_the_general_question_stays_when_no_good_situation_was_written(self):
         self.name_a_job("")

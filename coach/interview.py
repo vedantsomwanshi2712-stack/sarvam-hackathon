@@ -28,7 +28,7 @@ class Interview:
         self.at = 0
         self.asking_job = practice == "all"  # a whole interview opens by asking which job
         self.job = ""
-        self.situation = None  # a question from that job, being written
+        self.coming = {}  # general question: (the one that takes its place, its wording being written)
         self.own = {}  # questions written for this interview
         self.follow_ups = []
         self.paused = None  # what the last reply was doing, if it was not an answer
@@ -114,7 +114,8 @@ class Interview:
 
     def _job_answer(self, text):
         """Kiran asked which job. Any answer is fine, and no answer is fine too."""
-        result = brain.check("what-job", text)
+        advert = text if brain.is_advert(text) else ""
+        result = brain.check("what-job", text) if not advert else {"doing": "answer", "points": {"job": 1}}
         if pause := self._pause(result):
             return pause
         if result["doing"] == "repeat":
@@ -125,25 +126,29 @@ class Interview:
         if result["points"].get("job", 0) >= brain.COVERED:
             self.job = brain.name_job(text)
         if self.job:
-            self.situation = background.submit(brain.write_situation, self.job, self.language, self.easy)
+            swaps = {"problem-at-work": "on-the-job"} | ({"proud-of": "job-skill"} if advert else {})
+            self.coming = {
+                old: (new, background.submit(brain.write_job_question, new, self.job, self.language, self.easy, advert))
+                for old, new in swaps.items()
+            }
         thanks = self._fixed("job_known" if self.job else "job_open")
         self.asking_job = False
         return [self.say(thanks), self.say(self._ask(), self.question)]
 
     def _bring_in_job(self):
-        """Swap one general question for the situation from their job, if it is ready and good."""
+        """Swap the next general question for one written for their job, if that is ready and good."""
         at = self.at + 1
-        if not self.situation or at >= len(self.order) or self.order[at] != "problem-at-work":
+        if at >= len(self.order) or self.order[at] not in self.coming:
             return
+        q, writing = self.coming.pop(self.order[at])
         try:
-            words = self.situation.result(timeout=6)
+            words = writing.result(timeout=6)
         except Exception:  # the general question is still there
-            words = ""
-        self.situation = None
+            return
         if words:
-            self.order[at] = "on-the-job"
-            self.own["on-the-job"] = brain.QUESTIONS["on-the-job"] | {"ask": words, "written": True}
-            self.answers["on-the-job"], self.points["on-the-job"] = "", {}
+            self.order[at] = q
+            self.own[q] = brain.QUESTIONS[q] | {"ask": words, "written": True}
+            self.answers[q], self.points[q] = "", {}
 
     def _second_answer(self, text):
         """One answer, no follow-ups, then straight back to the notes."""
