@@ -6,14 +6,12 @@
 //   signer.update(secondsSinceLastFrame);   // once per frame, instead of character.update
 //
 // Clip file: { fps, count, says, source, bones: { name: [[x,y,z,w], ...] }, face: { name: [0..1, ...] } }
-import * as THREE from 'three';
 
-const a = new THREE.Quaternion(), b = new THREE.Quaternion();
 // Kiran's face moves less than a real one, and in sign language the face is part of the
 // grammar (brows ask the question). So make the signer's expression bigger, not different.
 const FACE_GAIN = [[/^brow/, 1.9], [/^eyeSquint/, 1.5], [/^(mouth|jaw|nose|cheek)/, 1.3]];
 const gain = (name) => FACE_GAIN.find(([kind]) => kind.test(name))?.[1] ?? 1;
-const EASE = 0.35; // seconds to move into and out of a clip
+const EASE_IN = 0.45, EASE_OUT = 0.6; // seconds to move into and out of a clip
 
 export async function loadClip(name, base = new URL('./clips/', import.meta.url)) {
   const got = await fetch(new URL(`${name}.json`, base));
@@ -23,21 +21,43 @@ export async function loadClip(name, base = new URL('./clips/', import.meta.url)
 
 export const duration = (clip) => (clip.count - 1) / clip.fps;
 
+// The clip holds 20 or 25 poses a second and screens draw 60. Going straight from pose to pose
+// changes speed with a small jolt at each one, so follow a smooth curve through them instead.
+const curve = [0, 0, 0, 0];
+function weights(t) {
+  curve[0] = ((2 - t) * t - 1) * t / 2;
+  curve[1] = ((3 * t - 5) * t * t + 2) / 2;
+  curve[2] = ((4 - 3 * t) * t + 1) * t / 2;
+  curve[3] = (t - 1) * t * t / 2;
+}
+
 /** Put the character in the pose it has at this moment of the clip. */
-export function poseAt(character, clip, seconds, blend = 1) {
-  const at = Math.min(Math.max(seconds * clip.fps, 0), clip.count - 1);
-  const i = Math.floor(at), j = Math.min(i + 1, clip.count - 1), mix = at - i;
+export function poseAt(character, clip, seconds) {
+  const last = clip.count - 1;
+  const at = Math.min(Math.max(seconds * clip.fps, 0), last);
+  const i = Math.min(Math.floor(at), Math.max(last - 1, 0));
+  const near = [Math.max(i - 1, 0), i, Math.min(i + 1, last), Math.min(i + 2, last)];
+  weights(at - i);
   for (const [name, track] of Object.entries(clip.bones)) {
     const bone = character.bones[name];
     if (!bone) continue;
-    a.fromArray(track[i]).slerp(b.fromArray(track[j]), mix);
-    if (blend < 1) bone.quaternion.slerp(a, blend); else bone.quaternion.copy(a);
+    const q = [0, 0, 0, 0]; // neighbouring rotations in a clip never have opposite signs, so they can be mixed
+    near.forEach((k, n) => { for (let c = 0; c < 4; c++) q[c] += track[k][c] * curve[n]; });
+    bone.quaternion.fromArray(q).normalize();
   }
   for (const [name, track] of Object.entries(clip.face)) {
-    const value = (track[i] + (track[j] - track[i]) * mix) * gain(name);
-    character.shape(name, Math.min(value, 1.5) * blend);
+    const value = near.reduce((sum, k, n) => sum + track[k] * curve[n], 0);
+    setFace(character, name, Math.min(Math.max(value, 0) * gain(name), 1.5));
   }
 }
+
+// Remember the value too, so the character's own face carries on from here when the clip ends.
+function setFace(character, name, value) {
+  character.current[name] = value;
+  character.shape(name, value);
+}
+
+const soft = (x) => { const t = Math.min(Math.max(x, 0), 1); return t * t * t * (t * (6 * t - 15) + 10); };
 
 export class Signer {
   constructor(character) {
@@ -50,8 +70,10 @@ export class Signer {
   play(clip) {
     this.stop();
     this.clip = clip;
-    this.time = -EASE;
+    this.time = -EASE_IN;
     this.character.auto = false;
+    this.from = this.snapshot();
+    this.leaving = false;
     return new Promise((done) => { this.done = done; });
   }
 
@@ -62,13 +84,33 @@ export class Signer {
     this.done();
   }
 
+  snapshot() {
+    const bones = Object.entries(this.character.bones).map(([name, bone]) => [name, bone.quaternion.clone()]);
+    return { bones: Object.fromEntries(bones), face: { ...this.character.current } };
+  }
+
+  /** Mix what the character is doing now with another pose. 0 keeps now, 1 is all the other pose. */
+  mix(bones, face, amount) {
+    for (const [name, q] of Object.entries(bones)) this.character.bones[name].quaternion.slerp(q, amount);
+    for (const name of new Set([...Object.keys(face), ...Object.keys(this.character.current)])) {
+      const now = this.character.current[name] ?? 0;
+      setFace(this.character, name, now + ((face[name] ?? 0) - now) * amount);
+    }
+  }
+
   update(dt) {
     if (!this.clip) return this.character.update(dt);
     if (this.paused) return;
     this.time += dt * this.speed;
-    // Ease in from wherever the character was, then follow the signer exactly.
-    const blend = this.time < 0 ? 1 - Math.exp(-dt * 12) : 1;
-    poseAt(this.character, this.clip, Math.max(this.time, 0), blend);
-    if (this.time > duration(this.clip)) this.stop();
+    const end = duration(this.clip);
+    poseAt(this.character, this.clip, this.time);
+    if (this.time < 0) this.mix(this.from.bones, this.from.face, 1 - soft(1 + this.time / EASE_IN));
+    if (this.time > end) {
+      if (!this.leaving) { this.leaving = true; this.from = this.snapshot(); }
+      const { bones, face } = this.from;
+      this.mix(bones, face, 1);
+      this.mix(this.character.target, this.character.expression, soft((this.time - end) / EASE_OUT));
+      if (this.time >= end + EASE_OUT) this.stop();
+    }
   }
 }

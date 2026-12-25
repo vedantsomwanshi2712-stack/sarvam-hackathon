@@ -92,12 +92,14 @@ def trust(views):
     return torch.where(agree, 0.05 + 0.95 * torch.exp(-(off / 0.08) ** 2), torch.ones_like(off))
 
 
-def fit_hand(views, solid, solid_ok, forearm, start, start_ok, steps=500):
+def fit_hand(views, solid, solid_ok, forearm, start, start_ok, wrist_at, fps=25, steps=500):
     """
     views:   frames x trackers x 21 x 3 (x, y, confidence), x right, y up, in shoulder widths
     solid:   frames x 21 x 3 points from the 3D tracker, solid_ok says where it saw the hand
     forearm: frames x 3 x 3, how the forearm is turned
     start:   frames x 3 x 3, first guess for the palm
+    wrist_at: frames x 3 (x, y, confidence), the wrist as the body tracker sees it. When a hand
+             moves fast its fingers blur and the hand trackers get lost, but the arm is still clear.
     Returns wrist position, palm rotation, joint rotations and how far off the result is.
     """
     torch.manual_seed(0)
@@ -108,6 +110,8 @@ def fit_hand(views, solid, solid_ok, forearm, start, start_ok, steps=500):
     views[:, 0, :, 2] *= believe
     xy, sure = views[..., :2], views[..., 2].clamp(0, 1)
     links = torch.tensor(PARENT[1:])
+    wrist_at = t(wrist_at)
+    pace = fps / 25  # fewer pictures a second means bigger, not shakier, steps between them
     bone = lambda p: torch.nn.functional.normalize(p[:, 1:] - p[:, links], dim=-1)
     solid_dir = bone(solid)
     bone_trust = torch.minimum(believe[:, 1:], believe[:, links])
@@ -142,12 +146,13 @@ def fit_hand(views, solid, solid_ok, forearm, start, start_ok, steps=500):
         folded = ((fingers[..., 1] + fingers[..., 2]).detach() - 2.1).div(0.5).clamp(0, 1)
         close = (folded * ((fingers[..., 2] - 1.8) ** 2 + (fingers[..., 3] - 1.05) ** 2)).sum() * (0.5 if k > steps * 0.5 else 0)
         move = pts + torch.cat([where, torch.zeros(n, 1)], -1)[:, None]
+        arm = (soft(((where - wrist_at[:, :2]) ** 2).sum(-1), 0.25) * wrist_at[:, 2]).sum() * 1.5
         jump = move[1:] - move[:-1]
         shake = jump[1:] - jump[:-1]
-        steady = (shake ** 2).sum() * 1.2 + soft((jump ** 2).sum(-1), 0.5).sum() * 0.05
+        steady = (shake ** 2).sum() * 1.2 * pace ** 4 + soft((jump ** 2).sum(-1), 0.5).sum() * 0.05
         bend = ((fingers[1:] - fingers[:-1]) ** 2).sum() * 0.12 + ((thumb[1:] - thumb[:-1]) ** 2).sum() * 0.12
         spin = ((r[1:] - r[:-1]) ** 2).sum() * 0.08
-        loss = 2.0 * fit + 1.6 * shape + 6 * limits + 2 * wrist + usual + close + steady + bend + spin
+        loss = 2.0 * fit + 1.6 * shape + 6 * limits + 2 * wrist + usual + close + steady + arm + (bend + spin) * pace ** 2
         opt.zero_grad()
         loss.backward()
         opt.step()

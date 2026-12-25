@@ -92,6 +92,8 @@ class Build:
     neck = np.array([0, 0.045, 0]) / width            # from between the shoulders up to the neck joint
     head = o["head"] / width                          # neck joint to head joint
     mouth = np.array([0, 0.064, 0.09]) / width        # head joint to mouth
+    blade = o["leftShoulder"] / width                 # from between the shoulders to where the collarbone starts
+    collar = o["leftUpperArm"] / width                # along the collarbone to the arm
     skull = np.array([0, 0.12, -0.005]) / width       # head joint to the middle of the head
     skull_size = np.array([0.10, 0.13, 0.115]) / width
 
@@ -122,7 +124,7 @@ def reach(target, elbow_was, upper, fore):
 def resting_arm():
     """The character's own relaxed arm (left), the same pose as REST in character.js."""
     turn = lambda x, y, z: R.from_euler("ZYX", [z, y, x], degrees=True).as_quat()
-    out = {"UpperArm": turn(8, 0, -72), "LowerArm": turn(0, -18, 0), "Hand": turn(0, 0, 0)}
+    out = {"Shoulder": turn(0, 0, 0), "UpperArm": turn(8, 0, -72), "LowerArm": turn(0, -18, 0), "Hand": turn(0, 0, 0)}
     c = 0.22
     for f in ("Index", "Middle", "Ring", "Little"):
         for joint, most in (("Proximal", 82), ("Intermediate", 98), ("Distal", 62)):
@@ -144,6 +146,43 @@ def ease_between(a, b, w):
     return a * R.from_rotvec(unit(q[:, :3]) * (angle * w)[:, None])
 
 
+def calm_down(rotations, seconds, fps):
+    """Take the tremble out of slow moments and leave quick ones sharp.
+
+    Trackers shake a little on every frame. While a hand is held still that shows as
+    trembling, so smooth a lot there. While it moves fast the shake is invisible and
+    smoothing would cut the corners off the sign, so smooth very little there.
+    All joints passed in together share one speed, so they stay in step.
+    """
+    n = len(next(iter(rotations.values())))
+    light, heavy = {}, {}
+    speed = np.zeros(n)
+    for name, r in rotations.items():
+        q = r.as_quat()
+        for i in range(1, n):
+            if q[i] @ q[i - 1] < 0:
+                q[i] = -q[i]
+        light[name] = R.from_quat(unit(gaussian_filter1d(q, 0.028 * fps, axis=0, mode="nearest")))
+        heavy[name] = R.from_quat(unit(gaussian_filter1d(q, seconds * fps, axis=0, mode="nearest")))
+        # Speed is read from a smoothed copy, or the tremble itself would count as movement.
+        middle = R.from_quat(unit(gaussian_filter1d(q, 0.06 * fps, axis=0, mode="nearest")))
+        rate = np.zeros(n)
+        rate[1:-1] = (middle[:-2].inv() * middle[2:]).magnitude() * fps / 2
+        speed = np.maximum(speed, rate)
+    still = gaussian_filter1d(1 - fade(speed, 0.5, 2.5), 0.05 * fps, mode="nearest")
+    return {k: light[k] * R.from_rotvec((light[k].inv() * heavy[k]).as_rotvec() * still[:, None]) for k in rotations}
+
+
+def shoulder_blade(upper, fps):
+    """A raised or forward-reaching arm takes its shoulder along. Without this the arms look
+    like they are pinned to a block. Left-hand convention, as an angle for the shoulder joint."""
+    raised = np.arcsin(np.clip(upper[:, 1], -1, 1)) + np.radians(60)   # 0 when the arm hangs
+    lift = np.radians(20) * fade(raised, 0.0, np.radians(140))
+    ahead = np.radians(12) * np.clip(upper[:, 2], 0, 1)
+    turns = gaussian_filter1d(np.stack([-ahead, lift], 1), 0.08 * fps, axis=0, mode="nearest")
+    return R.from_euler("YZ", turns)
+
+
 def palm_of(p):
     """Which way a hand faces, from its 21 points (left-hand convention)."""
     along = unit(p[[5, 9, 13]].mean(0) - p[0])
@@ -151,6 +190,13 @@ def palm_of(p):
 
 
 RESTING = resting_arm()
+
+
+def wrist_seen(frames, side, scale, flip):
+    """The wrist from the whole-body tracker, in the same measure as views_of."""
+    at = [f["body2"][9 if side == "left" else 10] if f.get("body2") else [0, 0, 0] for f in frames]
+    out = np.array(at, float) * [1 / scale, -1 / scale, 1]
+    return out * ([-1, 1, 1] if flip else 1)
 
 
 def views_of(frame, side, scale, flip):
@@ -165,7 +211,14 @@ def views_of(frame, side, scale, flip):
 
 
 def solve(data, sigma=0.9, start=None, end=None):
-    frames = data["frames"]
+    # Some videos were stretched to 25 pictures a second by showing every fifth one twice.
+    # Copying that would freeze the character five times a second, so leave the copies out.
+    frames, fps = data["frames"], data["fps"]
+    if data.get("repeats"):
+        every, at = data["repeats"]
+        new = np.array([i % every != at for i in range(len(frames))])
+        frames, fps = [f for f, k in zip(frames, new) if k], fps * (every - 1) / every
+        start, end = (None if x is None else int(new[:x].sum()) for x in (start, end))
     n = len(frames)
     have = np.array([f["body"] is not None for f in frames])
     blank = {"image": np.zeros((33, 4)), "world": np.zeros((33, 3))}
@@ -198,6 +251,7 @@ def solve(data, sigma=0.9, start=None, end=None):
     local = chest.inv() * head
     bones["neck"] = R.from_rotvec(local.as_rotvec() * 0.4)
     bones["head"] = bones["neck"].inv() * local
+    bones.update(calm_down(bones, 0.11, fps))
 
     # Where the mouth is, on the signer and on the character. A sign made at the chin must
     # land on the character's chin, even though the character has a taller face.
@@ -227,7 +281,7 @@ def solve(data, sigma=0.9, start=None, end=None):
             guess[i] = (fore_rot[i].inv() * palm_of(solid[i])).as_quat()
         palm_guess = fore_rot * steady_rot(guess, ok, 2.0)
         views = np.array([views_of(f, side, scale, flip) for f in frames])
-        hand = fit_hand(views, solid, ok, fore_rot.as_matrix(), palm_guess.as_matrix(), ok)
+        hand = fit_hand(views, solid, ok, fore_rot.as_matrix(), palm_guess.as_matrix(), ok, wrist_seen(frames, side, scale, flip), fps)
         report[side] = hand
 
         # Now move from the signer's proportions to the character's: put the character's hand
@@ -245,7 +299,8 @@ def solve(data, sigma=0.9, start=None, end=None):
         surface = Build.skull_size[2] * np.sqrt(np.maximum(inside, 0))
         push = np.where(inside > 0, surface + 0.05 - about[..., 2], 0).max(1).clip(0, 0.6)
         wrist[:, 2] += np.maximum(gaussian_filter1d(push, 1.5), 0)
-        shoulder = torso.apply([0.5, 0, 0])
+        collar = torso * shoulder_blade(torso.inv().apply(upper), fps)
+        shoulder = torso.apply(Build.blade * [1, 0, 0]) + collar.apply(Build.collar)
         elbow, wrist = reach(wrist - shoulder, arm[:, 1] - arm[:, 0], Build.upper, Build.fore)
         upper, fore = unit(elbow), unit(wrist - elbow)
         up = elbow_axis(upper, fore, sigma)
@@ -257,11 +312,12 @@ def solve(data, sigma=0.9, start=None, end=None):
         twist = 2 * np.arctan2(q[:, 0], q[:, 3])
         twist = np.unwrap((twist + np.pi) % (2 * np.pi) - np.pi)
         fore_twist = R.from_rotvec(np.outer(twist * 0.55, [1, 0, 0]))
-        solved = {"UpperArm": torso.inv() * upper_rot,
+        solved = {"Shoulder": torso.inv() * collar,
+                  "UpperArm": collar.inv() * upper_rot,
                   "LowerArm": upper_rot.inv() * fore_rot * fore_twist,
                   "Hand": fore_twist.inv() * rel}
-        for k, v in hand["joints"].items():
-            solved[k] = R.from_matrix(v)
+        solved = calm_down(solved, 0.11, fps)
+        solved.update(calm_down({k: R.from_matrix(v) for k, v in hand["joints"].items()}, 0.11, fps))
         # A hand hanging by the hips says nothing and is often out of the picture, so the
         # trackers guess. Let the character stand relaxed there instead.
         height = (middle[:, 1] - body[:, ids[2], 1]) / scale
@@ -280,6 +336,9 @@ def solve(data, sigma=0.9, start=None, end=None):
             v = steady(fill(raw[:, None], face_ok), sigma)[:, 0]
             # Take away how this signer's brows sit when relaxed. Use their calmest moments,
             # not their resting hands: a question face is often held after the hands drop.
+            if name.startswith("eyeBlink"):  # looking down lowers the lids, but the eyes are still open
+                look = np.array([f["face"]["shapes"][name.replace("Blink", "LookDown")] if f["face"] else 0.0 for f in frames])
+                v = np.clip(v - 0.35 * steady(fill(look[:, None], face_ok), sigma)[:, 0], 0, 1) * 1.4
             if name.startswith("brow"):
                 v = v - np.percentile(v, 10)
             face[name] = np.clip(v, 0, 1).round(3).tolist()
@@ -301,7 +360,7 @@ def solve(data, sigma=0.9, start=None, end=None):
                 q[i] = -q[i]
         out[name] = q[keep].round(4).tolist()
     face = {k: v[keep] for k, v in face.items() if max(v[keep]) > 0.02}
-    motion = {"version": 1, "fps": data["fps"], "first": first, "count": last - first, "bones": out, "face": face}
+    motion = {"version": 1, "fps": fps, "first": first, "count": last - first, "bones": out, "face": face}
     return motion, report
 
 

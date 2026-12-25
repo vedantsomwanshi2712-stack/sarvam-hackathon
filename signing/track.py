@@ -147,6 +147,23 @@ def choose_hands(guesses, bodies, widths):
     return chosen[::-1]
 
 
+def repeats(video, every=5):
+    """Videos made at 20 pictures a second are often saved at 25 by showing every fifth one twice.
+    Returns (5, which one in each five is the copy), or None when there are no such copies."""
+    cap, before, change = cv2.VideoCapture(str(video)), None, []
+    while True:
+        got, bgr = cap.read()
+        if not got:
+            break
+        small = cv2.resize(cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY), (480, 270), interpolation=cv2.INTER_AREA).astype(np.int16)
+        change.append(np.inf if before is None else np.abs(small - before).mean())
+        before = small
+    change = np.array(change)
+    typical = [np.median(change[k::every]) for k in range(every)]
+    k = int(np.argmin(typical))
+    return [every, k] if typical[k] < 0.35 * np.median(np.delete(typical, k)) else None
+
+
 def track(video, models):
     cap = cv2.VideoCapture(str(video))
     fps = cap.get(cv2.CAP_PROP_FPS) or 25
@@ -207,7 +224,7 @@ def track(video, models):
                 if g:
                     frames[i][side] = {"image": g["image"].round(2).tolist(), "world": g["world"].round(5).tolist(),
                                        "score": round(g["score"], 3), "votes": g["votes"]}
-    return {"fps": fps, "size": [w, h], "frames": frames}
+    return {"fps": fps, "repeats": repeats(video), "size": [w, h], "frames": frames}
 
 
 if __name__ == "__main__":

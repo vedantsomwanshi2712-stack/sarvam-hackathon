@@ -26,6 +26,14 @@ Then add the clip to `web/signing/clips/index.json`.
 - **Eyebrows and mouth are made stronger**, because Kiran's face moves less than a real one and the face carries the question.
 - **Resting hands** hang at Kiran's sides, because cameras often cut them off.
 
+## What keeps the movement fluid
+
+- Three of the videos (salary, shifts, why you left) show every fifth picture twice. Copying that froze Kiran five times a second, so `track.py` finds the copies and `solve.py` leaves them out.
+- Trackers shake a little on every picture. Slow moments are smoothed a lot and quick ones very little, so a held sign is steady and a fast sign keeps its shape.
+- Shoulders follow a raised or reaching arm. This is a rule about bodies, not something measured from the signer. The hands still land where the signer's do.
+- `motion.js` follows a curve through the poses, and moves in and out of each clip gently.
+- After changing any smoothing, compare quick movements with the video. Too much of it can remove a short movement completely.
+
 ## Known weak spots
 
 - Fast, blurred fingers are a best guess.
