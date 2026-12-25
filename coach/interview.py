@@ -1,6 +1,7 @@
 """One interview from start to finish. Lives in memory only and is never saved."""
 import secrets
 import time
+from threading import Lock
 
 from . import brain
 
@@ -22,6 +23,8 @@ class Interview:
         self.tries = {}  # question id -> (new answer, its points)
         self.written = {}  # notes already written, so asking again is instant
         self.touched = time.time()
+        self.spent = 0.0  # rupees
+        self.lock = Lock()
 
     def _belongs(self, q, setup):
         if self.practice == "signed":
@@ -98,12 +101,13 @@ class Interview:
 
         if doing == "enough" and self.answers[q]:
             return self._move_on([])  # no more pushing
-        self.answers[q] = so_far
-        self.points[q] = result["points"]
         missing = brain.next_missing(result["points"])
         if len(self.follow_ups) >= brain.MAX_FOLLOW_UPS:
             missing = None
         words = brain.react(q, so_far, missing, self.language, self.easy, self.follow_ups)
+        # kept only now, so that sending again after a failure does not save the answer twice
+        self.answers[q] = so_far
+        self.points[q] = result["points"]
         if missing and words:
             self.follow_ups.append(words)
             return [self.say(words)]
