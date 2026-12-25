@@ -312,6 +312,10 @@ const waited = new Sign('waited?', { x: WX - 0.93 + whatIf.width + 0.04, y: DADO
 const stretch = (sign, wdth) => { const f = `W${Math.round(clamp(wdth, 0, 50))}`; if (sign.font !== f) { sign.font = f; sign.draw(); sign.map.needsUpdate = true; } };
 
 // 3. the pause
+const COACH = [
+  new Sign('Interview', { x: KX - 1.12, y: DADO + 0.36, em: 0.205, color: NAVY }),
+  new Sign('coach', { x: KX + 0.3, y: DADO + 0.36, em: 0.205, color: NAVY }),
+];
 const COUNT = [1, 2, 3, 4, 5].map((n) => new Sign(String(n), { x: KX + 0.74, y: DADO + 0.06, em: 1.05, color: '#7da994', align: 'center', weight: 600, px: 800 }));
 const quiet = new Sign('seconds of quiet', { x: KX + 0.76, y: DADO - 0.17, em: 0.105, color: NAVY, align: 'center' });
 const march1 = new Sign('By March,', { x: KX + 0.24, y: DADO + 0.46, em: 0.23, color: NAVY });
@@ -358,7 +362,7 @@ const tongues = LANGS.map(([name, code], i) => new Sign(name, {
 const EL = EX - 1.72;
 const END = [new Sign('Take your', { x: EL, y: DADO + 0.5, em: 0.25, color: NAVY, font: 'W25', weight: 400 }), new Sign('time.', { x: EL, y: DADO + 0.2, em: 0.25, color: NAVY, font: 'W50', weight: 400 })];
 const SMALL = [
-  ['Interview practice for job seekers', 0.075, -0.105, 600], ['with disabilities, in 11 languages.', 0.075, -0.2, 600],
+  ['An interview coach for job seekers', 0.075, -0.105, 600], ['with disabilities, in 11 languages.', 0.075, -0.2, 600],
   ['Built with Saaras, Prism, Sarvam 105B and Bulbul', 0.047, -0.31, 500], ['github.com/vedantsomwanshi2712-stack/sarvam-hackathon', 0.047, -0.378, 500],
 ].map(([s, em, y, weight]) => new Sign(s, { x: EL, y: DADO + y, em, color: '#1b3a2f', weight, px: 1600 }));
 
@@ -478,7 +482,7 @@ function shoot(t) {
 
 // ---------------------------------------------------------------- captions
 const CAPS = [
-  [when('k1'), "Hi, I'm Kiran."], [when('k1') + 1.6, 'Take all the time you need.', '', 22.7],
+  [when('k1a'), "Hi, I'm Kiran, your interview coach."], [when('k1b'), 'Take all the time you need.', '', 23.6],
   [when('c4'), 'That is my answer.', 'you', 40.35],
   [when('k4'), 'I write you notes on what you said.', 'dark'], [when('k4') + 2.6, 'Never on how you said it.', 'dark', 49.8],
   [when('k5'), 'And we practise the hard moments.', '', 53.6],
@@ -543,6 +547,7 @@ function frame(t) {
   }
 
   // act two: the interview
+  COACH.forEach((s, i) => s.roll(t, when('k1a') + 1.25 + i * 0.3, 22.45));
   place(talkSheet, t, { x: KX + 0.9, y: 1.53, z: 0.02, turn: -0.1, a: C.sheet_in, b: C.pause[0] + 0.35 });
   show(talkSheet, t < when('c1', 1) + 2.9 ? 's3_0' : t < when('c2', 1) + 1.2 ? 's3_1' : t < when('c2', 1) + 3.05 ? 's3_2' : 's3_3');
   COUNT.forEach((s, i) => s.roll(t, C.count[i] - 0.12, C.count[i + 1] ? C.count[i + 1] - 0.2 : 35.95, 0.45));
