@@ -81,6 +81,7 @@ export class Signer {
     if (!this.clip) return;
     this.clip = null;
     this.character.auto = true; // the character eases back to resting by itself
+    this.character.awake = 0; // its breathing and sway fade back in, instead of starting with a jolt
     this.done();
   }
 

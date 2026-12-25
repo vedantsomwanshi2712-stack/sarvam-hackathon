@@ -59,6 +59,7 @@ export class Character {
     this.speech = {}; // face shapes added while talking
     this.offsets = {}; // small extra bone movements, in degrees: { layer: { bone: [x, y, z] } }
     this.moving = {};
+    this.awake = 1; // how much of the breathing, sway and gaze shows. Set to 0 to have them fade back in
     this.look = [0, 0]; // where the eyes point: right and up, from -1 to 1
     this.gaze = [0, 0];
     this.nextLook = 1;
@@ -108,6 +109,7 @@ export class Character {
 
   update(dt) {
     if (!this.auto) return;
+    this.awake = Math.min(1, this.awake + dt);
     this.time += dt;
     const t = this.time;
 
@@ -136,7 +138,7 @@ export class Character {
     } else delete this.offsets.idle;
     for (const layer of Object.values(this.offsets)) {
       for (const [name, [x, y, z]] of Object.entries(layer)) {
-        this.bones[name].quaternion.multiply(turn.setFromEuler(angle.set(x * RAD, y * RAD, z * RAD)));
+        this.bones[name].quaternion.multiply(turn.setFromEuler(angle.set(x * RAD * this.awake, y * RAD * this.awake, z * RAD * this.awake)));
       }
     }
     for (const [name, bone] of Object.entries(this.bones)) this.moving[name].shown.copy(bone.quaternion);
@@ -171,7 +173,7 @@ export class Character {
       const v = (this.current[name] ?? 0) + ((this.expression[name] ?? 0) - (this.current[name] ?? 0)) * ease;
       this.current[name] = v;
       const held = name.startsWith('mouthSmile') ? v * (1 - lipsBusy * 0.45) : v; // a full smile would fight the words
-      const shown = held + (this.speech[name] ?? 0) + (this.calm ? 0 : eyes[name] ?? 0);
+      const shown = held + (this.speech[name] ?? 0) + (this.calm ? 0 : (eyes[name] ?? 0) * this.awake);
       this.shape(name, name.startsWith('eyeBlink') ? Math.max(lids, v) : Math.min(1, shown));
     }
   }
