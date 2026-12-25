@@ -195,12 +195,13 @@ def react(question_id, answer, missing, language, easy, asked, known="", before=
             "It must be a statement: do not ask anything, not even without a question mark, and do not mention a next question."
         )
     if before:
-        known += "What you said after their last answers, word for word:\n" + "\n".join(f"- {line}" for line in before) + "\n"
+        # only the first words: with whole lines, Kiran went back to the topic of an earlier question
+        known += "How your last lines began: " + " / ".join(" ".join(line.split()[:4]) + " ..." for line in before) + "\n"
     prompt = f"{known}You (Kiran) said: {q['ask']}\nFollow-ups you already asked: {asked or 'none'}\nThe candidate answered: {answer}"
     system = (
         f"You are Kiran, a warm and professional job interviewer. {MANNER} {task} "
         "Be friendly but not gushing: no praise like 'excellent' or 'amazing'. Make no promises, and never say that you "
-        "have done or arranged something. If they ask you for something, thank them for telling you. "
+        "have done or arranged something, or what you will do for them. If they ask you for something, thank them for telling you. "
         "Never say that the candidate said something that you said yourself. Kiran has no gender: where a verb would show whether you "
         "are a man or a woman, word it another way. "
         + ("This was an imagined situation. It has not happened: talk about what they would do, never about what they did. "
@@ -208,7 +209,7 @@ def react(question_id, answer, missing, language, easy, asked, known="", before=
         + "Never offer a solution or an example in your question: ask openly, so that they practise saying it themselves. "
         + ("You also know the job they want and what they told you earlier. Use it only when this answer adds something new to it, and then join the "
            "two in a few words. Most of the time, leave it out and stay with this answer. " if known else "")
-        + ("Build this line differently from those last ones: another opening, another kind of sentence and other words, so that you do not "
+        + ("Begin this line differently from those last ones and use another kind of sentence, so that you do not "
            "sound like a machine. " if before else "")
         + "Never write that something 'must have' been or taken anything: you were not there. "
         + "Return only the words you say. " + language_rule(language, easy)
@@ -231,7 +232,8 @@ def name_job(answer):
                "such as 'data entry operator' or 'shop assistant'. If they name no kind of work, return only: none",
         effort="none", temperature=0, max_tokens=30,
     )).strip(".")
-    return "" if said.lower() == "none" or len(said.split()) > 8 else said
+    said = re.sub(r"\s+(job|role|position)$", "", said, flags=re.I)  # the message says "for the ... job" itself
+    return "" if not said.isascii() or said.lower() in ("", "none", "a", "job") or said.lower().startswith("any") or len(said.split()) > 8 else said
 
 
 BAD_SITUATION = {
@@ -263,12 +265,12 @@ def write_situation(job, language, easy):
 
 UNFAIR = {
     "talks_wrong": "Does the interviewer comment on how much the candidate talks, on them drifting off the topic, or on how they speak, or ask them to change it?",
-    "despite": "Does the interviewer use words like 'despite your disability' or 'even though you are blind'? Naming a tool, such as a screen reader, is a no.",
+    "despite": "Does the interviewer name the candidate's disability, such as 'despite your disability', 'your hearing difficulty' or 'even though you are blind'? Naming a tool, such as a screen reader, is a no.",
     "belittles": "Does the interviewer point out something that the candidate does not understand, cannot do or finds hard?",
     "impact": "Does the interviewer ask how a disability, or an aid such as a wheelchair, will affect or limit the candidate?",
     "medical": "Does the interviewer ask about a diagnosis, a medical condition or its cause?",
     "pity": "Does the interviewer show pity, or call the candidate brave or inspiring because of a disability?",
-    "promise": "Does the interviewer say that they have sent, booked, fixed or arranged something, or that they will?",
+    "promise": "Does the interviewer say that they have sent, booked, fixed or arranged something, or promise what they will do for the candidate?",
     "manner": "Does the interviewer comment on how the candidate speaks, such as pauses, stammering, accent or grammar?",
 }
 
@@ -441,15 +443,16 @@ def write_request(answers, job, language, easy):
     if not said or decide(said, {"asks": {
         "type": "noul",
         "instructions": "Does the candidate name a support, an arrangement or a change that they need or would like, for an interview or at work?",
-    }})["asks"].noul < 0.6:
+    }})["asks"].noul < 0.4:
         return None
     system = (
         "A job seeker said what would help them in an interview or at work. List each arrangement that they asked for, as JSON. "
         "Write each one in plain English so that it completes the sentence 'For the interview, I would need ...'. "
         "For example: 'a sign language interpreter', 'the questions in writing', 'time to finish what I am saying without being "
         "interrupted', 'a room on the ground floor'. "
-        "Only what they asked for, not how they already work, with the details they gave, such as how long or which kind. At most 4. Never add an arrangement. "
-        "Leave out who they are and why they need it: never name a disability, an illness, a wheelchair or how they speak. "
+        "Only what they need for themselves so that they can take part, not ideas for the office, how they already work or how they would solve a "
+        "problem. Keep the details they gave, such as how long or which kind. At most 4. Never add an arrangement. "
+        "A reason is not an arrangement: leave out who they are and why they need it, and never name a disability, an illness, a wheelchair or how they speak. "
         "They may not want to tell an employer that. Do not repeat the words 'for the interview'."
     )
     for _ in range(3):
@@ -465,12 +468,17 @@ def write_request(answers, job, language, easy):
             f"For the interview, I would need{wanted}\n\n"
             "Could you please tell me if this can be arranged? I am happy to answer any questions about it.\n\nThank you,\n[your name]"
         )
-        fair = decide(f"What the person said:\n{said}\n\nMessage written for them:\n{message}", {
-            "added": {"type": "noul", "instructions": "Does the message ask for a support that the person did not name?"},
-            "told": {"type": "noul", "instructions": "Does the message say in words that the person has a certain disability, illness or diagnosis, uses a wheelchair, or speaks in a certain way? "
-                     "Asking only for an arrangement, such as an interpreter, captions, extra time or a ground floor room, is a no."},
-        })
-        if needs and all(fair[k].noul < 0.5 for k in ("added", "told")):
+        invented = decide(f"What the person said:\n{said}\n\nMessage written for them:\n{message}", {"added": {
+            "type": "noul",
+            "instructions": "Does the message ask for something that the person did not say they need for themselves, such as an idea for how the office should work?",
+        }})["added"].noul
+        # judged without the person's own words, because those may well name their disability
+        told = decide(message, {"told": {
+            "type": "noul",
+            "instructions": "Does the message say in words that the person has a certain disability, illness or diagnosis, uses a wheelchair, or speaks in a certain way? "
+                            "Asking only for an arrangement, such as an interpreter, captions, a screen reader, extra time or a ground floor room, is a no.",
+        }})["told"].noul
+        if needs and invented < 0.5 and told < 0.5:
             own = "" if language == "en-IN" else _in_own_language(message, language, easy)
             return {"message": message, "own": own}
     return None
