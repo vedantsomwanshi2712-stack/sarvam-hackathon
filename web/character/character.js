@@ -3,14 +3,16 @@
 //   const c = await Character.load(scene);
 //   c.express({ browInnerUp: 1 });          // any of the 52 ARKit names, 0 to 1
 //   c.pose({ leftUpperArm: [0, 0, -70] });  // degrees x, y, z from the T-pose
-//   c.mouth(0.6);                           // how open the mouth is while talking
 //   c.update(seconds);                      // call once per frame
+//
+// talking.js moves the lips, head and hands along with a voice clip.
 //
 // To play captured motion, set c.auto = false and write to c.bones directly.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const RAD = Math.PI / 180;
+const turn = new THREE.Quaternion(), angle = new THREE.Euler();
 const FINGERS = ['Index', 'Middle', 'Ring', 'Little'];
 
 // Arms relaxed at its sides, fingers slightly curled.
@@ -54,9 +56,15 @@ export class Character {
     this.target = {};
     this.expression = {};
     this.current = {};
-    this.open = 0;
+    this.speech = {}; // face shapes added while talking
+    this.offsets = {}; // small extra bone movements, in degrees: { layer: { bone: [x, y, z] } }
+    this.moving = {};
+    this.look = [0, 0]; // where the eyes point: right and up, from -1 to 1
+    this.gaze = [0, 0];
+    this.nextLook = 1;
     this.time = 0;
     this.nextBlink = 2;
+    this.blinked = 0;
     root.traverse((o) => {
       if (o.isBone || /Tip$/.test(o.name)) this.bones[o.name] = o;
       if (o.isMesh) {
@@ -79,7 +87,6 @@ export class Character {
   }
 
   express(shapes) { this.expression = shapes; }
-  mouth(amount) { this.open = amount; }
 
   /** Set one blendshape right now. */
   shape(name, value) {
@@ -89,39 +96,83 @@ export class Character {
     }
   }
 
+  /** Close and open the eyes once. */
+  blink() { if (this.time > this.blinked + 0.6) this.nextBlink = this.time; }
+
+  /** Look away for a moment, then back. */
+  glance() {
+    const side = Math.random() < 0.5 ? -1 : 1;
+    this.look = [side * (0.18 + Math.random() * 0.14), Math.random() * 0.25 - 0.05];
+    this.nextLook = this.time + 0.5 + Math.random() * 0.5;
+  }
+
   update(dt) {
     if (!this.auto) return;
     this.time += dt;
-    const ease = 1 - Math.exp(-dt * 9);
-    for (const [name, bone] of Object.entries(this.bones)) bone.quaternion.slerp(this.target[name], ease);
+    const t = this.time;
 
-    const want = { ...this.expression };
-    if (this.open > 0) {
-      want.jawOpen = Math.max(want.jawOpen ?? 0, this.open * 0.62);
-      want.mouthFunnel = Math.max(want.mouthFunnel ?? 0, this.open * 0.22);
+    // Two steps of easing, one after the other: movement starts softly as well as stopping softly.
+    for (const [name, bone] of Object.entries(this.bones)) {
+      const state = this.moving[name] ??= { half: bone.quaternion.clone(), full: bone.quaternion.clone(), shown: bone.quaternion.clone() };
+      if (!state.shown.equals(bone.quaternion)) { // something else moved it, for example signing: go on from there
+        state.half.copy(bone.quaternion);
+        state.full.copy(bone.quaternion);
+      }
+      const ease = 1 - Math.exp(-dt * (/Arm|Hand|Proximal|Intermediate|Distal|Metacarpal/.test(name) ? 7.5 : 9));
+      state.half.slerp(this.target[name], ease);
+      state.full.slerp(state.half, ease);
+      bone.quaternion.copy(state.full);
     }
-    for (const name of Object.keys(this.faces[0].morphTargetDictionary)) {
-      const speed = name === 'jawOpen' || name === 'mouthFunnel' ? 1 - Math.exp(-dt * 26) : ease;
-      const v = (this.current[name] ?? 0) + ((want[name] ?? 0) - (this.current[name] ?? 0)) * speed;
-      this.current[name] = v;
-      this.shape(name, v);
-    }
-
-    // blink
-    const since = this.time - this.nextBlink;
-    if (since > 0) {
-      const b = Math.sin(Math.min(since / 0.17, 1) * Math.PI);
-      for (const s of ['Left', 'Right']) this.shape('eyeBlink' + s, Math.max(b, this.current['eyeBlink' + s] ?? 0));
-      if (since > 0.17) this.nextBlink = this.time + 2.4 + Math.random() * 3;
-    }
-
     if (!this.calm) {
-      const add = (name, x, y, z) => this.bones[name].quaternion.multiply(
-        new THREE.Quaternion().setFromEuler(new THREE.Euler(x * RAD, y * RAD, z * RAD)));
-      const t = this.time;
-      // small, and eased back by the slerp above each frame
-      add('head', Math.sin(t * 0.9) * 0.12, Math.sin(t * 0.53) * 0.2, Math.sin(t * 0.7) * 0.08);
-      add('upperChest', Math.sin(t * 1.5) * 0.06, 0, 0);
+      // breathing, and the slow sway that nobody can stop
+      const breath = Math.sin(t * 1.45), wave = (a, b) => Math.sin(t * a) * 0.6 + Math.sin(t * b + 1.7) * 0.4;
+      this.offsets.idle = {
+        spine: [0, wave(0.31, 0.47) * 0.7, wave(0.23, 0.39) * 0.5],
+        upperChest: [-breath * 0.55, 0, 0],
+        leftShoulder: [0, 0, breath * 0.6], rightShoulder: [0, 0, -breath * 0.6],
+        neck: [breath * 0.3, 0, 0],
+        head: [wave(0.61, 1.13) * 0.7, wave(0.43, 0.97) * 1.1, wave(0.37, 0.71) * 0.7],
+      };
+    } else delete this.offsets.idle;
+    for (const layer of Object.values(this.offsets)) {
+      for (const [name, [x, y, z]] of Object.entries(layer)) {
+        this.bones[name].quaternion.multiply(turn.setFromEuler(angle.set(x * RAD, y * RAD, z * RAD)));
+      }
+    }
+    for (const [name, bone] of Object.entries(this.bones)) this.moving[name].shown.copy(bone.quaternion);
+
+    // eyes make small quick jumps and mostly rest on the person
+    if (t > this.nextLook) {
+      this.look = [(Math.random() - 0.5) * 0.09, (Math.random() - 0.5) * 0.06];
+      this.nextLook = t + 0.9 + Math.random() * 2;
+    }
+    const jump = 1 - Math.exp(-dt * 30);
+    this.gaze = this.gaze.map((v, i) => v + (this.look[i] - v) * jump);
+    const [x, y] = this.gaze, more = (v) => Math.max(0, v);
+    const eyes = {
+      eyeLookOutLeft: more(x), eyeLookInRight: more(x), eyeLookInLeft: more(-x), eyeLookOutRight: more(-x),
+      eyeLookUpLeft: more(y), eyeLookUpRight: more(y), eyeLookDownLeft: more(-y), eyeLookDownRight: more(-y),
+    };
+
+    // the lids close fast and open more slowly
+    const since = t - this.nextBlink;
+    let lids = 0;
+    if (since > 0) {
+      lids = since < 0.07 ? since / 0.07 : Math.max(0, 1 - (since - 0.07) / 0.17);
+      if (since > 0.24) {
+        this.blinked = t;
+        this.nextBlink = t + (Math.random() < 0.12 ? 0.15 : 2 + Math.random() * 3.5);
+      }
+    }
+
+    const ease = 1 - Math.exp(-dt * 7);
+    const lipsBusy = Math.min(1, (this.speech.jawOpen ?? 0) * 4 + (this.speech.mouthPucker ?? 0) * 2);
+    for (const name of Object.keys(this.faces[0].morphTargetDictionary)) {
+      const v = (this.current[name] ?? 0) + ((this.expression[name] ?? 0) - (this.current[name] ?? 0)) * ease;
+      this.current[name] = v;
+      const held = name.startsWith('mouthSmile') ? v * (1 - lipsBusy * 0.45) : v; // a full smile would fight the words
+      const shown = held + (this.speech[name] ?? 0) + (this.calm ? 0 : eyes[name] ?? 0);
+      this.shape(name, name.startsWith('eyeBlink') ? Math.max(lids, v) : Math.min(1, shown));
     }
   }
 }

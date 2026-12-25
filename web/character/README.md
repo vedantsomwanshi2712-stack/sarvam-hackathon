@@ -40,3 +40,14 @@ c.auto = false;                       // stop blinking and idle movement
 c.bones.leftHand.quaternion.copy(q);  // for each bone, every frame
 c.shape('browInnerUp', 0.8);
 ```
+
+## Talking
+
+```js
+import { Talking, readVoice } from './talking.js';
+const talk = new Talking(c, readVoice(audioBuffer));
+talk.at(secondsIntoTheVoice);  // every frame, before c.update(dt)
+talk.end();
+```
+
+It reads the whole clip before it plays and plans the lips, the small head dips on stressed words, the hands and the blinks. It works from the sound alone, so it needs no list of words for each language. The lip shapes are a good guess from the sound, not exact enough to lip-read.
