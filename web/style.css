@@ -190,6 +190,7 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
   .switch[aria-pressed=true]::before { border-color: Highlight; background: Highlight; }
   .track i, .meter { background: GrayText; }
   .track i.past, .meter i { background: Highlight; }
+  #panel { border: 1px solid; }
   .choice:has(input:checked) { outline: 3px solid Highlight; outline-offset: -3px; }
   button.main { border-width: 3px; }
   .note blockquote span { border-bottom: 3px solid; }
@@ -197,10 +198,23 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
 @media (prefers-reduced-motion: reduce) { .step { animation: none; } button { transition: none; } }
 .calm .step { animation: none; }
 .calm button { transition: none; }
+/* the room: Kiran's wall fills the screen, and the page is a sheet of paper on it */
+@media (min-width: 801px) {
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--wall) 64dvh, var(--wall-line) 64dvh, var(--wall-line) calc(64dvh + 4px), var(--wall-low) calc(64dvh + 4px)); }
+  #stage { background: none; }
+  #panel { align-self: center; width: auto; max-width: 760px; margin: 24px 40px 24px 0; padding: 24px 48px 32px; background: var(--paper); border-radius: 20px; box-shadow: 0 1px 2px rgb(20 34 44 / .08), 0 12px 32px rgb(20 34 44 / .1); }
+  [data-screen=notes] #panel { max-width: 1040px; margin: 0 auto; }
+  [data-screen=notes] main { padding: 32px 24px; }
+}
+
+@media (min-width: 1500px) { body:not([data-screen=notes]) #panel { justify-self: center; width: 760px; margin-inline: 0; } }
+
 @media print {
   button, details:not([open]) { display: none; }
   body { background: #fff; }
-  [data-screen=notes] #panel { max-width: none; padding: 0; }
+  body::before { display: none; }
+  main { padding: 0 !important; }
+  [data-screen=notes] #panel { max-width: none; padding: 0; box-shadow: none; }
   .note { padding: 20px 0; }
   .note p, .note h3, .note blockquote, .request textarea { break-inside: avoid; }
   .note h3 { break-after: avoid; }
