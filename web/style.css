@@ -53,6 +53,7 @@ button:disabled, button[aria-disabled=true] { opacity: .5; cursor: default; }
 
 .progress { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 20px; min-height: 44px; }
 .progress p { margin: 0; color: var(--soft); font-size: .95em; }
+.progress p:empty { display: none; }
 .track { display: flex; flex: 1; gap: 6px; min-width: 80px; max-width: 240px; }
 .track i { flex: 1; height: 4px; border-radius: 2px; background: var(--hair); }
 .track i.past { background: var(--main); }
@@ -152,6 +153,12 @@ button.switch { display: inline-flex; align-items: center; gap: 10px; text-decor
   #setup .buttons::before, #interview .buttons:not(.tools)::before { content: ""; position: absolute; inset: auto 0 100%; height: 16px; background: linear-gradient(transparent, var(--paper)); pointer-events: none; }
 }
 
+/* the message for an employer: a letter that can be edited, always shown in full */
+.request p + textarea { margin: 16px 0 0; }
+.request textarea { padding: 20px 24px; line-height: 1.6; field-sizing: content; overflow: hidden; resize: none; }
+.request h3 + p, .request p + p { margin-bottom: 8px; }
+.request [role=status] { font-weight: 500; }
+
 /* signing needs width for the arms, not height */
 [data-screen=interview] main:has(#interview.signed) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 main:has(#interview.signed:not([hidden])) #stage { height: auto; aspect-ratio: 1.3; max-height: 100dvh; align-self: end; top: auto; bottom: 0; }
@@ -190,4 +197,14 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
 @media (prefers-reduced-motion: reduce) { .step { animation: none; } button { transition: none; } }
 .calm .step { animation: none; }
 .calm button { transition: none; }
-@media print { button, details:not([open]) { display: none; } body { background: #fff; } }
+@media print {
+  button, details:not([open]) { display: none; }
+  body { background: #fff; }
+  [data-screen=notes] #panel { max-width: none; padding: 0; }
+  .note { padding: 20px 0; }
+  .note p, .note h3, .note blockquote, .request textarea { break-inside: avoid; }
+  .note h3 { break-after: avoid; }
+  .request { break-inside: avoid; }
+  .request textarea { border-color: #999; }
+  .request [role=status] { display: none; }
+}

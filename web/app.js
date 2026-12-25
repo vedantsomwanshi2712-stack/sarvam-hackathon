@@ -476,6 +476,11 @@ function employerMessage({ message, own }) {
     element('p', { textContent: `${t('Kiran wrote this from the support you asked for. You can send it to an employer before an interview.')} ${t('Check it first, and fill in your name and theirs.')}` }),
     box,
   );
+  if (!CSS.supports('field-sizing', 'content')) { // older browsers: grow the box by hand, so nothing is cut off
+    const grow = () => { box.style.height = 'auto'; box.style.height = `${box.scrollHeight + 2}px`; };
+    box.oninput = grow;
+    requestAnimationFrame(grow);
+  }
   if (own) card.append(element('h3', { textContent: t('What it says') }), ...own.split('\n').map((line) => element('p', { textContent: line })));
   card.append(element('div', { className: 'buttons' }, element('button', {
     type: 'button', textContent: t('Copy the message'),
