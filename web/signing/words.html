@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview words in Indian Sign Language</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="signing.css">
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<main>
+<div id="stage"><canvas id="view" role="img" aria-label="Kiran signing in Indian Sign Language"></canvas></div>
+<div id="panel">
+  <h1>Interview words in sign language</h1>
+  <p class="lead">Pick a word and Kiran signs it in Indian Sign Language.</p>
+  <p class="hint" id="unchecked" hidden>A signer has not checked these signs yet.</p>
+  <div class="bar">
+    <h2 id="now" aria-live="polite"></h2>
+    <div class="buttons">
+      <button id="again" type="button" disabled>Sign it again</button>
+      <label>Speed <select id="speed"><option value="1">Normal</option><option value="0.5">Half</option></select></label>
+    </div>
+  </div>
+  <label for="find">Find a word</label>
+  <input id="find" type="text" autocomplete="off" spellcheck="false">
+  <p id="none" class="hint" role="status"></p>
+  <div id="groups"></div>
+  <p class="hint" style="margin-top:32px">These are single words and short phrases. Signing words one after another does not make a sentence, because Indian Sign Language has its own grammar.</p>
+  <p class="hint">Movement copied from the <a href="https://islrtc.nic.in/">ISL Dictionary</a> by the Indian Sign Language Research and Training Centre, Department of Empowerment of Persons with Disabilities, Ministry of Social Justice and Empowerment, Government of India.</p>
+</div>
+</main>
+<script type="module">
+import { loadClip } from './motion.js';
+import { stage } from './stage.js';
+
+const $ = (id) => document.getElementById(id);
+const GROUPS = { talk: 'Things to say', job: 'The job', you: 'About you', support: 'Asking for support' };
+const base = new URL('./words/', import.meta.url);
+const words = await (await fetch(new URL('index.json', base))).json();
+const loaded = {};
+let kiran, wanted;
+
+async function sign(word) {
+  wanted = word;
+  $('now').textContent = word.label;
+  for (const b of document.querySelectorAll('.group button')) b.setAttribute('aria-pressed', b.dataset.id === word.id);
+  $('again').disabled = false;
+  const clip = await (loaded[word.id] ??= loadClip(word.id, base));
+  if (wanted === word && kiran) kiran.sign(clip); // someone may have picked another word meanwhile
+}
+
+$('unchecked').hidden = words.every((w) => w.checked);
+for (const [key, title] of Object.entries(GROUPS)) {
+  const section = Object.assign(document.createElement('section'), { className: 'group' });
+  section.append(Object.assign(document.createElement('h2'), { textContent: title }));
+  const list = document.createElement('ul');
+  for (const word of words.filter((w) => w.group === key)) {
+    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: word.label, onclick: () => sign(word) });
+    button.dataset.id = word.id;
+    button.setAttribute('aria-pressed', 'false');
+    const item = document.createElement('li');
+    item.append(button);
+    list.append(item);
+  }
+  section.append(list);
+  $('groups').append(section);
+}
+$('find').oninput = () => {
+  const text = $('find').value.trim().toLowerCase();
+  let left = 0;
+  for (const section of document.querySelectorAll('.group')) {
+    let here = 0;
+    for (const item of section.querySelectorAll('li')) {
+      item.hidden = !item.textContent.toLowerCase().includes(text);
+      here += !item.hidden;
+    }
+    section.hidden = !here;
+    left += here;
+  }
+  $('none').textContent = left ? '' : 'That word is not here yet.';
+};
+$('again').onclick = () => sign(wanted);
+kiran = await stage($('view'), new URL('../character/character.glb', import.meta.url).href);
+$('speed').onchange = () => { kiran.signer.speed = Number($('speed').value); };
+if (wanted) sign(wanted);
+window.kiran = kiran;
+</script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check Kiran's signing</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="signing.css">
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<main>
+<div id="stage"><canvas id="view" role="img" aria-label="Kiran signing in Indian Sign Language"></canvas></div>
+<div id="panel">
+  <section id="start">
+    <h1>Please check Kiran's signing</h1>
+    <p class="lead">Kiran is a cartoon who copies signs from real Indian Sign Language videos. We need to know if the signs are right.</p>
+    <p>You see a clip first, without the words. Then you see what it should say, and answer. "No" helps us.</p>
+    <p>You can stop at any time. Your answers stay on this phone or computer until you send them.</p>
+    <div class="buttons">
+      <button class="main" id="go-questions" type="button"></button>
+      <button id="go-words" type="button"></button>
+    </div>
+    <div class="buttons"><button id="see" class="quiet" type="button" hidden>See my answers</button></div>
+  </section>
+
+  <form id="clip" hidden>
+    <div class="progress"><p id="step"></p><button id="stop" class="quiet" type="button">Stop and see my answers</button></div>
+    <div class="buttons" style="margin-top:0">
+      <button id="again" type="button">Play again</button>
+      <label>Speed <select id="speed"><option value="1">Normal</option><option value="0.5">Half</option><option value="0.25">Quarter</option></select></label>
+    </div>
+    <div id="before" style="margin-top:24px">
+      <label for="saw"><b>What did Kiran sign?</b> You can leave this empty.</label>
+      <input id="saw" type="text" autocomplete="off">
+      <div class="buttons"><button id="reveal" class="main" type="button">Show the words</button></div>
+    </div>
+    <div id="after" style="margin-top:24px" hidden>
+      <p>It should say:<br><span id="words-shown" tabindex="-1"></span></p>
+      <p id="look" class="hint"></p>
+      <div id="asks"></div>
+      <label for="note"><b>What is wrong, or anything else?</b></label>
+      <textarea id="note" rows="2"></textarea>
+      <p id="missing" class="error" role="alert"></p>
+      <div class="buttons"><button id="back" type="button">Back</button><button id="next" class="main" type="submit">Next clip</button></div>
+    </div>
+  </form>
+
+  <section id="end" hidden>
+    <h1 id="end-title" tabindex="-1">Thank you</h1>
+    <p>Copy your answers and send them to the person who asked you to check.</p>
+    <p class="hint">Tell them how you want to be named: full name, first name, another name, or no name.</p>
+    <label for="report">Your answers</label>
+    <textarea id="report" rows="14" readonly></textarea>
+    <div class="buttons"><button id="copy" class="main" type="button">Copy my answers</button><button id="more" type="button">Check more clips</button></div>
+    <p id="copied" role="status"></p>
+  </section>
+</div>
+</main>
+<script type="module">
+import { loadClip } from './motion.js';
+import { stage } from './stage.js';
+
+const $ = (id) => document.getElementById(id);
+const here = (path) => new URL(path, import.meta.url);
+const list = async (folder) => (await (await fetch(here(`./${folder}/index.json`))).json()).map((c) => ({ ...c, folder, key: `${folder}/${c.id}` }));
+const sets = { questions: await list('clips'), words: await list('words') };
+const ASKS = [
+  ['meaning', 'Does it mean the same as the words?', ['Yes', 'Partly', 'No']],
+  ['hands', 'Are the hands right? Shape, place and direction.', ['Yes', 'No']],
+  ['face', 'Is the face right?', ['Yes', 'No']],
+  ['show', 'Can we show this to Deaf job seekers?', ['Yes', 'No']],
+];
+// Moments where the video was unclear, so the copy may be wrong.
+const LOOK = {
+  'clips/shifts': 'There is an extra sign at the start. Should we cut it?',
+  'clips/relocate': 'Please look at the left hand, about 2 seconds in. The video was blurred there.',
+  'clips/why-left-job': 'We cut this from a longer video. Is anything missing at the start or the end?',
+  'clips/after-last-job': 'We cut this from a longer video. Is anything missing? Please also look at the left hand in the first second.',
+};
+const KEEP = 'kiran-sign-check';
+const answers = (() => { try { return JSON.parse(localStorage.getItem(KEEP)) ?? {}; } catch { return {}; } })();
+const save = () => { try { localStorage.setItem(KEEP, JSON.stringify(answers)); } catch { /* private window: answers last until the page closes */ } };
+
+let kiran, set = [], at = 0;
+const show = (id) => { for (const s of ['start', 'clip', 'end']) $(s).hidden = s !== id; scrollTo(0, 0); };
+const done = (name) => sets[name].filter((c) => answers[c.key]?.show).length;
+
+function start() {
+  $('go-questions').textContent = `Check the ${sets.questions.length} questions and greetings (${done('questions')} done)`;
+  $('go-words').textContent = `Check the ${sets.words.length} words (${done('words')} done)`;
+  $('see').hidden = !Object.keys(answers).length;
+  show('start');
+}
+async function play() {
+  const clip = set[at], motion = await loadClip(clip.id, here(`./${clip.folder}/`));
+  kiran ??= await stage($('view'), here('../character/character.glb').href);
+  if (set[at] !== clip) return;
+  kiran.signer.speed = Number($('speed').value);
+  kiran.sign(motion);
+}
+function reveal(shown) {
+  $('before').hidden = shown;
+  $('after').hidden = !shown;
+}
+function open(i) {
+  if (i >= set.length) return report();
+  at = i;
+  const clip = set[at], mine = answers[clip.key] ?? {};
+  $('step').textContent = `Clip ${at + 1} of ${set.length}`;
+  $('words-shown').textContent = clip.label;
+  $('look').textContent = LOOK[clip.key] ?? '';
+  $('saw').value = mine.saw ?? '';
+  $('note').value = mine.note ?? '';
+  $('missing').textContent = '';
+  $('back').hidden = at === 0;
+  $('asks').replaceChildren(...ASKS.map(([name, text, options]) => {
+    const box = document.createElement('fieldset');
+    box.append(Object.assign(document.createElement('legend'), { textContent: text }));
+    const row = Object.assign(document.createElement('div'), { className: 'answers' });
+    for (const o of options) {
+      const label = Object.assign(document.createElement('label'), { className: 'choice' });
+      label.append(Object.assign(document.createElement('input'), { type: 'radio', name, value: o, checked: mine[name] === o }), o);
+      row.append(label);
+    }
+    row.onchange = () => { $('missing').textContent = ''; };
+    box.append(row);
+    return box;
+  }));
+  reveal(Boolean(mine.show));
+  show('clip');
+  play();
+}
+function keep() {
+  const form = new FormData($('clip')), mine = { saw: $('saw').value.trim(), note: $('note').value.trim() };
+  for (const [name] of ASKS) if (form.get(name)) mine[name] = form.get(name);
+  if (Object.values(mine).some(Boolean)) answers[set[at].key] = mine;
+  save();
+}
+function report() {
+  const lines = [];
+  for (const clip of [...sets.questions, ...sets.words]) {
+    const a = answers[clip.key];
+    if (!a) continue;
+    lines.push(`${clip.label} [${clip.key}]`);
+    for (const [name] of ASKS) lines.push(`  ${name}: ${a[name] ?? 'not answered'}`);
+    if (a.saw) lines.push(`  understood as: ${a.saw}`);
+    if (a.note) lines.push(`  note: ${a.note}`);
+  }
+  $('report').value = lines.join('\n') || 'No answers yet.';
+  $('copied').textContent = '';
+  show('end');
+  $('end-title').focus();
+}
+const begin = (name) => {
+  set = sets[name];
+  const next = set.findIndex((c) => !answers[c.key]?.show);
+  open(next < 0 ? 0 : next);
+};
+$('go-questions').onclick = () => begin('questions');
+$('go-words').onclick = () => begin('words');
+$('see').onclick = report;
+$('again').onclick = play;
+$('speed').onchange = play;
+$('reveal').onclick = () => { keep(); reveal(true); $('words-shown').focus(); };
+$('back').onclick = () => { keep(); open(at - 1); };
+$('clip').oninput = keep; // so nothing is lost if the page closes
+$('stop').onclick = () => { keep(); report(); };
+$('more').onclick = start;
+$('clip').onsubmit = (e) => {
+  e.preventDefault();
+  if ($('after').hidden) return $('reveal').click();
+  keep();
+  if (!answers[set[at].key]?.show) { $('missing').textContent = 'Please answer the last question: can we show this clip?'; return; }
+  open(at + 1);
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('report').value); $('copied').textContent = 'Copied. Now paste it into a message.'; }
+  catch { $('report').select(); $('copied').textContent = 'Press and hold the text to copy it.'; }
+};
+start();
+</script>
+</body>
+</html>

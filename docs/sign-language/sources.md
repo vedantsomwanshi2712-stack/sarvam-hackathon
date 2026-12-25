@@ -28,7 +28,8 @@ The [Indian Sign Language Research and Training Centre](https://islrtc.nic.in/) 
 
 - **Terms:** its [FAQ, question 23](https://islrtc.nic.in/faq/) says it can be used for "development of ISL-related technology". It must not be resold or used for profit, and it must be credited to ISLRTC, the Department of Empowerment of Persons with Disabilities, the Ministry of Social Justice and Empowerment, Government of India. It is also listed on the government's [open data site](https://www.data.gov.in/catalog/indian-sign-language-dictionary).
 - **Where the files came from:** a [smaller-file copy on Hugging Face](https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded). That page says "MIT licence", but the copier can't change the terms, so we follow ISLRTC's.
-- **What we use:** 50 clips, listed in `web/signing/words/index.json`. 9 are complete phrases, such as "What is your name?" and "I don't understand". The rest are single words, such as "salary" and "interpreter". Only the movement is kept.
+- **What we use:** 45 clips, listed in `web/signing/words/index.json`. 9 are complete phrases, such as "What is your name?" and "I don't understand". The rest are single words, such as "salary" and "interpreter". Only the movement is kept.
+- **What we left out:** we copied 50 and compared each with its video. Five were wrong on Kiran, so they are not used: please, learn (the fingertips should close together), name (a hand is hidden behind the arm), meeting (the pointing finger is lost) and weak (the hand goes too low).
 - **Left out on purpose:** "resume" (it means "start again" here), "goal" (it is the football goal), and "shift" (it has several signs, and we can't tell which one means a work shift). "Skill", "employer" and "colleague" are mixed with long explanations, so they need cutting by hand.
 - **Not known:** the site does not say whether each signer is Deaf.
 

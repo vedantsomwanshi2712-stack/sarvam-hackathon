@@ -4,7 +4,11 @@ Thank you for checking. Kiran is a cartoon. Kiran copies signs from real people 
 
 You can say no. "No" helps us.
 
-## How to check
+## The easy way
+
+Use the check page (`web/signing/check.html`, or the link Vedant sends you). It shows one clip at a time, asks these questions, and gives you your answers to copy and send. It also has 45 single words and short phrases, if you have more time. The questions matter most.
+
+## On paper
 
 1. Open the signing page. Turn off "Show the words".
 2. Watch one clip. Use "Half" speed if you want.
