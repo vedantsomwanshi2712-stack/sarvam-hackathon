@@ -76,6 +76,8 @@ function applyLook() {
   document.body.classList.toggle('large', settings.text === 'large');
   document.body.classList.toggle('calm', settings.calm);
   face?.calm?.(settings.calm);
+  $('mic-check').hidden = settings.answer === 'type';
+  if (settings.answer === 'type' && test) endTest();
 }
 
 function pick(setup) {
@@ -128,7 +130,51 @@ function showStep() {
   $('next').textContent = t($('next').dataset.t);
 }
 
+// ------------------------------------------------------------ microphone test
+// Runs only in the browser: nothing is recorded or sent. It also asks for permission
+// before the interview, so that question does not come up in the middle of an answer.
+
+let test; // the test that is running
+
+function endTest(message = '') {
+  test?.ears.release();
+  clearTimeout(test?.timer);
+  test = null;
+  $('mic-heard').textContent = t(message);
+  $('mic-level').classList.remove('on');
+  $('mic-test').setAttribute('aria-pressed', false);
+  $('mic-test').textContent = t($('mic-test').dataset.t = 'Test my microphone');
+}
+
+$('mic-test').onclick = async () => {
+  if (test) return endTest();
+  sound ??= new AudioContext();
+  sound.resume();
+  const mine = test = { ears: new Ears(sound, {
+    onClip() {},
+    onLevel(n) {
+      $('mic-level').firstElementChild.style.transform = `scaleX(${n})`;
+      if (test !== mine || mine.heard || !mine.ears.heard) return;
+      mine.heard = true;
+      clearTimeout(mine.timer);
+      $('mic-heard').textContent = t('I can hear your voice. Your microphone works.');
+    },
+  }) };
+  $('mic-test').setAttribute('aria-pressed', true);
+  $('mic-test').textContent = t($('mic-test').dataset.t = 'Stop the test');
+  $('mic-heard').textContent = t('Say a few words. The bar moves when I hear you.');
+  try { await mine.ears.start(); } catch {
+    if (test === mine) endTest('The microphone is not available. You can type your answer, or allow the microphone in your browser.');
+    return;
+  }
+  if (test !== mine) return mine.ears.release(); // stopped while the browser was asking
+  $('mic-level').classList.add('on');
+  $('mic-check').scrollIntoView({ block: 'nearest' });
+  if (!mine.heard) mine.timer = setTimeout(() => { $('mic-heard').textContent = t('I cannot hear anything yet. Check that your microphone is on and not muted.'); }, 7000);
+};
+
 function goTo(step) {
+  endTest();
   at = step;
   $('setup-error').textContent = '';
   showStep();
@@ -170,6 +216,7 @@ $('setup').onsubmit = async (event) => {
   const button = $('next');
   $('setup-error').textContent = '';
   button.disabled = true;
+  endTest();
   sound ??= new AudioContext(); // must be made during a press, or browsers keep it silent
   sound.resume();
   try {
