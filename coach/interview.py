@@ -1,17 +1,25 @@
 """One interview from start to finish. Lives in memory only and is never saved."""
 import secrets
 import time
+import unicodedata
 from threading import Lock
 
 from . import brain
 
 
+def tidy_name(name):
+    """Keeps letters only, because Kiran says the name aloud and nothing else should get in."""
+    kept = "".join(c if unicodedata.category(c)[0] in "LM" or c in " .'-\u200c\u200d" else " " for c in name)
+    return " ".join(kept.split())[:40] if any(c.isalpha() for c in kept) else ""
+
+
 class Interview:
-    def __init__(self, language, easy=False, practice="all", setup=None):
+    def __init__(self, language, easy=False, practice="all", setup=None, name=""):
         self.id = secrets.token_urlsafe(16)
         self.language = language
         self.easy = easy
         self.practice = practice
+        self.name = tidy_name(name)
         self.order = [q["id"] for q in brain.SCRIPT["questions"] if self._belongs(q, setup)]
         self.at = 0
         self.follow_ups = []
@@ -66,8 +74,11 @@ class Interview:
         return brain.question_text(self.question, self.language, self.easy)
 
     def start(self):
-        hello = ["greeting", "hard_greeting"] if self.practice == "hard" else ["greeting"]
-        return [self.say(self._fixed(key)) for key in hello] + [self.say(self._ask(), self.question)]
+        # the name is put in after translating, so it is only ever sent to the voice
+        hello = [self._fixed("greeting_named").replace("{name}", self.name) if self.name else self._fixed("greeting")]
+        if self.practice == "hard":
+            hello.append(self._fixed("hard_greeting"))
+        return [self.say(text) for text in hello] + [self.say(self._ask(), self.question)]
 
     def try_again(self, question_id):
         """Practise one question again after reading the notes."""
