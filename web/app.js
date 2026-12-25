@@ -174,16 +174,16 @@ function hush() { face?.stopSigning(); try { talk.playing?.stop(); } catch { /* 
 
 function play(buffer) {
   return new Promise((over) => {
-    const source = sound.createBufferSource(), ear = sound.createAnalyser(), wave = new Float32Array(512);
+    const source = sound.createBufferSource();
     source.buffer = buffer;
-    source.connect(ear).connect(sound.destination);
-    face.talk(() => {
-      ear.getFloatTimeDomainData(wave);
-      return Math.min(1, Math.sqrt(wave.reduce((a, s) => a + s * s, 0) / wave.length) * 7);
-    });
+    source.connect(sound.destination);
     source.onended = () => { face.talk(null); over(); };
     talk.playing = source;
+    let start = Infinity;
+    const late = sound.outputLatency || sound.baseLatency || 0; // wireless earphones play late
+    face.talk(buffer, () => sound.currentTime - start - late); // Kiran reads the clip first, so a slow phone is ready in time
     source.start();
+    start = sound.currentTime;
   });
 }
 

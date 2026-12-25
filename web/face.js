@@ -1,28 +1,22 @@
 // Puts Kiran on the interview screen and gives each moment a pose and a look.
 import * as THREE from 'three';
-import { Character, REST, curl, light } from './character/character.js';
+import { Character, REST, light } from './character/character.js';
+import { HOME, Talking, readVoice } from './character/talking.js';
 
 let signs; // the signing player, loaded only when a question is signed
 const smile = (n) => ({ mouthSmileLeft: n, mouthSmileRight: n });
-const hands = {
-  ...REST,
-  leftUpperArm: [22, -12, -66], rightUpperArm: [22, 12, 66],
-  leftLowerArm: [0, -78, 0], rightLowerArm: [0, 78, 0],
-  ...curl('left', 0.18), ...curl('right', 0.18),
-};
 const MOODS = {
-  listening: [{ ...REST, head: [3, 0, 4], neck: [2, 0, 1] }, { ...smile(0.35), browInnerUp: 0.2 }],
-  thinking: [{ ...REST, head: [-2, 9, -3] }, { ...smile(0.1), eyeLookUpLeft: 0.5, eyeLookUpRight: 0.5, eyeLookOutLeft: 0.4, eyeLookInRight: 0.4, browOuterUpLeft: 0.3 }],
-  speaking: [hands, { ...smile(0.25), browInnerUp: 0.15, browOuterUpLeft: 0.15, browOuterUpRight: 0.15 }],
-  resting: [REST, smile(0.3)],
+  listening: [{ ...HOME, head: [3, 0, 4], neck: [2, 0, 1] }, { ...smile(0.35), browInnerUp: 0.2 }],
+  thinking: [{ ...HOME, head: [-2, 9, -3] }, { ...smile(0.1), eyeLookUpLeft: 0.5, eyeLookUpRight: 0.5, eyeLookOutLeft: 0.4, eyeLookInRight: 0.4, browOuterUpLeft: 0.3 }],
+  speaking: [HOME, smile(0.25)],
+  resting: [HOME, smile(0.3)],
 };
 
 export async function showFace(stage, calm) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#f3e9da');
   light(scene);
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); // see-through: the page draws the wall behind Kiran
   renderer.shadowMap.enabled = true;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   stage.append(renderer.domElement);
@@ -50,21 +44,39 @@ export async function showFace(stage, calm) {
   const kiran = await Character.load(scene);
   kiran.calm = calm;
   const timer = new THREE.Timer();
-  let level = null, nod = 0;
+  let current = 'resting', voice = null, now = null, nod = 0;
   renderer.setAnimationLoop(() => {
     timer.update();
     const dt = Math.min(timer.getDelta(), 0.1);
-    if (level) kiran.mouth(level());
-    if (signer) signer.update(dt); else kiran.update(dt);
+    voice?.at(now());
     if (nod > 0) {
-      kiran.bones.head.rotateX(Math.sin((1 - nod) * Math.PI * 4) * 0.022);
-      nod = Math.max(0, nod - dt / 0.9);
+      nod = Math.max(0, nod - dt / 1.1);
+      const down = Math.sin((1 - nod) * Math.PI * 2) ** 2 * (0.5 + nod); // two dips, the second one smaller
+      kiran.offsets.nod = { head: [down * 3.2, 0, 0], neck: [down * 1.4, 0, 0] };
     }
+    if (signer) signer.update(dt); else kiran.update(dt);
     renderer.render(scene, camera);
   });
   return {
-    mood(name) { const [pose, look] = MOODS[name]; kiran.pose(calm && name === 'speaking' ? REST : pose); kiran.express(look); },
-    talk(getLevel) { level = getLevel; if (!getLevel) kiran.mouth(0); },
+    mood(name) {
+      current = name;
+      const [pose, look] = MOODS[name];
+      kiran.pose(calm ? { ...REST, head: pose.head ?? [0, 0, 0] } : pose);
+      kiran.express(look);
+    },
+    /** Less movement, or normal movement again. */
+    calm(on) {
+      calm = kiran.calm = on;
+      if (voice) voice.calm = on;
+      if (on) kiran.offsets = {};
+      this.mood(current);
+    },
+    /** Move along with a voice clip. seconds() says how much of it has been heard. No clip means the end. */
+    talk(buffer, seconds) {
+      voice?.end();
+      voice = buffer ? new Talking(kiran, readVoice(buffer), calm) : null;
+      now = seconds;
+    },
     nod() { if (!calm) nod = 1; },
     async sign(name) {
       signs ??= await import('./signing/motion.js');
