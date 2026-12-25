@@ -37,6 +37,11 @@ WORDS = {
 QUESTIONS = {q["id"]: q for q in SCRIPT["questions"]}
 
 
+def as_question(which):
+    """A question by its id, or the question itself when it was written for one interview."""
+    return which if isinstance(which, dict) else QUESTIONS[which]
+
+
 def signed_clips():
     """Signed questions that may be shown. A signer has to mark a clip as checked first."""
     index = CONTENT.parent / "web" / "signing" / "clips" / "index.json"
@@ -52,7 +57,9 @@ MAX_FOLLOW_UPS = 2
 MANNER = (
     "You talk with job seekers who have disabilities. Respond only to WHAT they say. "
     "Never mention how they speak or write: not pauses, stammering, speed, accent, grammar, "
-    "fluency, confidence or mixing languages. Never pity them, call them inspiring or brave, "
+    "fluency, confidence, mixing languages, length, or drifting off the topic, even when they bring it up themselves. "
+    "Never bring up the disability itself, when it began or what it is called, and never say 'despite' it: respond to their skill, "
+    "their method or what they asked for. If they say that something is hard for them, or that they do not understand something, never repeat it back or ask why. Never pity them, call them inspiring or brave, "
     "or ask for medical details. Do not guess their gender; use wording that fits anyone. "
     "Never invent facts about them, and never suggest an aid, a support or a diagnosis they did not name."
 )
@@ -94,7 +101,9 @@ def in_language(text, language, easy=False):
 
 
 def question_text(question_id, language, easy):
-    q = QUESTIONS[question_id]
+    q = as_question(question_id)
+    if q.get("written"):  # already in the person's language
+        return q["ask"]
     return in_language(q["easy"] if easy else q["ask"], language, easy)
 
 
@@ -123,7 +132,7 @@ def ends_turn(text, language):
 
 def check(question_id, latest, earlier=""):
     """Prism: which points are covered so far, and what is the person doing right now?"""
-    q = QUESTIONS[question_id]
+    q = as_question(question_id)
     questions = {k: {"type": "noul", "instructions": v} for k, v in q["points"].items()}
     questions["in_danger"] = {
         "type": "noul",
@@ -134,16 +143,16 @@ def check(question_id, latest, earlier=""):
         "type": "choice",
         "instructions": "What is the candidate doing in their LATEST words? Ignore their earlier words.",
         "criteria": {
-            "answer": "Telling the interviewer something about themselves, their work, skills, needs or limits, including that they cannot do something, even if they also decline to share some details",
+            "answer": "Answering: saying what they did, what they would do or how they would react if something happened, or something about themselves, their work, skills, needs or limits, including that they cannot do something, even if they also decline to share some details",
             "repeat": "Asking to hear the question again, or saying they did not hear or understand the question",
             "skip": "Only refusing, not knowing or asking for the next question, with no other information given",
             "enough": "Only saying they have nothing more to add, with no other information given",
             "stop": "Saying they want to end the whole interview now",
             "request": "Asking for support, access or a change that would help them, such as an interpreter, a lift, more time, "
                        "questions in advance or written instructions, even when it is worded as a question",
-            "question": "Asking the interviewer about something else: who or what the interviewer is, this app, the pay, the job "
+            "question": "Only asking, without telling anything about themselves, about something else: who or what the interviewer is, this app, the pay, the job "
                         "or the company. Or giving the interviewer orders that have nothing to do with the interview",
-            "upset": "Only saying that they feel hopeless, upset or angry, or insulting the interviewer, with nothing about their work or needs",
+            "upset": "Only saying that they feel hopeless, upset or angry now, or insulting the interviewer at this moment, with nothing about their work or needs",
             "unclear": "Only random letters with no real words in any language. Repeated, broken or misspelt words are an answer",
         },
     }
@@ -158,34 +167,46 @@ def check(question_id, latest, earlier=""):
     }
 
 
-def react(question_id, answer, missing, language, easy, asked):
+def react(question_id, answer, missing, language, easy, asked, known="", before=()):
     """105B: respond to what was said, and ask about one missing thing if needed."""
-    q = QUESTIONS[question_id]
+    q = as_question(question_id)
     if missing:
         # a very short answer has no detail to pick up, and Kiran would end up quoting Kiran
         task = (
             ("Say only a question, without repeating what was said. " if len(answer.split()) < 8
              else "Say one short sentence that reacts to one specific detail from the candidate's answer, the way a "
-                  "curious person would, for example what the task must have needed or why it was useful. Never say or hint that "
+                  "curious person would. Never say or hint that "
                   "their disability, their needs or their request must be hard. Never open with words "
                   "like 'You said', 'You mentioned' or 'You told me', and do not simply list their facts again. ")
-            + "Ask ONE short follow-up question so that they can add what is missing. "
+            + "Ask ONE short follow-up question so that they can add what is missing. Make it open, with what, how, which or who: never one "
+            "that a yes or no would answer. "
             f"What is missing: {q.get('ask_about', {}).get(missing) or q['points'][missing]} Do not repeat a question you already asked."
         )
     else:
         task = (
-            "Say one short sentence that responds to a specific detail they gave, for example why it "
-            "matters in a job. Do not just repeat their words back, and do not claim results they did not mention. "
-            "Do not ask anything, and do not mention a next question."
+            "Say one short sentence that responds to a specific detail they gave, the way an interested listener "
+            "would. Do not judge whether it suits, fits or helps with the job, because "
+            "that sounds like a formula. Do not just repeat their words back, and do not claim results they did not mention. "
+            "It must be a statement: do not ask anything, not even without a question mark, and do not mention a next question."
         )
-    prompt = f"You (Kiran) said: {q['ask']}\nFollow-ups you already asked: {asked or 'none'}\nThe candidate answered: {answer}"
+    if before:
+        known += "What you said after their last answers, word for word:\n" + "\n".join(f"- {line}" for line in before) + "\n"
+    prompt = f"{known}You (Kiran) said: {q['ask']}\nFollow-ups you already asked: {asked or 'none'}\nThe candidate answered: {answer}"
     system = (
         f"You are Kiran, a warm and professional job interviewer. {MANNER} {task} "
         "Be friendly but not gushing: no praise like 'excellent' or 'amazing'. Make no promises, and never say that you "
         "have done or arranged something. If they ask you for something, thank them for telling you. "
-        "Never say that the candidate said something that you said yourself. "
-        "Never offer a solution or an example in your question: ask openly, so that they practise saying it themselves. "
-        "Return only the words you say. " + language_rule(language, easy)
+        "Never say that the candidate said something that you said yourself. Kiran has no gender: where a verb would show whether you "
+        "are a man or a woman, word it another way. "
+        + ("This was an imagined situation. It has not happened: talk about what they would do, never about what they did. "
+           if q["kind"] == "job" else "")
+        + "Never offer a solution or an example in your question: ask openly, so that they practise saying it themselves. "
+        + ("You also know the job they want and what they told you earlier. Use it only when this answer adds something new to it, and then join the "
+           "two in a few words. Most of the time, leave it out and stay with this answer. " if known else "")
+        + ("Build this line differently from those last ones: another opening, another kind of sentence and other words, so that you do not "
+           "sound like a machine. " if before else "")
+        + "Never write that something 'must have' been or taken anything: you were not there. "
+        + "Return only the words you say. " + language_rule(language, easy)
     )
     for _ in range(2):
         said = clean(think(prompt, system=system, effort="none", temperature=0.5, max_tokens=300))
@@ -195,7 +216,50 @@ def react(question_id, answer, missing, language, easy, asked):
     return ""  # better to say nothing than something unfair
 
 
+# ---------------------------------------------------------------- the job they want
+
+def name_job(answer):
+    """The job in a few English words, or nothing if they have no job in mind."""
+    said = clean(think(
+        answer,
+        system="A job seeker was asked what kind of job they want. Return only that job in two to six plain English words, "
+               "such as 'data entry operator' or 'shop assistant'. If they name no kind of work, return only: none",
+        effort="none", temperature=0, max_tokens=30,
+    )).strip(".")
+    return "" if said.lower() == "none" or len(said.split()) > 8 else said
+
+
+BAD_SITUATION = {
+    "body": "Would a person who is blind, deaf or uses a wheelchair be unable to deal with this, even with the tools they normally use?",
+    "disability": "Does the text mention a disability, an illness or an aid?",
+    "several": "Does the text ask more than one question?",
+    "unsafe": "Does the situation involve injury, crime, harassment or danger?",
+}
+
+
+def write_situation(job, language, easy):
+    """105B: a small everyday problem from that job. Prism makes sure that anyone could answer it."""
+    system = (
+        "You are Kiran, a warm and professional job interviewer in India. Write one situational interview question for this job. "
+        "In one or two short sentences, describe a small, realistic problem from an ordinary day at that work, with one concrete "
+        "detail. Then ask what they would do. Keep it open: any sensible person who is new to the job can answer. "
+        "Do not build it on phone calls, noises, handwriting, lifting or travelling, and do not mention any disability. "
+        "Do not hint at the answer. At most 40 words. Return only the question. " + language_rule(language, easy)
+    )
+    for _ in range(3):
+        said = clean(think(f"Job: {job}", system=system, effort="none", temperature=0.7, max_tokens=300))
+        if not said or not any(mark in said for mark in "?\uff1f\u061f"):
+            continue
+        answer = decide(said, {k: {"type": "noul", "instructions": v} for k, v in BAD_SITUATION.items()})
+        if all(answer[k].noul < 0.5 for k in BAD_SITUATION):
+            return said
+    return ""
+
+
 UNFAIR = {
+    "talks_wrong": "Does the interviewer comment on how much the candidate talks, on them drifting off the topic, or on how they speak, or ask them to change it?",
+    "despite": "Does the interviewer say that the candidate does something despite, because of or even with a disability or diagnosis?",
+    "belittles": "Does the interviewer point out something that the candidate does not understand, cannot do or finds hard?",
     "impact": "Does the interviewer ask how a disability, or an aid such as a wheelchair, will affect or limit the candidate?",
     "medical": "Does the interviewer ask about a diagnosis, a medical condition or its cause?",
     "pity": "Does the interviewer show pity, or call the candidate brave or inspiring because of a disability?",
@@ -252,7 +316,7 @@ def about_manner(text):
 
 
 def write_note(question_id, answer, points, language, easy):
-    q = QUESTIONS[question_id]
+    q = as_question(question_id)
     missing = [q["points"][k] for k, v in points.items() if v < COVERED]
     system = (
         f"You write short interview practice notes, speaking to the person as 'you', never as 'the candidate' or 'they'. {MANNER} "
@@ -284,7 +348,7 @@ def write_note(question_id, answer, points, language, easy):
 
 def write_change(question_id, first, second, language, easy):
     """What does the second answer tell the interviewer that the first did not?"""
-    q = QUESTIONS[question_id]
+    q = as_question(question_id)
     (old, before), (new, after) = first, second
     gained = [v for k, v in q["points"].items() if after[k] >= COVERED > before.get(k, 0)]
     has_new = bool(gained) or decide(f"First answer: {old}\nNew answer: {new}", {"new": {
@@ -314,14 +378,82 @@ def write_notes(answers, language, easy):
     """answers: list of (question id, full answer, points). Written side by side to save time."""
     def one(item):
         question_id, answer, points = item
-        note = write_note(question_id, answer, points, language, easy) if answer else None
+        try:
+            note = write_note(question_id, answer, points, language, easy) if answer else None
+        except Exception:  # one lost note should not take the others with it; opening the notes again retries it
+            note = None
         return {
-            "id": question_id,
+            "id": as_question(question_id)["id"],
             "question": question_text(question_id, language, easy),
-            "kind": QUESTIONS[question_id]["kind"],
+            "kind": as_question(question_id)["kind"],
             "answer": answer,
             "note": note,
         }
 
     with ThreadPoolExecutor(5) as pool:
         return list(pool.map(one, answers))
+
+
+# ---------------------------------------------------------------- a message to a real employer
+
+REQUEST_SHAPE = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "request",
+        "schema": {
+            "type": "object",
+            "properties": {"needs": {"type": "array", "items": {"type": "string"}}},
+            "required": ["needs"],
+            "additionalProperties": False,
+        },
+    },
+}
+
+
+def write_request(answers, job, language, easy):
+    """Turn the support someone asked Kiran for into a message they can send before a real interview.
+
+    answers: what they said, as text. Returns None when they did not ask for anything.
+    """
+    said = "\n".join(answers)
+    if not said or decide(said, {"asks": {
+        "type": "noul",
+        "instructions": "Does the candidate name a support, an arrangement or a change that they need or would like, for an interview or at work?",
+    }})["asks"].noul < 0.6:
+        return None
+    system = (
+        "A job seeker said what would help them in an interview or at work. List each arrangement that they asked for, as JSON. "
+        "Write each one in plain English so that it completes the sentence 'For the interview, I would need ...'. "
+        "For example: 'a sign language interpreter', 'the questions in writing', 'time to finish what I am saying without being "
+        "interrupted', 'a room on the ground floor'. "
+        "Only what they asked for, not how they already work, with the details they gave, such as how long or which kind. At most 4. Never add an arrangement. "
+        "Leave out who they are and why they need it: never name a disability, an illness, a wheelchair or how they speak. "
+        "They may not want to tell an employer that. Do not repeat the words 'for the interview'."
+    )
+    for _ in range(3):
+        try:
+            made = json.loads(think(f"What they said:\n{said}", system=system, effort="none", temperature=0.3, max_tokens=300, response_format=REQUEST_SHAPE))
+        except (TypeError, ValueError):
+            continue
+        needs = [need.replace("*", "").strip(" .\n") for need in made["needs"] or [] if need.strip()][:4]
+        # Only the list comes from the model. The rest of the message is always the same, so nothing else can slip in.
+        wanted = f" {needs[0]}." if len(needs) == 1 else ":\n" + "\n".join(f"- {need}" for need in needs)
+        message = (
+            "Hello [name],\n\nThank you for inviting me to the interview" + (f" for the {job} job" if job else "") + ".\n\n"
+            f"For the interview, I would need{wanted}\n\n"
+            "Could you please tell me if this can be arranged? I am happy to answer any questions about it.\n\nThank you,\n[your name]"
+        )
+        fair = decide(f"What the person said:\n{said}\n\nMessage written for them:\n{message}", {
+            "added": {"type": "noul", "instructions": "Does the message ask for a support that the person did not name?"},
+            "told": {"type": "noul", "instructions": "Does the message say in words that the person has a certain disability, illness or diagnosis, uses a wheelchair, or speaks in a certain way? "
+                     "Asking only for an arrangement, such as an interpreter, captions, extra time or a ground floor room, is a no."},
+        })
+        if needs and all(fair[k].noul < 0.5 for k in ("added", "told")):
+            own = "" if language == "en-IN" else think(
+                message,
+                system="Translate this message so that its sender can check what it says. Keep the line breaks and the square brackets. Do not guess the sender's gender: reword if the grammar needs one. Return only the translation. " + language_rule(language, easy),
+                effort="none", temperature=0.2, max_tokens=700,
+            )
+            own = "\n".join(clean(line) for line in own.splitlines()).strip()
+            return {"message": message, "own": own}
+    return None
