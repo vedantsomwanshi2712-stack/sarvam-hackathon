@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Launch film</title>
+<link rel="stylesheet" href="../web/fonts/fonts.css">
+<style>
+@font-face{font-family:AnekFull;src:url(build/fonts/AnekLatin.ttf);font-weight:100 800;font-stretch:75% 125%}
+*{box-sizing:border-box}body{margin:0;background:#0f2233;overflow:hidden;width:1920px;height:1080px}
+canvas{position:absolute;inset:0;display:block;width:1920px;height:1080px}
+/* captions: the same paper as the app, and marigold only for the person's own words */
+#cap{position:absolute;left:0;right:0;bottom:64px;text-align:center;font:500 42px/1.25 AnekFull}
+#cap span{display:inline-block;padding:14px 30px 10px;border-radius:14px;background:#f7f9f6;color:#14222c;box-shadow:0 10px 30px rgb(20 34 44/.16)}
+#cap span.dark{background:#1d3b55;color:#fff}
+#cap span.you{background:#f6c445}
+</style>
+<script type="importmap">{"imports":{"three":"../web/vendor/three/three.module.js","three/addons/":"../web/vendor/three/addons/"}}</script>
+<div id="view"></div><div id="cap"></div><script type="module" src="film.js"></script>
