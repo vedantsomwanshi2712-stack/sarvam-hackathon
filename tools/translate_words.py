@@ -39,6 +39,7 @@ HINTS = {
     "Voice": "a button that turns the interviewer's voice on or off",
     "Captions": "a button that turns on-screen text of the speech on or off",
     "Start": "a button that starts the interview",
+    "Go back to the interview": "a button: return to the interview",
     "Next": "a button: go to the next step",
     "Back": "a button: go back to the step before",
     "Hi, I'm Kiran. Let's practise your interview.": "the big heading on the first screen; Kiran, the interviewer, says it to the reader",
