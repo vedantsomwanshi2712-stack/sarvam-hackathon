@@ -450,7 +450,7 @@ def write_request(answers, job, language, easy):
         "Write each one in plain English so that it completes the sentence 'For the interview, I would need ...'. "
         "For example: 'a sign language interpreter', 'the questions in writing', 'time to finish what I am saying without being "
         "interrupted', 'a room on the ground floor'. "
-        "Only what they need for themselves so that they can take part, not ideas for the office, how they already work or how they would solve a "
+        "List each need once. Only what they need for themselves so that they can take part, not ideas for the office, how they already work or how they would solve a "
         "problem. Keep the details they gave, such as how long or which kind. At most 4. Never add an arrangement. "
         "A reason is not an arrangement: leave out who they are and why they need it, and never name a disability, an illness, a wheelchair or how they speak. "
         "They may not want to tell an employer that. Do not repeat the words 'for the interview'."
@@ -460,7 +460,8 @@ def write_request(answers, job, language, easy):
             made = json.loads(think(f"What they said:\n{said}", system=system, effort="none", temperature=0.3, max_tokens=300, response_format=_list_of("needs")))
         except (TypeError, ValueError):
             continue
-        needs = [re.sub(r"\ba (?=[aei])", "an ", need.replace("*", "")).strip(" .\n") for need in made["needs"] or [] if need.strip()][:4]
+        needs = [re.sub(r"\ba (?=[aei])", "an ", need.replace("*", "")).strip(" .\n") for need in made["needs"] or [] if need.strip()]
+        needs = list(dict.fromkeys(needs))[:4]  # each one once
         # Only the list comes from the model. The rest of the message is always the same, so nothing else can slip in.
         wanted = f" {needs[0]}." if len(needs) == 1 else ":\n" + "\n".join(f"- {need}" for need in needs)
         message = (
