@@ -18,8 +18,8 @@
       "id": "what-job",
       "kind": "job",
       "source": "placeholder",
-      "ask": "First, what kind of job would you like to practise for?",
-      "easy": "What job do you want?",
+      "ask": "First, what kind of job would you like to practise for? You can also paste a job advert.",
+      "easy": "What job do you want? You can also paste a job advert.",
       "points": { "job": "Does the answer name a kind of job or work that the candidate would like?" }
     },
     {
@@ -56,6 +56,19 @@
         "problem": "Does the answer say what went wrong?",
         "own_part": "Does the answer say what the candidate personally did about it?",
         "learning": "Does the answer say how it ended or what the candidate learned?"
+      }
+    },
+    {
+      "id": "job-skill",
+      "kind": "job",
+      "source": "placeholder",
+      "_note": "Used only when someone pastes a job advert. Kiran replaces this wording with a question about one thing the advert asks for.",
+      "ask": "Tell me about a time when you used a skill that this job needs.",
+      "easy": "Tell me about one skill you have for this job.",
+      "points": {
+        "example": "Does the answer give one particular example of using this skill or something close to it, or say how the candidate would learn it?",
+        "own_part": "Does the answer say what the candidate personally did or would do?",
+        "result": "Does the answer say what happened in the end, or what it would help with?"
       }
     },
     {

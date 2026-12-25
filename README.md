@@ -9,7 +9,7 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 ## How it works
 
 1. Kiran says hello and asks four short things, one at a time: your language, your name if you want to give it, what would help you, and what to practise.
-2. Kiran, a cartoon interviewer, asks which job you want. Then one of the five questions is about that job. For data entry, it might be: "One morning, you notice the customer list has 50 extra blank rows at the top. What would you do?" Questions are spoken, with captions.
+2. Kiran, a cartoon interviewer, asks which job you want. Then one of the five questions is about that job. For data entry, it might be: "One morning, you notice the customer list has 50 extra blank rows at the top. What would you do?" You can also paste a job advert, and Kiran asks two questions from it: one about a skill it asks for, and one about a problem in that job. Demands about age, gender or health are kept out of the questions. Questions are spoken, with captions.
 3. You speak or type. Kiran picks up on what you said, asks about what is missing, and sometimes links it to something you said earlier.
 4. At the end you get notes: what came through, your own words that worked, and one thing to add.
 5. You can try a question again. The notes then show what your new answer says that the first did not.
