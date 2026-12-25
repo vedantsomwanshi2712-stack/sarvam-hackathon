@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Second launch film</title>
+<link rel="stylesheet" href="../../web/fonts/fonts.css">
+<style>
+@font-face{font-family:AnekFull;src:url(../build/fonts/AnekLatin.ttf);font-weight:100 800;font-stretch:75% 125%}
+*{box-sizing:border-box;margin:0}
+body{background:#0b0e10;overflow:hidden;width:1920px;height:1080px;font:500 40px/1.2 AnekFull;color:#14222c}
+.scene,.full{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+.mid{position:absolute;left:0;right:0;text-align:center;white-space:nowrap}
+.glow{color:#fff;text-shadow:0 0 26px rgb(255 255 255/.55),0 0 80px rgb(255 255 255/.25)}
+.w{display:inline-block;white-space:pre}
+.card{position:absolute;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 1px 0 #dfe4dd,0 24px 60px rgb(20 34 44/.10)}
+.shot{position:absolute;background-repeat:no-repeat;border-radius:22px;box-shadow:0 1px 0 #dfe4dd,0 24px 60px rgb(20 34 44/.12)}
+.tag{position:absolute;font-size:24px;letter-spacing:0;color:#5b6a72;white-space:nowrap}
+.mark{background:linear-gradient(#f6c445,#f6c445) no-repeat 0 60%/0 88%}
+canvas{position:absolute;display:block}
+</style>
+<script type="importmap">{"imports":{"three":"../../web/vendor/three/three.module.js","three/addons/":"../../web/vendor/three/addons/"}}</script>
+<div id="film" class="full"></div><canvas id="grain" class="full" width="960" height="540" style="width:1920px;height:1080px"></canvas>
+<script type="module" src="film.js"></script>

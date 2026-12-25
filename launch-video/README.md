@@ -25,3 +25,17 @@ Recordings, pictures and videos go in `build/`, which stays out of the repo.
 ## Sounds that are not our own
 
 Page turn, switch and mouse click come from Remotion's sound effects (`remotion.media`). Remotion says they can be used without attribution.
+
+## The second film (startup/)
+
+A 54 second film in the style of a startup launch: a dark opening told by a voice, then the app, fast and bright. It uses the same voices, app pictures and Kiran as the first film, but has its own clock, picture and sound.
+
+```bash
+python voices.py                          # the voices, if they are not there yet
+sh startup/clips.sh <folder of clips>     # optional: without them, every shot has a drawn version
+python startup/sound.py
+FILM=startup node render.js film 4        # about 2 minutes
+FILM=startup sh mix.sh                    # writes startup/build/launch.mp4
+```
+
+The real footage is free stock video from mixkit.co, listed in `startup/clips.sh`, and is not in this repo. The people in it are models, not users or testers of the app. The chair and the clock are made in code.

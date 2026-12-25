@@ -1,13 +1,14 @@
 // Films film.html one frame at a time.
 //   node render.js still 2 10.7 33     single pictures at these seconds, in build/still
 //   node render.js film [workers]      the whole film, as build/picture.mp4
+//   FILM=startup node render.js ...    the same for the second film, in startup/ (pictures go to startup/build)
 //   node render.js patch 17 20         films only these seconds again and puts them into build/picture.mp4
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
 const http = require('http'), fs = require('fs'), path = require('path');
-const root = path.join(__dirname, '..'), build = path.join(__dirname, 'build');
-const T = JSON.parse(fs.readFileSync(path.join(__dirname, 'timeline.json')));
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.wav': 'audio/wav' };
+const here = path.join(__dirname, process.env.FILM ?? ''), root = path.join(__dirname, '..'), build = path.join(here, 'build');
+const T = JSON.parse(fs.readFileSync(path.join(here, 'timeline.json')));
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.wav': 'audio/wav', '.jpg': 'image/jpeg' };
 const server = http.createServer((q, r) => {
   const f = path.join(root, decodeURIComponent(q.url.split('?')[0]));
   if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
@@ -18,7 +19,7 @@ async function open(browser) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   page.on('pageerror', (e) => { console.error(e.message); process.exit(1); });
   page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) console.error(m.text()); });
-  await page.goto(`http://127.0.0.1:${server.address().port}/launch-video/film.html`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/${path.relative(root, here)}/film.html`);
   await page.waitForFunction('window.ready', null, { timeout: 90000 });
   return page;
 }
