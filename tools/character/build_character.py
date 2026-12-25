@@ -294,6 +294,10 @@ def hand_part():
         across = (r @ side) / (rb * 0.74)
         oval = np.sqrt(np.abs(along) ** 3 + np.abs(across) ** 3)
         nail += mine * (1 - smoothstep(0.88, 1.06, oval)) * (r @ back > 0)
+    # The bit of arm hidden in the sleeve stays with the forearm, or it pokes through when the wrist bends.
+    hidden = 1 - smoothstep(-0.030, 0.004, v[:, 0] - WRIST[0])
+    w["leftLowerArm"] = w["leftHand"] * hidden
+    w["leftHand"] = w["leftHand"] * (1 - hidden)
     # lighter palm side, so front and back of the hand read clearly
     palm = smoothstep(0.05, 0.55, -n[:, 1]) * smoothstep(-0.005, 0.02, v[:, 0] - WRIST[0])
     c = rgb(SKIN) + palm[:, None] * (rgb(PALM) - rgb(SKIN))

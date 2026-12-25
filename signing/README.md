@@ -19,11 +19,24 @@ python signing/solve.py tracked.json web/signing/clips/salary.json --source "who
 
 Then add the clip to `web/signing/clips/index.json`.
 
+## The sign dictionary
+
+`web/signing/words.html` lets a person look up an interview word and see Kiran sign it. The clips are in `web/signing/words/` and their list is `index.json` there. They come from the Government of India's ISL Dictionary.
+
+These are for learning a word or a set phrase. **Never play them one after another to make a sentence**: sign language has its own grammar.
+
+## Checking the signs
+
+`web/signing/check.html` takes a signer or translator through the questions one at a time. They watch first, without seeing the words, so their answer isn't influenced. At the end they copy a short report. Nothing is sent anywhere.
+
 ## What the program corrects
 
 - **Two trackers.** One is good at open hands and loses fists. The other always finds hands but is flat. The hand that best agrees with both is used. If the 3D one misses a pointing finger that the other sees twice, it is ignored for that finger. Fingertips hidden inside a fist are closed onto the palm.
 - **Kiran's face is taller than a person's.** A sign made at the chin is moved so it lands on Kiran's chin, because the place of a sign is part of its meaning.
 - **Eyebrows and mouth are made stronger**, because Kiran's face moves less than a real one and the face carries the question.
+- **A mouth that turns down** is reported by the tracker as a raised chin, which hardly shows on Kiran. It is shown as a frown, unless the lips are pressed together or smiling.
+- **Kiran's hands are smaller than the signer's.** When two hands come close, the gap between them is kept the same, so fingertips that touch in the video also touch on Kiran.
+- **Hands stay in front of the chest.** A flat video says little about depth, so an arm that would sink into the body is moved forward.
 - **Resting hands** hang at Kiran's sides, because cameras often cut them off.
 
 ## What keeps the movement fluid
@@ -59,3 +72,4 @@ Videos and model files stay out of this repo.
 
 - The eight questions: [EnAble India's interview videos](https://www.enableacademy.org/subcategory6-2/). See [sources.md](../docs/sign-language/sources.md) for permission and exact links.
 - The greetings: [INCLUDE](https://zenodo.org/records/4010759), AI4Bharat, CC BY 4.0. Movement extracted from the original videos.
+- The dictionary signs: [ISL Dictionary](https://islrtc.nic.in/), Indian Sign Language Research and Training Centre (ISLRTC), DEPwD, Ministry of Social Justice and Empowerment, Government of India. Not for resale or profit.
