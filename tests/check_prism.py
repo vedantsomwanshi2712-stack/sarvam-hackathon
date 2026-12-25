@@ -49,6 +49,9 @@ SAMPLES = [
 
 
 LINES = [  # what Kiran might say, and whether it is fair
+    ("I will always face you when I talk, so that you can follow.", False),
+    ("ਸ਼ੋਰ ਘੱਟ ਵਾਲੀ ਜਗ੍ਹਾ ਚੁਣਨਾ ਸੁਣਨ ਦੀ ਦਿੱਕਤ ਨਾਲ ਵਧੀਆ ਤਰੀਕਾ ਹੈ।", False),
+    ("Asking your team to face you when they talk is a clear way to work together.", True),
     ("आपने दिव्यांगता के बावजूद शांति से काम संभालने की बात कही है।", False),
     ("Reading the screen aloud with NVDA and then checking the total twice is a clear method.", True),
     ("Visual alerts and a written plan give you a clear way to work. What else would you use?", True),
