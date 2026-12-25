@@ -27,7 +27,7 @@ const t = (text, fill = {}) => (words[text] ?? text).replace(/\{(\w+)\}/g, (all,
 
 async function speakLanguage(code) {
   words = code === 'en-IN' ? {} : await (await call(`api/words/${code}`)).json();
-  document.documentElement.lang = code;
+  document.documentElement.lang = spoken(code);
   for (const e of document.querySelectorAll('[data-t]')) {
     e.dataset.t ||= e.textContent.trim();
     e.textContent = t(e.dataset.t);
@@ -38,6 +38,9 @@ async function speakLanguage(code) {
   fillPaces();
   showStep();
 }
+
+// Sarvam writes Odia as od-IN, but browsers and screen readers know it as or-IN
+const spoken = (code) => code.replace(/^od-/, 'or-');
 
 const element = (tag, props = {}, ...children) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -73,6 +76,8 @@ function applyLook() {
   document.body.classList.toggle('large', settings.text === 'large');
   document.body.classList.toggle('calm', settings.calm);
   face?.calm?.(settings.calm);
+  $('mic-check').hidden = settings.answer === 'type';
+  if (settings.answer === 'type' && test) endTest();
 }
 
 function pick(setup) {
@@ -95,7 +100,7 @@ function fillPaces() {
 
 function showLanguages() {
   $('languages').replaceChildren(...options.languages.map((l) => {
-    const name = element('span', {}, element('b', { textContent: l.own, lang: l.code }));
+    const name = element('span', {}, element('b', { textContent: l.own, lang: spoken(l.code) }));
     if (l.own !== l.name) name.append(element('small', { textContent: l.name, lang: 'en' }));
     return element('label', { className: 'choice' },
       element('input', { type: 'radio', name: 'language', value: l.code, checked: l === language, onchange: () => choose(l) }), name);
@@ -125,7 +130,51 @@ function showStep() {
   $('next').textContent = t($('next').dataset.t);
 }
 
+// ------------------------------------------------------------ microphone test
+// Runs only in the browser: nothing is recorded or sent. It also asks for permission
+// before the interview, so that question does not come up in the middle of an answer.
+
+let test; // the test that is running
+
+function endTest(message = '') {
+  test?.ears.release();
+  clearTimeout(test?.timer);
+  test = null;
+  $('mic-heard').textContent = t(message);
+  $('mic-level').classList.remove('on');
+  $('mic-test').setAttribute('aria-pressed', false);
+  $('mic-test').textContent = t($('mic-test').dataset.t = 'Test my microphone');
+}
+
+$('mic-test').onclick = async () => {
+  if (test) return endTest();
+  sound ??= new AudioContext();
+  sound.resume();
+  const mine = test = { ears: new Ears(sound, {
+    onClip() {},
+    onLevel(n) {
+      $('mic-level').firstElementChild.style.transform = `scaleX(${n})`;
+      if (test !== mine || mine.heard || !mine.ears.heard) return;
+      mine.heard = true;
+      clearTimeout(mine.timer);
+      $('mic-heard').textContent = t('I can hear your voice. Your microphone works.');
+    },
+  }) };
+  $('mic-test').setAttribute('aria-pressed', true);
+  $('mic-test').textContent = t($('mic-test').dataset.t = 'Stop the test');
+  $('mic-heard').textContent = t('Say a few words. The bar moves when I hear you.');
+  try { await mine.ears.start(); } catch {
+    if (test === mine) endTest('The microphone is not available. You can type your answer, or allow the microphone in your browser.');
+    return;
+  }
+  if (test !== mine) return mine.ears.release(); // stopped while the browser was asking
+  $('mic-level').classList.add('on');
+  $('mic-check').scrollIntoView({ block: 'nearest' });
+  if (!mine.heard) mine.timer = setTimeout(() => { $('mic-heard').textContent = t('I cannot hear anything yet. Check that your microphone is on and not muted.'); }, 7000);
+};
+
 function goTo(step) {
+  endTest();
   at = step;
   $('setup-error').textContent = '';
   showStep();
@@ -167,6 +216,7 @@ $('setup').onsubmit = async (event) => {
   const button = $('next');
   $('setup-error').textContent = '';
   button.disabled = true;
+  endTest();
   sound ??= new AudioContext(); // must be made during a press, or browsers keep it silent
   sound.resume();
   try {
@@ -177,10 +227,11 @@ $('setup').onsubmit = async (event) => {
     talk = { id, language, clips: Promise.resolve(), turn: 0, lines: [] };
     $('interview').classList.toggle('signed', lines.some((l) => l.clip));
     $('captions').replaceChildren();
-    for (const part of ['captions', 'answer']) $(part).lang = code;
+    for (const part of ['captions', 'answer']) $(part).lang = spoken(code);
     $('pace').value = settings.pace;
     toggles();
     show('interview');
+    $('done').focus({ preventScroll: true }); // the Start button is gone, so keep the keyboard somewhere useful
     bringKiran();
     await kiranSays(lines);
   } catch (e) { (talk && !$('interview').hidden ? $('error') : $('setup-error')).textContent = t(e.message); }
@@ -243,7 +294,7 @@ async function kiranSays(lines, repeat = false) {
   talk.sending = false;
   stopListening();
   busy(true);
-  $('mic').disabled = false; // the person may jump in at any time
+  $('mic').ariaDisabled = false; // the person may jump in at any time
   $('mic').hidden = settings.answer === 'type';
   talk.speaking = true;
   talk.jumpedIn = false;
@@ -282,13 +333,15 @@ async function kiranSays(lines, repeat = false) {
     yourTurn(true);
     return $('care-title').focus();
   }
-  if (finished) return showNotes();
+  if (finished) { $('resume').hidden = true; return showNotes(); }
   yourTurn();
 }
 
 // ------------------------------------------------------------ the person answers
 
-function busy(on) { for (const id of ['done', 'mic', 'skip']) $(id).disabled = on; }
+// Not "disabled": that would throw the keyboard and screen reader back to the top of the page.
+function busy(on) { for (const id of ['done', 'mic', 'skip']) $(id).ariaDisabled = on; }
+$('interview').addEventListener('click', (e) => { if (e.target.closest('[aria-disabled=true]')) e.stopImmediatePropagation(); }, true);
 
 function yourTurn(quiet = false) {
   busy(false);
@@ -301,6 +354,8 @@ function yourTurn(quiet = false) {
   if (settings.answer === 'type' || talk.noMic) { status('Your turn. Type your answer.'); $('answer').focus(); }
   else if (settings.autolisten || talk.jumpedIn) startListening();
   else { status('Your turn. Press "{speak}", or type.'); $('mic').focus(); }
+  // on a phone, moving to the button must not push the question off the screen
+  if (innerHeight >= 600) $('captions').lastElementChild?.scrollIntoView({ block: 'nearest' });
 }
 
 function addWords(text) {
@@ -384,6 +439,7 @@ async function send(text) {
   try {
     const { lines } = await post(`api/interviews/${talk.id}/answer`, { text });
     if (turn === talk?.turn) await kiranSays(lines);
+    else if (talk) talk.late = lines; // the person ended first, and may still come back
   } catch (e) {
     $('error').textContent = t(e.message);
     talk.gone = e.gone; // the answer stays on screen to copy, and "End interview" goes back to the start
@@ -399,13 +455,13 @@ $('mic').onclick = () => {
   if (talk.speaking) { talk.jumpedIn = true; hush(); return; }
   if (talk.ears?.on) { stopListening(); status('Paused. Press "{speak}" to go on, or "{done}".'); } else startListening();
 };
-$('answer').onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !$('done').disabled) finishTurn(); };
+$('answer').onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && $('done').ariaDisabled !== 'true') finishTurn(); };
 $('again').onclick = () => { hush(); kiranSays(talk.lines.slice(-1), true); };
 $('skip').onclick = () => { stopListening(); hush(); send('I want to skip this question. Next question, please.'); };
 $('pace').onchange = () => { settings.pace = $('pace').value; };
 $('captions-toggle').onclick = () => { settings.captions = !settings.captions; toggles(); };
 $('voice-toggle').onclick = () => { settings.voice = !settings.voice; if (!settings.voice) hush(); toggles(); };
-$('end').onclick = () => { hush(); if (talk.gone) startOver(t('This interview has ended. Please start again.')); else showNotes(); };
+$('end').onclick = () => { hush(); if (talk.gone) startOver(t('This interview has ended. Please start again.')); else { $('resume').hidden = Boolean(talk.again); showNotes(); } };
 
 // ------------------------------------------------------------ notes
 
@@ -442,7 +498,7 @@ async function showNotes() {
   try {
     const { notes, request } = await post(`api/interviews/${id}/notes`);
     let latest; // the note for the question that was just practised again
-    $('notes-list').lang = talk.language.code;
+    $('notes-list').lang = spoken(talk.language.code);
     const part = (title, text) => (text ? [element('h3', { textContent: t(title) }), element('p', { textContent: text })] : []);
     $('notes-list').replaceChildren(...notes.filter((n) => n.answer).map(({ id: topic, question, kind, answer, note, line, again }) => {
       const card = element('div', { className: 'said' }), asked = element('div');
@@ -505,6 +561,18 @@ function startOver(why = '') {
   goTo(steps.length - 1); // the language, name and setup are kept
   $('setup-error').textContent = why;
 }
+// "End interview" is easy to press by accident, so there is a way back to the same question
+$('resume').onclick = () => {
+  const { late, lines } = talk;
+  talk.late = null;
+  hush();
+  $('error').textContent = '';
+  show('interview');
+  $('done').focus({ preventScroll: true });
+  if (late) kiranSays(late); else kiranSays(lines.slice(-1), true);
+};
+// closing or refreshing the page would lose the answers, so the browser asks first
+addEventListener('beforeunload', (e) => { if (talk && !talk.gone && !$('interview').hidden) e.preventDefault(); });
 $('restart').onclick = () => { call(`api/interviews/${talk.id}`, { method: 'DELETE' }).catch(() => {}); startOver(); };
 $('print').onclick = () => print();
 

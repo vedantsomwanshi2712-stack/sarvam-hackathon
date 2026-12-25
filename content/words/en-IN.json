@@ -105,6 +105,12 @@
     "Step {step} of {steps}",
     "Next",
     "Back",
-    "Your name, voice and answers are sent to Sarvam AI to turn into text and to reply. This site does not save them. It forgets the interview within an hour."
+    "Your name, voice and answers are sent to Sarvam AI to turn into text and to reply. This site does not save them. It forgets the interview within an hour.",
+    "Go back to the interview",
+    "Test my microphone",
+    "Stop the test",
+    "Say a few words. The bar moves when I hear you.",
+    "I can hear your voice. Your microphone works.",
+    "I cannot hear anything yet. Check that your microphone is on and not muted."
   ]
 }

@@ -63,6 +63,11 @@
       <label class="choice"><input type="radio" name="practice" value="hard"><span><b data-t>Only the hard moments</b><span data-t>Being asked about your disability, and asking for support.</span></span></label>
       <label class="choice" id="signed-choice" hidden><input type="radio" name="practice" value="signed"><span><b data-t>An interview in sign language</b><span data-t>Kiran signs the questions in Indian Sign Language. Follow-up questions are in writing.</span></span></label>
     </div>
+    <div id="mic-check">
+      <button id="mic-test" type="button" aria-pressed="false" data-t>Test my microphone</button>
+      <p id="mic-heard" role="status"></p>
+      <div id="mic-level" class="meter" aria-hidden="true"><i></i></div>
+    </div>
     <details id="settings-box">
       <summary data-t>Change settings</summary>
       <div id="settings" class="settings"></div>
@@ -86,9 +91,9 @@
   </div>
   <div id="captions"></div>
   <p id="status" role="status"></p>
-  <div id="meter" aria-hidden="true"><i></i></div>
+  <div id="meter" class="meter" aria-hidden="true"><i></i></div>
   <label for="answer" data-t>Your answer</label>
-  <textarea id="answer" rows="4" maxlength="6000"></textarea>
+  <textarea id="answer" rows="4" placeholder=" " maxlength="6000"></textarea>
   <p id="tip" class="hint"></p>
   <p id="error" class="error" role="alert"></p>
   <div class="buttons">
@@ -111,6 +116,7 @@
   <p id="notes-error" class="error" role="alert"></p>
   <div class="buttons">
     <button id="restart" class="main" type="button" data-t>Practise again</button>
+    <button id="resume" type="button" hidden data-t>Go back to the interview</button>
     <button id="print" type="button" data-t>Print or save</button>
   </div>
 </section>
