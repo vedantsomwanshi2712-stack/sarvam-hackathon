@@ -1,6 +1,6 @@
 # Launch film
 
-An 86 second film for the interview practice coach, made in code. The idea is one voice line. A bot cuts it off when the speaker pauses. Kiran waits, and hears the best sentence.
+A 90 second film for the interview practice coach, made in code. The idea is one voice line. A bot cuts it off when the speaker pauses. Kiran waits, and hears the best sentence.
 
 | File | What it does |
 |---|---|

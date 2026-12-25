@@ -13,15 +13,22 @@ from scipy.signal import butter, fftconvolve, sosfilt
 HERE = Path(__file__).parent
 T = json.loads((HERE / "timeline.json").read_text())
 C, R = T["cues"], 48000
+LEAD = T["lead"]  # the opening words come before zero
 N = int(T["length"] * R)
 BEAT = 0.6
+
+
+def spot(at):  # a time on the clock, as a place in the sound
+    return int((at + LEAD) * R)
+
+
 rng = np.random.default_rng(4)
 music, hits, voice = (np.zeros((N + R * 6, 2)) for _ in range(3))
 wet = np.zeros((N + R * 6, 2))  # what goes to the reverb
 
 
 def put(bus, sound, at, gain=1.0, pan=0.0, send=0.0):
-    i = int(at * R)
+    i = spot(at)
     if i < 0:
         sound, i = sound[-i:], 0
     stereo = np.outer(sound, [np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)]) * 1.414 * gain
@@ -128,15 +135,15 @@ for name, at in T["voices"]:
     elif name.startswith("l_"):
         size, send = 0.92, 0.14
     put(voice, x, at, size, 0.0, send)
-    talking[int(at * R):int(at * R) + len(x)] = 1
+    talking[spot(at):spot(at) + len(x)] = 1
 
 # ---------------------------------------------------------------- score
 # Before Kiran: a drone and an impatient clock, cut dead by the bot.
-for i in range(5):
+for i in range(-2, 5):
     put(music, drone(-24 + (0 if i % 2 == 0 else 7), 3.2), i * 2.1, 0.10, 0, 0.25)
 for i, at in enumerate(np.arange(0.6, C["slam"] - 0.3, 0.6)):
     put(music, drum("tick"), at, 0.10 + 0.05 * i / 16, 0.25 if i % 2 else -0.25, 0.1)
-stop = int(C["slam"] * R)
+stop = spot(C["slam"])
 music[stop:] = 0
 wet[stop + int(0.05 * R):] *= 0
 put(hits, drum("ge") * 1.0, C["slam"], 0.9)
@@ -178,7 +185,7 @@ put(music, santoor(12, 3), C["paint"], 0.2, 0.2, 0.6)
 play(18.0, 2, 1.0, 0, 8)
 play(22.8, 3, 0.6, 0, 3, ["G", "D", "G"], soft=0.65)
 # the pause: the music really stops. Only the room, and one soft touch for each second.
-a, b = int(C["pause"][0] * R), int(C["pause"][1] * R)
+a = spot(C["pause"][0])
 fade = np.concatenate([np.linspace(1, 0, int(0.9 * R)) ** 2, np.zeros(N + 6 * R - a - int(0.9 * R))])
 music[a:] *= fade[:, None]
 for i, at in enumerate(C["count"]):
@@ -227,7 +234,7 @@ tail /= np.sqrt((tail ** 2).sum(0))
 echo = np.stack([fftconvolve(wet[:, c], tail[:, c])[: len(wet)] for c in range(2)], 1) * 0.55
 smooth = np.ones(int(0.12 * R)) / int(0.12 * R)
 duck = 1 - 0.56 * np.clip(fftconvolve(np.pad(talking, (0, 0)), smooth)[int(0.06 * R):][: len(talking)], 0, 1)
-echo[stop:int(C["one_more"] * R)] *= np.linspace(1, 0, int(C["one_more"] * R) - stop)[:, None] ** 6
+echo[stop:spot(C["one_more"])] *= np.linspace(1, 0, spot(C["one_more"]) - stop)[:, None] ** 6
 room = band(rng.normal(size=N + R * 6), 90, 700)[:, None] * 0.0009
 mixed = (music * 0.95 + echo) * duck[:, None] + hits + voice + room
 mixed = mixed[:N]

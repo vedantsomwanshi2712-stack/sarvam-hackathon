@@ -17,7 +17,7 @@ const SMILE = (n) => ({ mouthSmileLeft: n, mouthSmileRight: n });
 
 const T = await (await fetch('timeline.json')).json();
 const C = T.cues;
-const FPS = T.fps;
+const FPS = T.fps, LEAD = T.lead; // the first question is at 0, so the opening words are at minus 4
 const when = (name, nth = 0) => T.voices.filter((v) => v[0] === name)[nth][1];
 
 const INK = '#14222c', NAVY = '#1d3b55', NIGHT = '#122a3e', PAPER = '#f7f9f6', MARIGOLD = '#f6c445';
@@ -273,6 +273,9 @@ await Promise.all(widths.map((f) => f.load().then((x) => document.fonts.add(x)))
 const LANGS = [['English', 'en'], ['हिन्दी', 'hi'], ['বাংলা', 'bn'], ['தமிழ்', 'ta'], ['తెలుగు', 'te'], ['मराठी', 'mr'], ['ગુજરાતી', 'gu'], ['ಕನ್ನಡ', 'kn'], ['മലയാളം', 'ml'], ['ਪੰਜਾਬੀ', 'pa'], ['ଓଡ଼ିଆ', 'od']];
 await Promise.all([document.fonts.load('600 40px AnekFull'), document.fonts.load('expanded 600 40px AnekFull'), document.fonts.load('500 40px AnekFull'), ...LANGS.map(([w]) => document.fonts.load('500 40px Names', w)), document.fonts.load('500 40px Anek', 'English')]);
 
+// 0. who this is about
+const WHO = ['This candidate has a speech disability.', 'Some words take longer to come.'].map((s, i) => new Sign(s, { x: -0.86, y: DADO + 0.17 - i * 0.17, em: 0.1, color: i ? '#a9bccb' : PAPER, weight: i ? 500 : 600, lit: false }));
+
 // 1. the bot
 const PEN = 0.9, pen = (t) => (t - when('c1')) * PEN; // the first answer writes itself along the wall
 const asked = new Sign('Tell me about something you are proud of.', { x: -0.86, y: DADO + 0.42, em: 0.088, color: '#a9bccb', weight: 500, lit: false });
@@ -312,10 +315,7 @@ const waited = new Sign('waited?', { x: WX - 0.93 + whatIf.width + 0.04, y: DADO
 const stretch = (sign, wdth) => { const f = `W${Math.round(clamp(wdth, 0, 50))}`; if (sign.font !== f) { sign.font = f; sign.draw(); sign.map.needsUpdate = true; } };
 
 // 3. the pause
-const COACH = [
-  new Sign('Interview', { x: KX - 1.12, y: DADO + 0.36, em: 0.205, color: NAVY }),
-  new Sign('coach', { x: KX + 0.3, y: DADO + 0.36, em: 0.205, color: NAVY }),
-];
+const COACH = ['Interview coach', 'for people with', 'disabilities.'].map((s, i) => new Sign(s, { x: KX + 0.24, y: DADO + 0.62 - i * 0.24, em: 0.195, color: NAVY }));
 const COUNT = [1, 2, 3, 4, 5].map((n) => new Sign(String(n), { x: KX + 0.74, y: DADO + 0.06, em: 1.05, color: '#7da994', align: 'center', weight: 600, px: 800 }));
 const quiet = new Sign('seconds of quiet', { x: KX + 0.76, y: DADO - 0.17, em: 0.105, color: NAVY, align: 'center' });
 const march1 = new Sign('By March,', { x: KX + 0.24, y: DADO + 0.46, em: 0.23, color: NAVY });
@@ -400,7 +400,7 @@ const MOODS = {
   blunt: [{ ...HOME, head: [0, 0, 0] }, { ...SMILE(0.05), browOuterUpLeft: 0.15, browOuterUpRight: 0.15 }],
   warm: [{ ...HOME, head: [1, 2, 3] }, SMILE(0.6)],
 };
-const PLAN = [[0, 'asleep'], [C.paint + 0.35, 'rest'], [23.4, 'listen'], [31.6, 'lean'], [C.forty, 'glad'], [40.2, 'rest'], [C.hard, 'rest'], [C.ask - 0.4, 'blunt'], [57.2, 'listen'], [72, 'warm']];
+const PLAN = [[-LEAD, 'asleep'], [C.paint + 0.35, 'rest'], [23.4, 'listen'], [31.6, 'lean'], [C.forty, 'glad'], [40.2, 'rest'], [C.hard, 'rest'], [C.ask - 0.4, 'blunt'], [57.2, 'listen'], [72, 'warm']];
 const NODS = [26.4, 28.0, 33.3, 38.2, 39.9, 59.9];
 const talks = T.voices.filter((v) => v[0][0] === 'k' && !v[0].startsWith('k7')).map(([n, a]) => ({ a, b: a + sound[n].duration, voice: readVoice(sound[n]) }));
 let mood, talk, talking;
@@ -430,8 +430,8 @@ function smoothKeys(keys, t) {
 }
 const L = (p) => p;
 const ROOM = [
-  [17.75, WX, 1.34, 1.88, WX, 1.3], [19.6, KX, 1.53, 2.45, KX, 1.5], [22.6, KX, 1.53, 2.2, KX, 1.51, 0, L],
-  [23.9, KX + 0.5, 1.53, 2.58, KX + 0.5, 1.51], [29.6, KX + 0.5, 1.53, 2.48, KX + 0.5, 1.51, 0, L],
+  [17.75, WX, 1.34, 1.88, WX, 1.3], [19.5, KX + 0.4, 1.53, 2.5, KX + 0.4, 1.49], [23.0, KX + 0.42, 1.53, 2.36, KX + 0.42, 1.5, 0, L],
+  [24.2, KX + 0.5, 1.53, 2.58, KX + 0.5, 1.51], [29.6, KX + 0.5, 1.53, 2.48, KX + 0.5, 1.51, 0, L],
   [31.0, KX + 0.3, 1.5, 2.35, KX + 0.3, 1.47], [35.9, KX + 0.27, 1.51, 1.95, KX + 0.27, 1.5, 0, L],
   [37.3, KX + 0.42, 1.5, 2.45, KX + 0.42, 1.46], [43.9, KX + 0.42, 1.5, 2.3, KX + 0.42, 1.46, 0, L],
   [45.0, NX - 0.5, 1.6, 2.95, NX - 0.02, 1.42], [46.7, NX - 0.3, 1.55, 2.75, NX, 1.42, 0, L],
@@ -472,7 +472,7 @@ function shoot(t) {
     // and past the last name, all the way to Kiran
     const last = marksEnd, home = go(t, last, last + 2.6, (p) => 1 - (1 - p) ** 2), near = go(t, last, last + 2.4);
     if (t > last) x = mix(LX + 10 * GAP, EX - 0.58, home);
-    v = [x, mix(mix(1.47, 1.34, wide), 1.51, near), mix(mix(2.52, 4.1, wide), 2.58 - 0.1 * go(t, last, T.length, L), near), x, mix(mix(1.42, 1.3, wide), 1.47, near)];
+    v = [x, mix(mix(1.47, 1.34, wide), 1.51, near), mix(mix(2.52, 4.1, wide), 2.58 - 0.1 * go(t, last, T.length - LEAD, L), near), x, mix(mix(1.42, 1.3, wide), 1.47, near)];
   }
   const s = t < 17.75 ? 0.4 : 1; // a hand on the tripod
   const sx = Math.sin(t * 0.7) * 0.006 * s, sy = Math.sin(t * 0.53 + 2) * 0.004 * s;
@@ -482,7 +482,7 @@ function shoot(t) {
 
 // ---------------------------------------------------------------- captions
 const CAPS = [
-  [when('k1a'), "Hi, I'm Kiran, your interview coach."], [when('k1b'), 'Take all the time you need.', '', 23.6],
+  [when('k1'), "Hi, I'm Kiran, an interview coach for people with disabilities.", '', 23.4],
   [when('c4'), 'That is my answer.', 'you', 40.35],
   [when('k4'), 'I write you notes on what you said.', 'dark'], [when('k4') + 2.6, 'Never on how you said it.', 'dark', 49.8],
   [when('k5'), 'And we practise the hard moments.', '', 53.6],
@@ -512,6 +512,7 @@ function place(s, t, { x, y, z, turn = 0, from = [1.6, 0, 0.4], a, b, to = from,
 
 function frame(t) {
   // act one: night
+  WHO[0].roll(t, -LEAD + 0.25, -0.2); WHO[1].roll(t, -LEAD + 1.5, -0.1);
   asked.roll(t, 0.12, 3.0, 0.8);
   for (const w of words) w.roll(t, w.at - 0.06, 14.6, 0.32);
   const land = go(t, C.slam - 0.14, C.slam, (p) => p * p), leave = go(t, C.slab_out, C.slab_out + 0.5, into);
@@ -547,7 +548,7 @@ function frame(t) {
   }
 
   // act two: the interview
-  COACH.forEach((s, i) => s.roll(t, when('k1a') + 1.25 + i * 0.3, 22.45));
+  COACH.forEach((s, i) => s.roll(t, when('k1') + [1.5, 2.3, 2.8][i], 23.0));
   place(talkSheet, t, { x: KX + 0.9, y: 1.53, z: 0.02, turn: -0.1, a: C.sheet_in, b: C.pause[0] + 0.35 });
   show(talkSheet, t < when('c1', 1) + 2.9 ? 's3_0' : t < when('c2', 1) + 1.2 ? 's3_1' : t < when('c2', 1) + 3.05 ? 's3_2' : 's3_3');
   COUNT.forEach((s, i) => s.roll(t, C.count[i] - 0.12, C.count[i + 1] ? C.count[i + 1] - 0.2 : 35.95, 0.45));
@@ -599,8 +600,8 @@ let at = -1;
 /** Go to a frame. Kiran's movement builds up over time, so frames on the way are played but not drawn. */
 window.seek = (n) => {
   if (n <= at) throw new Error('Only forwards: reload to go back.');
-  while (at < n) { at += 1; act(at / FPS, 1 / FPS); }
-  frame(n / FPS);
+  while (at < n) { at += 1; act(at / FPS - LEAD, 1 / FPS); }
+  frame(n / FPS - LEAD);
   renderer.render(scene, camera);
 };
 window.ready = true;

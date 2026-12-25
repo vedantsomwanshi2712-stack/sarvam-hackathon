@@ -1,17 +1,18 @@
 {
-  "_note": "The one clock for picture and sound. Seconds. film.js and sound.py both read this file.",
+  "_note": "The one clock for picture and sound. Seconds, counted from the first question: the film opens \"lead\" seconds before that. film.js and sound.py both read this file.",
   "fps": 30,
-  "length": 86.4,
+  "lead": 4.2,
+  "length": 90.6,
   "voices": [
     ["bot1", 0.6], ["c1", 3.1], ["c2", 6.1], ["bot2", 10.6],
-    ["k1a", 19.3], ["k1b", 22.0], ["c1", 23.7], ["c2", 26.75], ["c3", 36.0], ["c4", 38.9],
+    ["k1", 18.7], ["c1", 23.7], ["c2", 26.75], ["c3", 36.0], ["c4", 38.9],
     ["k3", 40.7], ["k4", 45.1], ["k5", 50.8], ["k6", 53.9], ["k7a", 64.3], ["k7b", 66.4], ["k7c", 68.2], ["k7d", 70.0],
     ["l_en", 73.2], ["l_hi", 73.8], ["l_bn", 74.4], ["l_ta", 75.0], ["l_te", 75.6], ["l_mr", 76.2], ["l_gu", 76.8], ["l_kn", 77.4], ["l_ml", 78.0], ["l_pa", 78.6], ["l_od", 79.2],
     ["k8", 81.0]
   ],
   "cues": {
     "slam": 10.55, "slab_out": 12.2, "one_more": 12.6, "what_if": 15.1, "stretch": [15.6, 17.0], "paint": 18.0,
-    "sheet_in": 22.8, "pause": [29.8, 36.0], "count": [30.8, 31.8, 32.8, 33.8, 34.8], "forty": 37.2,
+    "sheet_in": 23.2, "pause": [29.8, 36.0], "count": [30.8, 31.8, 32.8, 33.8, 34.8], "forty": 37.2,
     "turn": 40.7, "note": 44.4, "highlight": 47.0, "hard": 50.4, "ask": 53.9, "type": [57.6, 60.0], "request": 60.6,
     "setups": [64.2, 66.4, 68.2, 70.0], "wall": 71.9, "end": 80.7
   }
