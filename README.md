@@ -9,10 +9,11 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 ## How it works
 
 1. Kiran says hello and asks four short things, one at a time: your language, your name if you want to give it, what would help you, and what to practise.
-2. Kiran, a cartoon interviewer, asks a question aloud with captions.
-3. You speak or type. Kiran picks up on what you said and asks about what is missing.
+2. Kiran, a cartoon interviewer, asks which job you want. Then one of the five questions is about that job. For data entry, it might be: "One morning, you notice the customer list has 50 extra blank rows at the top. What would you do?" Questions are spoken, with captions.
+3. You speak or type. Kiran picks up on what you said, asks about what is missing, and sometimes links it to something you said earlier.
 4. At the end you get notes: what came through, your own words that worked, and one thing to add.
 5. You can try a question again. The notes then show what your new answer says that the first did not.
+6. If you asked for support, Kiran turns it into a short message for a real employer. It asks only for what you asked for, such as an interpreter or extra time. It is written not to name your disability, because telling an employer that is your choice.
 
 **Example.** You say "I managed the college fest." Prism sees that the result is missing, so Sarvam 105B asks what happened in the end.
 

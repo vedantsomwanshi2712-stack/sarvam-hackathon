@@ -215,7 +215,6 @@ class Interview:
 
     def notes(self):
         self.trying = None
-        self.asking_job = False
         done = [(q, self.answers[q], self.points[q]) for q in self.order[: self.at + 1]]
         new = [x for x in done if self.written.get(x[0], {}).get("answer") != x[1] or not self.written[x[0]]["note"]]
         for item in brain.write_notes([(self.own.get(q, q), a, p) for q, a, p in new], self.language, self.easy):

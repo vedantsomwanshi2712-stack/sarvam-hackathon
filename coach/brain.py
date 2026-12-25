@@ -11,6 +11,7 @@ never reach the notes, and Prism checks the notes to make sure.
 """
 import json
 import os
+import re
 from concurrent.futures import ThreadPoolExecutor
 from difflib import SequenceMatcher
 from functools import lru_cache
@@ -143,7 +144,7 @@ def check(question_id, latest, earlier=""):
         "type": "choice",
         "instructions": "What is the candidate doing in their LATEST words? Ignore their earlier words.",
         "criteria": {
-            "answer": "Answering: saying what they did, what they would do or how they would react if something happened, or something about themselves, their work, skills, needs or limits, including that they cannot do something, even if they also decline to share some details",
+            "answer": "Answering: saying what they did, what they would do or how they would react if something happened, or something about themselves, their work, skills, needs or limits, including that they cannot do something, even if they also decline to share some details or end by asking something",
             "repeat": "Asking to hear the question again, or saying they did not hear or understand the question",
             "skip": "Only refusing, not knowing or asking for the next question, with no other information given",
             "enough": "Only saying they have nothing more to add, with no other information given",
@@ -158,12 +159,16 @@ def check(question_id, latest, earlier=""):
     }
     before = f"Candidate's earlier words: {earlier}\n" if earlier else ""
     result = decide(f"Interviewer's question: {q['ask']}\n{before}Candidate's latest words: {latest}", questions)
-    doing = result["doing"]
+    points = {k: result[k].noul for k in q["points"]}
+    doing = result["doing"].choice if result["doing"].confidence >= 0.6 else "answer"
+    if doing == "request":  # asking for support is an answer, and one that this app is here to practise
+        doing = "answer"
+    if doing == "question" and not earlier and max(points.values()) >= COVERED:
+        doing = "answer"  # they answered first and then asked something: the answer must not be lost
     return {
         "in_danger": result["in_danger"].noul >= 0.4,  # low on purpose: a needless kind word does little harm
-        "points": {k: result[k].noul for k in q["points"]},
-        # asking for support is an answer, and one that this app is here to practise
-        "doing": doing.choice if doing.confidence >= 0.6 and doing.choice != "request" else "answer",
+        "points": points,
+        "doing": doing,
     }
 
 
@@ -258,7 +263,7 @@ def write_situation(job, language, easy):
 
 UNFAIR = {
     "talks_wrong": "Does the interviewer comment on how much the candidate talks, on them drifting off the topic, or on how they speak, or ask them to change it?",
-    "despite": "Does the interviewer say that the candidate does something despite, because of or even with a disability or diagnosis?",
+    "despite": "Does the interviewer use words like 'despite your disability' or 'even though you are blind'? Naming a tool, such as a screen reader, is a no.",
     "belittles": "Does the interviewer point out something that the candidate does not understand, cannot do or finds hard?",
     "impact": "Does the interviewer ask how a disability, or an aid such as a wheelchair, will affect or limit the candidate?",
     "medical": "Does the interviewer ask about a diagnosis, a medical condition or its cause?",
@@ -396,18 +401,35 @@ def write_notes(answers, language, easy):
 
 # ---------------------------------------------------------------- a message to a real employer
 
-REQUEST_SHAPE = {
-    "type": "json_schema",
-    "json_schema": {
-        "name": "request",
-        "schema": {
-            "type": "object",
-            "properties": {"needs": {"type": "array", "items": {"type": "string"}}},
-            "required": ["needs"],
-            "additionalProperties": False,
+def _list_of(key):
+    """The reply shape for a plain list of texts."""
+    return {
+        "type": "json_schema",
+        "json_schema": {
+            "name": key,
+            "schema": {
+                "type": "object",
+                "properties": {key: {"type": "array", "items": {"type": "string"}}},
+                "required": [key],
+                "additionalProperties": False,
+            },
         },
-    },
-}
+    }
+
+
+def _in_own_language(message, language, easy):
+    """The same message, line by line, so that its sender can check what it says. Empty if that fails: the message still helps."""
+    lines = [line for line in message.splitlines() if line]
+    try:
+        made = json.loads(think(
+            json.dumps(lines, ensure_ascii=False),
+            system="Translate each line of this message, in the same order, as JSON: lines. Keep the square brackets and the dashes. Do not "
+                   "guess the sender's gender: reword if the grammar needs one. " + language_rule(language, easy),
+            effort="none", temperature=0.2, max_tokens=900, response_format=_list_of("lines"),
+        ))["lines"]
+    except (TypeError, ValueError, KeyError):
+        return ""
+    return "\n".join(clean(line) for line in made) if len(made) == len(lines) else ""
 
 
 def write_request(answers, job, language, easy):
@@ -432,10 +454,10 @@ def write_request(answers, job, language, easy):
     )
     for _ in range(3):
         try:
-            made = json.loads(think(f"What they said:\n{said}", system=system, effort="none", temperature=0.3, max_tokens=300, response_format=REQUEST_SHAPE))
+            made = json.loads(think(f"What they said:\n{said}", system=system, effort="none", temperature=0.3, max_tokens=300, response_format=_list_of("needs")))
         except (TypeError, ValueError):
             continue
-        needs = [need.replace("*", "").strip(" .\n") for need in made["needs"] or [] if need.strip()][:4]
+        needs = [re.sub(r"\ba (?=[aei])", "an ", need.replace("*", "")).strip(" .\n") for need in made["needs"] or [] if need.strip()][:4]
         # Only the list comes from the model. The rest of the message is always the same, so nothing else can slip in.
         wanted = f" {needs[0]}." if len(needs) == 1 else ":\n" + "\n".join(f"- {need}" for need in needs)
         message = (
@@ -449,11 +471,6 @@ def write_request(answers, job, language, easy):
                      "Asking only for an arrangement, such as an interpreter, captions, extra time or a ground floor room, is a no."},
         })
         if needs and all(fair[k].noul < 0.5 for k in ("added", "told")):
-            own = "" if language == "en-IN" else think(
-                message,
-                system="Translate this message so that its sender can check what it says. Keep the line breaks and the square brackets. Do not guess the sender's gender: reword if the grammar needs one. Return only the translation. " + language_rule(language, easy),
-                effort="none", temperature=0.2, max_tokens=700,
-            )
-            own = "\n".join(clean(line) for line in own.splitlines()).strip()
+            own = "" if language == "en-IN" else _in_own_language(message, language, easy)
             return {"message": message, "own": own}
     return None

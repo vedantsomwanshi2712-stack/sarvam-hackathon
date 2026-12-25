@@ -469,14 +469,14 @@ $('end').onclick = () => { hush(); if (talk.gone) startOver(t('This interview ha
 function employerMessage({ message, own }) {
   const card = element('div', { className: 'said' }), head = element('div');
   head.append(element('h2', { id: 'request-title', textContent: t('A message you can send') }));
-  const box = element('textarea', { value: message, rows: 9, lang: 'en' });
+  const box = element('textarea', { value: message, rows: message.split('\n').length + 2, lang: 'en' });
   box.setAttribute('aria-labelledby', 'request-title');
   const copied = element('span', { role: 'status' });
   card.append(
     element('p', { textContent: `${t('Kiran wrote this from the support you asked for. You can send it to an employer before an interview.')} ${t('Check it first, and fill in your name and theirs.')}` }),
     box,
   );
-  if (own) card.append(element('h3', { textContent: t('What it says') }), element('p', { textContent: own }));
+  if (own) card.append(element('h3', { textContent: t('What it says') }), ...own.split('\n').map((line) => element('p', { textContent: line })));
   card.append(element('div', { className: 'buttons' }, element('button', {
     type: 'button', textContent: t('Copy the message'),
     onclick: async () => {
