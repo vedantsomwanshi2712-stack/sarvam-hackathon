@@ -55,6 +55,12 @@ class TheInterview(InterviewCase):
         lines = self.reply("I like maths and want an accounts job", judged(background=0.9, strength=0.9, goal=0.9))
         self.assertEqual(lines[-1]["question"], "proud-of")
 
+    def test_sending_again_after_a_failure_does_not_double_the_answer(self):
+        with patch.object(brain, "react", side_effect=RuntimeError), self.assertRaises(RuntimeError):
+            self.reply("I study", judged(background=0.9, strength=0.1))
+        self.reply("I study", judged(background=0.9, strength=0.1))
+        self.assertEqual(self.interview.answers["introduce-yourself"], "I study")
+
     def test_it_never_asks_more_than_two_follow_ups(self):
         for _ in range(brain.MAX_FOLLOW_UPS):
             self.assertEqual(self.interview.question, "introduce-yourself")

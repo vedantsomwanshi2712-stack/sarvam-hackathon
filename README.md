@@ -60,7 +60,7 @@ Run the tests, which need no key: `python -m unittest discover tests`. To check 
 
 ## Put it online for free
 
-`render.yaml` sets up [Render](https://render.com)'s free plan: choose New, then Blueprint, pick this repo and paste your Sarvam key when asked. The site stops for the day after spending `DAILY_RUPEES`, so strangers cannot use up the credits. The free plan sleeps after 15 idle minutes, takes about a minute to wake, and forgets running interviews when it sleeps.
+`render.yaml` sets up [Render](https://render.com)'s free plan: choose New, then Blueprint, pick this repo and paste your Sarvam key when asked. The site stops for the day after spending `DAILY_RUPEES`, and one interview can spend at most `INTERVIEW_RUPEES`, so strangers cannot use up the credits. Anyone already in an interview can still finish it. The count starts again at midnight in India, and also when the site restarts, so it is a guard and not an exact bill. The free plan sleeps after 15 idle minutes, takes about a minute to wake, and forgets running interviews when it sleeps.
 
 ## Where things are
 
