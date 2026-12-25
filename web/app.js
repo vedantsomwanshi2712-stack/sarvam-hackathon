@@ -17,6 +17,7 @@ const SETTINGS = {
 
 let options, settings, chosen, talk; // talk: the interview that is running
 let sound, face, faceReady;
+let language, at = 0; // the language chosen, and which step of the welcome is showing
 
 // ------------------------------------------------------------ words on screen
 // The English text is the key. content/words/<language>.json holds the rest.
@@ -35,6 +36,7 @@ async function speakLanguage(code) {
   showSetups();
   showSettings();
   fillPaces();
+  showStep();
 }
 
 const element = (tag, props = {}, ...children) => {
@@ -57,7 +59,7 @@ const post = (path, body) => call(path, { method: 'POST', headers: { 'Content-Ty
 function showSettings() {
   $('settings').replaceChildren(...Object.entries(SETTINGS).map(([key, label]) => {
     if (typeof label === 'string') {
-      const box = element('input', { type: 'checkbox', checked: settings[key], onchange: () => { settings[key] = box.checked; } });
+      const box = element('input', { type: 'checkbox', checked: settings[key], onchange: () => { settings[key] = box.checked; applyLook(); } });
       return element('label', {}, box, t(label));
     }
     const list = element('select', { onchange: () => { settings[key] = list.value; applyLook(); } },
@@ -67,7 +69,11 @@ function showSettings() {
   }));
 }
 
-function applyLook() { document.body.classList.toggle('large', settings.text === 'large'); }
+function applyLook() {
+  document.body.classList.toggle('large', settings.text === 'large');
+  document.body.classList.toggle('calm', settings.calm);
+  face?.calm?.(settings.calm);
+}
 
 function pick(setup) {
   chosen = setup;
@@ -87,50 +93,95 @@ function fillPaces() {
   $('pace').replaceChildren(...Object.entries(PACES).map(([value, name]) => element('option', { value, textContent: t(name) })));
 }
 
+function showLanguages() {
+  $('languages').replaceChildren(...options.languages.map((l) => {
+    const name = element('span', {}, element('b', { textContent: l.own, lang: l.code }));
+    if (l.own !== l.name) name.append(element('small', { textContent: l.name, lang: 'en' }));
+    return element('label', { className: 'choice' },
+      element('input', { type: 'radio', name: 'language', value: l.code, checked: l === language, onchange: () => choose(l) }), name);
+  }));
+}
+
+function choose(l) {
+  language = l;
+  $('setup-error').textContent = '';
+  return speakLanguage(l.code).catch((e) => { $('setup-error').textContent = t(e.message); });
+}
+
+const steps = document.querySelectorAll('.step');
+const personName = () => $('name').value.trim();
+
+function track(id, step, of) {
+  $(id).replaceChildren(...Array.from({ length: of }, (_, i) => element('i', { className: i < step ? 'past' : '' })));
+}
+
+function showStep() {
+  steps.forEach((s, i) => { s.hidden = i !== at; });
+  $('setup-step').textContent = t('Step {step} of {steps}', { step: at + 1, steps: steps.length });
+  track('setup-track', at + 1, steps.length);
+  $('nice').textContent = personName() ? t('Nice to meet you, {name}.', { name: personName() }) : '';
+  $('back').hidden = at === 0;
+  $('next').dataset.t = at === steps.length - 1 ? 'Start' : 'Next';
+  $('next').textContent = t($('next').dataset.t);
+}
+
+function goTo(step) {
+  at = step;
+  $('setup-error').textContent = '';
+  showStep();
+  scrollTo(0, 0);
+  // screen readers read the new question at once; the name box can be typed in straight away
+  (steps[at].querySelector('input[type=text]') ?? steps[at].querySelector('h1')).focus();
+}
+$('back').onclick = () => goTo(at - 1);
+
+function bringKiran() {
+  if (face) return;
+  face = { mood() {}, talk() {}, nod() {}, async sign() {}, stopSigning() {} }; // everything works even if 3D does not
+  faceReady = import('./face.js').then((m) => m.showFace($('stage'), settings.calm))
+    .then((f) => { face = f; face.calm?.(settings.calm); face.mood(talk?.mood ?? 'resting'); })
+    .catch((e) => { console.warn('No 3D here:', e); });
+}
+
 async function begin() {
   options = await (await call('api/options')).json();
-  $('language').append(...options.languages.map((l) => element('option', { value: l.code, textContent: l.own === l.name ? l.name : `${l.own} (${l.name})` })));
   $('signed-choice').hidden = !options.signed; // only when a signer has checked the clips
   pick(options.setups[0]);
   // start in the language the browser already uses, when we have it
-  const own = options.languages.find((l) => l.code.split('-')[0] === navigator.language.split('-')[0]);
-  if (own) $('language').value = own.code;
-  await speakLanguage($('language').value);
-  // bring the character while the person is still choosing, unless they are saving data
-  if (!navigator.connection?.saveData) for (const file of ['character/character.glb', 'vendor/three/three.module.js']) fetch(file).catch(() => {});
+  language = options.languages.find((l) => l.code.split('-')[0] === navigator.language.split('-')[0]) ?? options.languages[0];
+  showLanguages();
+  await speakLanguage(language.code);
+  // Kiran is there from the first step, unless the person is saving data
+  if (!navigator.connection?.saveData) bringKiran();
 }
-
-$('language').onchange = () => speakLanguage($('language').value).catch((e) => { $('setup-error').textContent = t(e.message); });
 
 function show(id) {
   for (const s of ['setup', 'interview', 'notes']) $(s).hidden = s !== id;
+  document.body.dataset.screen = id;
   scrollTo(0, 0);
 }
 
-$('setup-form').onsubmit = async (event) => {
+$('setup').onsubmit = async (event) => {
   event.preventDefault();
-  const button = event.submitter ?? $('setup-form').querySelector('.main');
+  if (at < steps.length - 1) { face?.nod(); return goTo(at + 1); }
+  const button = $('next');
   $('setup-error').textContent = '';
   button.disabled = true;
   sound ??= new AudioContext(); // must be made during a press, or browsers keep it silent
   sound.resume();
   try {
-    const code = $('language').value;
+    const { code } = language;
     const { id, lines } = await post('api/interviews', {
-      language: code, setup: chosen.id, easy: settings.easy, practice: new FormData($('setup-form')).get('practice'),
+      language: code, setup: chosen.id, easy: settings.easy, practice: new FormData($('setup')).get('practice'), name: personName(),
     });
-    talk = { id, language: options.languages.find((l) => l.code === code), clips: Promise.resolve(), turn: 0, lines: [] };
+    talk = { id, language, clips: Promise.resolve(), turn: 0, lines: [] };
     $('interview').classList.toggle('signed', lines.some((l) => l.clip));
     $('captions').replaceChildren();
     for (const part of ['captions', 'answer']) $(part).lang = code;
     $('pace').value = settings.pace;
     toggles();
     show('interview');
-    if (!face) {
-      face = { mood() {}, talk() {}, nod() {}, async sign() {}, stopSigning() {} }; // the interview works even if 3D does not
-      faceReady = import('./face.js').then((m) => m.showFace($('stage'), settings.calm)).then((f) => { face = f; face.mood(talk?.mood ?? 'resting'); })
-        .catch((e) => { console.warn('No 3D here:', e); });
-    }
+    bringKiran();
     await kiranSays(lines);
   } catch (e) { (talk && !$('interview').hidden ? $('error') : $('setup-error')).textContent = t(e.message); }
   button.disabled = false;
@@ -174,16 +225,16 @@ function hush() { face?.stopSigning(); try { talk.playing?.stop(); } catch { /* 
 
 function play(buffer) {
   return new Promise((over) => {
-    const source = sound.createBufferSource(), ear = sound.createAnalyser(), wave = new Float32Array(512);
+    const source = sound.createBufferSource();
     source.buffer = buffer;
-    source.connect(ear).connect(sound.destination);
-    face.talk(() => {
-      ear.getFloatTimeDomainData(wave);
-      return Math.min(1, Math.sqrt(wave.reduce((a, s) => a + s * s, 0) / wave.length) * 7);
-    });
+    source.connect(sound.destination);
     source.onended = () => { face.talk(null); over(); };
     talk.playing = source;
+    let start = Infinity;
+    const late = sound.outputLatency || sound.baseLatency || 0; // wireless earphones play late
+    face.talk(buffer, () => sound.currentTime - start - late); // Kiran reads the clip first, so a slow phone is ready in time
     source.start();
+    start = sound.currentTime;
   });
 }
 
@@ -205,6 +256,7 @@ async function kiranSays(lines, repeat = false) {
   if (lines.some((l) => l.care)) { $('care').hidden = false; $('care').scrollIntoView({ block: 'nearest' }); }
   const { step, steps, finished } = lines.at(-1);
   $('step').textContent = finished ? '' : talk.again ? t('Practising this question again') : t('Question {step} of {steps}', { step, steps });
+  track('track', finished ? steps : step, steps);
   const voices = settings.voice ? lines.map((l) => fetchVoice(l.line).catch(() => null)) : [];
   mood('speaking');
   status('Kiran is talking');
@@ -371,12 +423,12 @@ async function showNotes() {
     $('notes-list').lang = talk.language.code;
     const part = (title, text) => (text ? [element('h3', { textContent: t(title) }), element('p', { textContent: text })] : []);
     $('notes-list').replaceChildren(...notes.filter((n) => n.answer).map(({ id: topic, question, kind, answer, note, line, again }) => {
-      const card = element('article', { className: 'note' });
-      if (kind === 'hard') card.append(element('p', { className: 'tag', textContent: t('Hard moment') }));
-      card.append(element('h2', { textContent: question }));
+      const card = element('div', { className: 'said' }), asked = element('div');
+      if (kind === 'hard') asked.append(element('p', { className: 'tag', textContent: t('Hard moment') }));
+      asked.append(element('h2', { textContent: question }));
       if (note) {
         card.append(...part('What came through', note.came_through));
-        if (note.quote) card.append(element('h3', { textContent: t('Your words that worked') }), element('blockquote', { textContent: `“${note.quote}”` }));
+        if (note.quote) card.append(element('h3', { textContent: t('Your words that worked') }), element('blockquote', {}, element('span', { textContent: `“${note.quote}”` })));
         card.append(...part('One thing to add', note.add_next), ...part('You could say', note.try_saying));
       } else card.append(element('p', { textContent: t('There is no note for this answer.') }));
       if (again) {
@@ -388,11 +440,13 @@ async function showNotes() {
       }
       if (topic === talk.again) latest = card;
       card.append(element('details', {}, element('summary', { textContent: t('Your full answer') }), element('p', { textContent: answer })));
+      const buttons = element('div', { className: 'buttons' });
       if (line !== undefined) {
-        card.append(element('button', { type: 'button', textContent: t('Read this note aloud'), onclick: async () => { hush(); play(await fetchVoice(line)); } }));
+        buttons.append(element('button', { type: 'button', textContent: t('Read this note aloud'), onclick: async () => { hush(); play(await fetchVoice(line)); } }));
       }
-      card.append(element('button', { type: 'button', textContent: t('Try this question again'), onclick: () => tryAgain(topic) }));
-      return card;
+      buttons.append(element('button', { type: 'button', textContent: t('Try this question again'), onclick: () => tryAgain(topic) }));
+      card.append(buttons);
+      return element('article', { className: 'note' }, asked, card);
     }));
     if (!$('notes-list').children.length) $('notes-list').append(element('p', { textContent: t('You did not answer any questions this time, so there are no notes.') }));
     show('notes');
@@ -424,8 +478,9 @@ function startOver(why = '') {
   talk.ears?.release();
   talk = null;
   show('setup');
+  face?.mood('resting');
+  goTo(steps.length - 1); // the language, name and setup are kept
   $('setup-error').textContent = why;
-  $('setup-title').focus();
 }
 $('restart').onclick = () => { call(`api/interviews/${talk.id}`, { method: 'DELETE' }).catch(() => {}); startOver(); };
 $('print').onclick = () => print();

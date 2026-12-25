@@ -93,6 +93,7 @@ class Start(BaseModel):
     easy: bool = False
     practice: Literal["all", "hard", "signed"] = "all"
     setup: str = "none"
+    name: str = Field("", max_length=40)
 
 
 class Again(BaseModel):
@@ -122,7 +123,7 @@ def start(body: Start):
     if body.practice == "signed" and not brain.signed_clips():
         raise HTTPException(400, "There is nothing to say here.")
     Budget.check()
-    interview = Interview(body.language, body.easy, body.practice, body.setup)
+    interview = Interview(body.language, body.easy, body.practice, body.setup, body.name)
     lines = interview.start()
     Budget.add(0.05)
     with lock:
@@ -210,7 +211,7 @@ def forget(interview_id: str):
 async def remember_big_files(request, call_next):
     """The character and the 3D library rarely change, so a phone downloads them once a day at most."""
     reply = await call_next(request)
-    if request.url.path.startswith(("/vendor/", "/character/character.glb")) and reply.status_code == 200:
+    if request.url.path.startswith(("/vendor/", "/fonts/anek-", "/fonts/names-", "/character/character.glb")) and reply.status_code == 200:
         reply.headers["Cache-Control"] = "public, max-age=86400"
     return reply
 

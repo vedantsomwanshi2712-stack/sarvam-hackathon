@@ -146,6 +146,22 @@ class PractisingAgain(InterviewCase):
         self.assertEqual(self.interview.tries, {})
 
 
+class TheName(unittest.TestCase):
+    def hello(self, name):
+        return Interview("en-IN", name=name).start()[0]["text"]
+
+    def test_kiran_uses_the_name(self):
+        self.assertTrue(self.hello(" Asha ").startswith("Hello Asha, I'm Kiran."))
+        self.assertIn("ज़ुबैदा", self.hello("ज़ुबैदा"))
+
+    def test_no_name_is_fine(self):
+        for name in ("", "   ", "123", "{}"):
+            self.assertTrue(self.hello(name).startswith("Hello, I'm Kiran."), name)
+
+    def test_only_letters_are_said(self):
+        self.assertTrue(self.hello("Asha <b>{steps}").startswith("Hello Asha b steps, I'm Kiran."))
+
+
 class TheWordsOnScreen(unittest.TestCase):
     def test_every_language_has_every_line_with_its_blanks(self):
         root = brain.CONTENT.parent
@@ -154,7 +170,7 @@ class TheWordsOnScreen(unittest.TestCase):
         needed = set(screen) | set(re.findall(r"data-t>([^<]+)<", page))
         needed |= {s[k] for s in brain.SETUPS["setups"] for k in ("name", "about")}
         needed |= {q[k] for q in brain.SCRIPT["questions"] for k in ("ask", "easy")}
-        needed |= {brain.SCRIPT[k] for k in ("greeting", "hard_greeting", "closing", "skip", "thanks", "tried")}
+        needed |= {brain.SCRIPT[k] for k in ("greeting", "greeting_named", "hard_greeting", "closing", "skip", "thanks", "tried")}
         for code in set(brain.LANGUAGES) - {"en-IN"}:
             words = brain.WORDS[code]
             self.assertEqual(needed - set(words), set(), code)

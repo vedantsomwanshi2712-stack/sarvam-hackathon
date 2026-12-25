@@ -1,6 +1,7 @@
 {
   "_note": "Everything the interviewer asks lives here, so it can change without touching code. source 'placeholder' means the question was written for testing and a job coach has not reviewed it yet. 'for' means the question is only asked in hard-moment practice, for that setup. 'clip' means the question is signed: its wording must match the signed clip exactly, so do not edit it.",
   "greeting": "Hello, I'm Kiran. I'll ask you a few interview questions. Take all the time you need. I will only move on when you tell me you are done.",
+  "greeting_named": "Hello {name}, I'm Kiran. I'll ask you a few interview questions. Take all the time you need. I will only move on when you tell me you are done.",
   "closing": "That was the last question. Thank you for talking with me. Your notes are ready.",
   "skip": "That's fine, we can leave that one.",
   "thanks": "Thank you for telling me.",
