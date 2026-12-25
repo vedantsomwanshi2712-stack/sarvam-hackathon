@@ -595,8 +595,9 @@ MATERIALS = {
     "skin": dict(roughnessFactor=0.62),
     "cloth": dict(roughnessFactor=0.92),
     "hair": dict(roughnessFactor=0.55),
-    "white": dict(roughnessFactor=0.35),
-    "gloss": dict(roughnessFactor=0.25),
+    # The glint in the eye is painted on. Shiny eyes also catch the lamp when the head turns, which hides the pupil.
+    "white": dict(roughnessFactor=0.65),
+    "gloss": dict(roughnessFactor=0.75),
     "dark": dict(roughnessFactor=0.80),
 }
 

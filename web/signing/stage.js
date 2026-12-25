@@ -25,8 +25,9 @@ export async function stage(canvas, model) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const half = Math.max(0.55, 0.74 / camera.aspect);
-    camera.position.set(0, 1.38, half / Math.tan((camera.fov / 2) * Math.PI / 180));
-    camera.lookAt(0, 1.38, 0);
+    const middle = Math.max(1.38, 0.86 + half); // Kiran has no legs, so keep the lower edge above the hips
+    camera.position.set(0, middle, half / Math.tan((camera.fov / 2) * Math.PI / 180));
+    camera.lookAt(0, middle, 0);
     camera.updateProjectionMatrix();
   };
   new ResizeObserver(fit).observe(canvas);
