@@ -8,7 +8,7 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 ## How it works
 
-1. You choose a language and what would help you, such as captions, typing, hands-free or short questions.
+1. Kiran says hello and asks four short things, one at a time: your language, your name if you want to give it, what would help you, and what to practise.
 2. Kiran, a cartoon interviewer, asks a question aloud with captions.
 3. You speak or type. Kiran picks up on what you said and asks about what is missing.
 4. At the end you get notes: what came through, your own words that worked, and one thing to add.

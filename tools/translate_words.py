@@ -39,6 +39,13 @@ HINTS = {
     "Voice": "a button that turns the interviewer's voice on or off",
     "Captions": "a button that turns on-screen text of the speech on or off",
     "Start": "a button that starts the interview",
+    "Next": "a button: go to the next step",
+    "Back": "a button: go back to the step before",
+    "Hi, I'm Kiran. Let's practise your interview.": "the big heading on the first screen; Kiran, the interviewer, says it to the reader",
+    "What should I call you?": "Kiran asks for the reader's name, politely",
+    "Nice to meet you, {name}.": "Kiran says this after the reader types their name",
+    "Which language shall we use?": "a heading above a list of languages",
+    "Step {step} of {steps}": "progress through four short screens",
     "I'm done": "a button: I have finished my answer",
     "Hard moment": "a label for a difficult interview question",
     "One thing to add": "a heading: one thing you could add to your answer",
@@ -97,7 +104,7 @@ CLEARER = {
 def english():
     screen = json.loads((CONTENT / "words" / "en-IN.json").read_text(encoding="utf-8"))["screen"]
     setups = [s[k] for s in SETUPS["setups"] for k in ("name", "about")]
-    said = [SCRIPT[k] for k in ("greeting", "hard_greeting", "closing", "skip", "thanks", "tried", "care", "question", "upset", "unclear")]
+    said = [SCRIPT[k] for k in ("greeting", "greeting_named", "hard_greeting", "closing", "skip", "thanks", "tried", "care", "question", "upset", "unclear")]
     said += [q[k] for q in SCRIPT["questions"] for k in ("ask", "easy")]
     return list(dict.fromkeys(screen + setups + said)), set(said)
 
