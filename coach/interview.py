@@ -48,7 +48,16 @@ class Interview:
             "step": 1 if self.trying else self.at + 1,
             "steps": 1 if self.trying else len(self.order),
             "finished": self.finished,
+            "care": False,
         }
+
+    def _pause(self, result):
+        """Some replies are not answers. Kiran says one fixed line and waits, and the words are not kept."""
+        if result.get("in_danger"):
+            return [self.say(self._fixed("care")) | {"care": True}]  # the page shows who to talk to
+        if result["doing"] in ("question", "upset", "unclear"):
+            return [self.say(self._fixed(result["doing"]))]
+        return None
 
     def _fixed(self, key):
         return brain.in_language(brain.SCRIPT[key], self.language, self.easy)
@@ -71,6 +80,8 @@ class Interview:
         """One answer, no follow-ups, then straight back to the notes."""
         q = self.trying
         result = brain.check(q, text)
+        if pause := self._pause(result):
+            return pause
         if result["doing"] == "repeat":
             return [self.say(brain.question_text(q, self.language, True), q)]
         said = None
@@ -90,6 +101,8 @@ class Interview:
         q = self.question
         so_far = f"{self.answers[q]} {text}".strip()
         result = brain.check(q, text, self.answers[q])
+        if pause := self._pause(result):
+            return pause
         doing = result["doing"]
         if doing == "repeat":
             simpler = brain.question_text(q, self.language, True)

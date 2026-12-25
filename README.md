@@ -26,6 +26,10 @@ You can practise only the difficult parts: being asked about your disability, as
 |---|---|
 | ![The first screen in Tamil, with the setup for blind or low vision chosen](docs/images/setup-tamil.jpg) | ![A note with what came through, one thing to add, and what is new in the second answer](docs/images/notes.jpg) |
 
+## If someone is in distress
+
+Looking for work can be very hard. If a person's words suggest that they do not want to live, Kiran stops asking questions, and a card with free helplines stays on screen: [Tele MANAS](https://telemanas.mohfw.gov.in/) on 14416, and the [Vandrevala Foundation](https://www.vandrevalafoundation.com/free-counseling), which also answers on WhatsApp, for people who prefer to write. Those words are left out of the notes. Prism does the spotting, so it can miss something. It is a safety net, not a counsellor.
+
 ## Why your turn ends only when you say so
 
 Most voice bots decide you have finished when you go quiet. That cuts off people who stammer, who need time to find words, or who use a speech device. Here a pause never ends a turn. It ends when you press "I'm done" or say a phrase such as "That is my answer".
