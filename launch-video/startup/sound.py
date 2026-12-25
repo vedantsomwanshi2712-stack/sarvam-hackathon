@@ -1,6 +1,6 @@
 """The sound of the second film: voices from Bulbul, a beat at 120, and effects, all made here.
 
-Everything lands on timeline.json. Run ../voices.py first, then:
+Everything lands on timeline.json. Run ../voices.py and narration.py first, then:
     python sound.py      writes build/sound.wav
 """
 import json
@@ -110,7 +110,7 @@ for name, at in T["voices"]:
     x = band(x * 0.14 / np.sqrt(np.mean(x[np.abs(x) > 0.02] ** 2)), low=75)
     if name == "bot2":  # a cheap loudspeaker
         x = np.tanh(band(x, 420, 3300, 3) * 5) * 0.2
-    put(voice, x, at, 1.0, 0, 0.22 if name[0] == "d" else 0.04)
+    put(voice, x, at, 1.0, 0, 0.07 if name in ("n1", "n2", "n3") else 0.03)
     talking[int(at * R):int(at * R) + len(x)] = 1
 
 # ---------------------------------------------------------------- act one: a low room, a clock, dead stop

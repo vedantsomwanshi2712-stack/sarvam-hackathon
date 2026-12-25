@@ -28,10 +28,11 @@ Page turn, switch and mouse click come from Remotion's sound effects (`remotion.
 
 ## The second film (startup/)
 
-A 54 second film in the style of a startup launch: a dark opening told by a voice, then the app, fast and bright. It uses the same voices, app pictures and Kiran as the first film, but has its own clock, picture and sound.
+A 54 second film in the style of a startup launch: a dark opening told by a voice, then the app, fast and bright. It uses the same app pictures and Kiran as the first film, but has its own clock, picture and sound.
 
 ```bash
-python voices.py                          # the voices, if they are not there yet
+python voices.py                          # the bot, if it is not there yet
+python startup/narration.py               # the narrator and the candidate
 sh startup/clips.sh <folder of clips>     # optional: without them, every shot has a drawn version
 python startup/sound.py
 FILM=startup node render.js film 4        # about 2 minutes

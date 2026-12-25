@@ -28,11 +28,6 @@ LINES = {
     "k7b": ("Go slower.", KIRAN, 0.9),
     "k7c": ("Go bigger.", KIRAN, 0.95),
     "k7d": ("Go hands free.", KIRAN, 0.95),
-    "d1": ("In an interview, you stop to think.", KIRAN, 0.92),
-    "d2": ("And if you have a disability, you may need longer.", KIRAN, 0.92),
-    "d3": ("So we built an interviewer that waits.", KIRAN, 0.92),
-    "s1": ("Interview practice, for people with disabilities.", KIRAN, 0.98),
-    "s2": ("What job would you like to practise for?", KIRAN, 0.95),
     "k8": ("So, whenever you are ready.", KIRAN, 0.9),
 }
 

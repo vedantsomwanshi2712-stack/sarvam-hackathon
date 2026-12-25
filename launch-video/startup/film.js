@@ -140,6 +140,13 @@ function footage(parent, name, w, h, style = {}) {
 }
 
 // ---------------------------------------------------------------- words
+/** When each word is said, in seconds into the voice: longer words take longer, and silence takes none of them. */
+function said(name, text, from = 0) {
+  const all = text.split(' '), total = all.join('').length, heard = loud[name].map((v) => (v > 0.09 ? 1 : 0)), sum = heard.reduce((a, b) => a + b), out = [];
+  let i = 0, n = 0, letters = 0;
+  for (const w of all) { while (i < heard.length && (!heard[i] || n < (letters / total) * sum)) n += heard[i++]; out.push(i / 100 - from); letters += w.length; }
+  return out;
+}
 /** Words that arrive one by one out of a blur. times: when each is said, from the start of the scene. */
 function spoken(parent, text, times, style) {
   const box = el(parent, 'mid glow', { fontSize: 104, fontWeight: 600, top: 478, ...style });
@@ -149,9 +156,11 @@ function spoken(parent, text, times, style) {
 const corners = (parent) => { const c = el(parent, 'abs', { left: 960, top: 540, width: 0, height: 0 }); const b = [0, 1, 2, 3].map((i) => el(c, 'abs', { width: 16, height: 16, borderColor: '#9aa5a4', borderStyle: 'solid', borderWidth: `${i < 2 ? 2 : 0}px ${i % 2 ? 2 : 0}px ${i < 2 ? 0 : 2}px ${i % 2 ? 0 : 2}px` })); return (w, h, o = 1) => { c.style.opacity = o; b.forEach((e, i) => css(e, { left: (i % 2 ? w / 2 - 16 : -w / 2), top: (i < 2 ? -h / 2 : h / 2 - 16) })); }; };
 
 // ================================================================ act one: dark
+const N1 = "You're in an interview, and you stop to think.", N3 = 'So we built an interviewer that waits.', N9 = 'You can practise the hard moments too.';
+const N2 = said('n2', 'If you have a disability, you might need a little longer.', C.chair - when('n2'));
 scene(0, C.clock, '#05070a', (r) => {
   const grade = 'grayscale(.55) sepia(.18) contrast(1.18) brightness(.52)', real = [['notes', 1.0, 1.06], ['phone', 1.95, 1.1], ['desk', 2.75, 1.02]].map(([n, a, z]) => ({ a, z, draw: footage(r, n, 1920, 1080, { filter: grade }), c: r.lastChild }));
-  const say = spoken(r, 'In an interview, you stop to think.', [0.72, 0.84, 0.95, 1.42, 1.72, 2.55, 2.93], { top: 700 });
+  const say = spoken(r, N1, said('n1', N1, -when('n1')), { top: 712, fontSize: 86 });
   return (t) => {
     const now = real.findLast((c) => c.draw && t >= c.a);
     for (const c of real) if (c.draw) c.c.style.visibility = c === now ? 'inherit' : 'hidden';
@@ -167,17 +176,17 @@ scene(C.clock, C.slam, '#07090c', (r) => (t) => { // the pause, on a clock
 });
 scene(C.slam, C.chair, PAPER, (r) => { const a = el(r, 'abs', { left: 150, top: 300, fontSize: 230, fontWeight: 700, lineHeight: 1, letterSpacing: '-6px' }, 'Thank you.'), b = el(r, 'abs', { left: 150, top: 530, fontSize: 230, fontWeight: 700, lineHeight: 1, letterSpacing: '-6px' }, 'Next question.'); return (t) => { const k = Math.exp(-t * 14) * 14; move(a, Math.sin(t * 95) * k, 0, 1 + t * 0.012); move(b, Math.sin(t * 95) * k, 0, 1 + t * 0.012, 0, t > 0.5 ? 1 : 0); }; });
 scene(C.chair, C.dots, '#05070a', (r) => {
-  const say = spoken(r, 'And if you have a disability,', [0.32, 0.5, 0.65, 0.8, 0.95, 1.08], { top: 250 }), say2 = spoken(r, 'you may need longer.', [1.95, 2.2, 2.5, 2.8], { top: 372 });
+  const say = spoken(r, 'If you have a disability,', N2.slice(0, 5), { top: 250 }), say2 = spoken(r, 'you might need a little longer.', N2.slice(5), { top: 372 });
   return (t) => { lamp.intensity = 150; beam.visible = true; const a = -0.5 + t * 0.07; dolly.position.set(Math.sin(a) * 3.5, 0.75, Math.cos(a) * 3.5); dolly.lookAt(0, 1.0, 0); shootTo(r, room, dolly, 1920, 1080, { filter: 'brightness(.62)' }); say(t); say2(t); };
 });
 // a voice as points of light: they scatter, then settle into one steady line that opens into the bright half
 scene(C.dots, C.drop, '#05070a', (r) => {
   const c = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 }), g = c.getContext('2d'); r.append(c);
   const P = Array.from({ length: 420 }, (_, i) => ({ x: Math.random() * 1920, y: Math.random() * 1080, i: i / 419, d: Math.random() * 0.5, s: 1.2 + Math.random() * 2.6, a: Math.random() * 6 }));
-  const say = spoken(r, 'So we built an interviewer that waits.', [0.12, 0.3, 0.72, 0.95, 1.08, 1.95, 2.3], { top: 330 });
+  const say = spoken(r, N3, said('n3', N3, C.dots - when('n3')), { top: 330 });
   return (t) => {
     g.fillStyle = '#05070a'; g.fillRect(0, 0, 1920, 1080); const open = go(t, 2.52, 2.8, into);
-    for (const p of P) { const q = go(t, 0.1 + p.d, 1.5 + p.d, inOut), x = mix(p.x + Math.sin(t + p.a) * 30, 330 + p.i * 1260, q), wave = Math.sin(p.i * 38 + t * 9) * Math.sin(p.i * Math.PI) * 90 * level(C.dots + t, ['d3']) * q, y = mix(p.y + Math.cos(t * 0.8 + p.a) * 30, 690 + wave, q), s = p.s * mix(1, 1.15, q);
+    for (const p of P) { const q = go(t, 0.1 + p.d, 1.5 + p.d, inOut), x = mix(p.x + Math.sin(t + p.a) * 30, 330 + p.i * 1260, q), wave = Math.sin(p.i * 38 + t * 9) * Math.sin(p.i * Math.PI) * 90 * level(C.dots + t, ['n3']) * q, y = mix(p.y + Math.cos(t * 0.8 + p.a) * 30, 690 + wave, q), s = p.s * mix(1, 1.15, q);
       const h = g.createRadialGradient(x, y, 0, x, y, s * 6); h.addColorStop(0, 'rgba(255,214,120,.95)'); h.addColorStop(0.18, 'rgba(246,196,69,.55)'); h.addColorStop(1, 'rgba(246,196,69,0)'); g.fillStyle = h; g.fillRect(x - s * 6, y - s * 6, s * 12, s * 12); }
     if (open > 0) { g.fillStyle = PAPER; const y0 = 690 * (1 - open), y1 = mix(692, 1080, open); g.fillRect(0, y0, 1920, y1 - y0); }
     say(t); r.querySelector('.mid').style.visibility = open > 0.15 ? 'hidden' : 'inherit';
@@ -222,7 +231,7 @@ scene(C.drop, C.race, PAPER, (r) => {
 // 2. the same answer, two listeners, one timer each
 scene(C.race, C.ways[0], PAPER, (r) => {
   const cam = el(r, 'full', { overflow: 'visible' }), W = 850, H = 800, sides = [];
-  const said = 'On the first day, only two children came.', at = [0, 0.15, 0.28, 0.62, 1.45, 1.75, 2.05, 2.6];
+  const line2 = 'On the first day, only two children came.', at = said('p1', line2);
   ['A bot that stops at silence', 'Kiran'].forEach((name, i) => {
     const c = el(cam, 'card', { left: i ? 990 : 80, top: 150, width: W, height: H, background: i ? '#fff' : '#eceeed' });
     const top = el(c, 'abs', { left: 0, top: 0, width: W, height: 400, overflow: 'hidden', background: i ? `linear-gradient(${WALL} 72%,#5f8674 72%,#5f8674 72.6%,${LOW} 72.6%)` : '#d5dad9' });
@@ -243,14 +252,14 @@ scene(C.race, C.ways[0], PAPER, (r) => {
     sides.forEach((s, i) => {
       move(s.c, 0, (1 - go(t, i * 0.1, 0.8 + i * 0.1)) * 500);
       const stopped = !i && now >= C.cut, g = s.line; g.clearRect(0, 0, W, 90); g.strokeStyle = i ? SUN : '#8c999b'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath();
-      for (let x = 46; x <= W - 46; x += 3) { const u = Math.min(now, stopped ? C.cut : 1e9) - (W - 46 - x) / 260, y = 45 + level(u, ['c2', 'c3']) * Math.sin(u * 47) * (0.7 + 0.3 * Math.sin(u * 83)) * 36; x === 46 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
-      s.words.textContent = said.split(' ').filter((_, k) => now > when('c2') + at[k] - 0.05).join(' ');
+      for (let x = 46; x <= W - 46; x += 3) { const u = Math.min(now, stopped ? C.cut : 1e9) - (W - 46 - x) / 260, y = 45 + level(u, ['p1', 'p2']) * Math.sin(u * 47) * (0.7 + 0.3 * Math.sin(u * 83)) * 36; x === 46 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
+      s.words.textContent = line2.split(' ').filter((_, k) => now > when('p1') + at[k] - 0.05).join(' ');
       const sec = clamp(Math.min(q, stopped ? C.cut - C.quiet : 5), 0, 5), done = i && now > C.forty;
       s.clockBox.textContent = `${sec.toFixed(1)} s`; s.clockBox.style.color = i ? GREEN : stopped ? '#a33a2a' : '#5b6a72';
       s.state.textContent = q < 0 ? 'Listening' : stopped ? 'Cut off' : done ? 'Heard' : i ? 'Still listening' : 'Listening';
-      if (i) { s.extra.innerHTML = ''; if (now > when('c3')) { const m = el(s.extra, 'w', { padding: '4px 14px 0', marginLeft: -14, background: SUN, borderRadius: 8 }, now > when('c3') + 1.05 ? 'By March, it was forty.' : 'By March,'); move(m, 0, 0, 1); } }
+      if (i) { s.extra.innerHTML = ''; if (now > when('p2')) { const m = el(s.extra, 'w', { padding: '4px 14px 0', marginLeft: -14, background: SUN, borderRadius: 8 }, now > when('p2') + 0.75 ? 'By March, it was forty.' : 'By March,'); move(m, 0, 0, 1); } }
     });
-    move(orb, 0, 0, 1 + level(now, ['c2']) * 0.12);
+    move(orb, 0, 0, 1 + level(now, ['p1']) * 0.12);
     next.style.visibility = now >= C.cut ? 'inherit' : 'hidden'; if (now >= C.cut) move(next, Math.sin(now * 95) * Math.exp(-(now - C.cut) * 14) * 10, 0);
     sides[0].c.style.filter = `brightness(${1 - 0.1 * p})`;
   };
@@ -270,7 +279,7 @@ WAYS.forEach(([a, b, c, d, pic, tint], i) => scene(C.ways[i], C.ways[i + 1] ?? C
 // 4. the hard moment
 scene(C.hard, C.ask, GREEN, (r) => {
   const real = footage(r, 'keys', 1920, 1080, { filter: 'brightness(.5) saturate(.8) contrast(1.1)' });
-  const say = spoken(r, 'And we practise the hard moments.', [0.32, 0.5, 0.65, 1.2, 1.35, 1.75], { fontSize: 116, top: 170 });
+  const say = spoken(r, N9, said('n9', N9, C.hard - when('n9')), { fontSize: 96, top: 170 });
   return (t) => { if (real) real(t, 1.05 + t * 0.03); else { lamp.intensity = 170; beam.visible = true; const a = 0.75 + t * 0.09; dolly.position.set(Math.sin(a) * (3.9 - t * 0.25), 1.5, Math.cos(a) * (3.9 - t * 0.25)); dolly.lookAt(0, 0.62, 0); shootTo(r, room, dolly, 1920, 1080); } say(t); };
 });
 scene(C.ask, C.proof, PAPER, (r) => {
@@ -280,7 +289,7 @@ scene(C.ask, C.proof, PAPER, (r) => {
   const Q = 'We did not arrange an interpreter today. Shall we just begin?';
   return (t) => {
     const now = t + C.ask; look(0, 1.55, mix(1.75, 1.5, go(t, 0, 5, L)), 1.52); shootTo(left, stage, eye, 860, 1080);
-    move(left, -(1 - go(t, 0, 0.5)) * 860); q.textContent = type(Q, (now - when('k6') - 0.05) / 2.9);
+    move(left, -(1 - go(t, 0, 0.5)) * 860); q.textContent = type(Q, (now - when('n10') - 0.05) / 2.7);
     const h = go(now, C.type[0] - 0.7, C.type[0] - 0.1); move(hint, 0, (1 - h) * 160, 1, 0, h); s.style.backgroundImage = `url(${pics[typed[Math.round(go(now, ...C.type, L) * 24)]].src})`;
     const p = go(now, C.letter, C.letter + 0.55); move(letter, 0, (1 - p) * 1100, 1, (1 - p) * 4); q.style.opacity = hint.style.opacity * 0 + 1 - go(now, C.letter, C.letter + 0.3); if (p > 0) hint.style.opacity = 1 - go(now, C.letter, C.letter + 0.3);
   };
@@ -297,7 +306,7 @@ scene(C.proof + 1.1, C.grid, PAPER, (r) => {
     const now = t + C.proof + 1.1, p = go(now, C.mark, C.mark + 0.7, inOut); move(l, 0, (1 - go(t, 0, 0.6)) * 80, 1, 0, go(t, 0, 0.4)); move(n, 0, (1 - go(t, 0.12, 0.8)) * 700, 1);
     const near = go(now, C.mark - 0.2, C.grid + 0.6, (x) => 1 - (1 - x) ** 2); r.style.transformOrigin = '50% 46%'; r.style.transform = `scale(${1 + near * 0.065})`; // keeps moving in while the words are marked
     m.style.backgroundSize = `${p * 100}% 88%`; hl.style.width = `${0.2325 * 2360 * k * p + 10 * p}px`; a.style.opacity = 1 - 0.55 * p;
-    foot.textContent = now < when('k4') + 0.1 ? '' : now < when('k4') + 2.55 ? 'Notes on what you said.' : 'Never on how you said it.'; move(foot, 0, 0);
+    foot.textContent = now < when('n11') + 0.1 ? '' : now < when('n11') + 1.55 ? 'Notes on what you said.' : 'Never on how you said it.'; move(foot, 0, 0);
   };
 });
 
@@ -318,13 +327,13 @@ scene(C.grid, C.end, INK, (r) => {
 scene(C.end, T.length + 1, PAPER, (r) => {
   const q = el(r, 'mid', { top: 250, fontSize: 92, fontWeight: 600, letterSpacing: '-1px' }), f = el(r, 'abs', { left: 460, top: 420, width: 1000, height: 128, borderRadius: 16, background: '#fff', border: `4px solid ${INK}`, boxShadow: `0 0 0 6px ${SUN}`, fontSize: 56, padding: '28px 34px 0', textAlign: 'left' });
   const a = el(r, 'mid', { top: 690, fontSize: 60, fontWeight: 600 }, 'Interview practice for people with disabilities'), b = el(r, 'mid', { top: 780, fontSize: 38, color: GREEN }, 'In 11 languages. Built with Saaras, Prism, Sarvam 105B and Bulbul.'), c = el(r, 'mid', { top: 880, fontSize: 34, color: '#5b6a72' }, 'github.com/vedantsomwanshi2712-stack/sarvam-hackathon');
-  return (t) => { const now = t + C.end; q.textContent = type('What job would you like to practise for?', (now - when('s2') + 0.1) / 1.9); const p = go(t, 0.1, 0.7); move(f, 0, (1 - p) * 60, 1, 0, p); f.textContent = type('A job in a library', (now - C.typed[0]) / (C.typed[1] - C.typed[0])); if (now < C.typed[1] || (t * 1.6) % 1 < 0.55) el(f, 'w', { width: 4, height: 58, background: INK, marginLeft: 5, verticalAlign: '-10px' });
+  return (t) => { const now = t + C.end; q.textContent = type('What job would you like to practise for?', (now - when('n12') + 0.1) / 1.6); const p = go(t, 0.1, 0.7); move(f, 0, (1 - p) * 60, 1, 0, p); f.textContent = type('A job in a library', (now - C.typed[0]) / (C.typed[1] - C.typed[0])); if (now < C.typed[1] || (t * 1.6) % 1 < 0.55) el(f, 'w', { width: 4, height: 58, background: INK, marginLeft: 5, verticalAlign: '-10px' });
     [a, b, c].forEach((e, i) => { const k = go(t, 2.0 + i * 0.12, 2.6 + i * 0.12); move(e, 0, (1 - k) * 30, 1, 0, k); }); };
 });
 
 // ---------------------------------------------------------------- Kiran's moods, talking, and the film grain
 const PLAN = [[0, 'listen'], [C.quiet + 1.2, 'lean'], [C.forty + 1.2, 'glad'], [C.hard, 'blunt'], [C.type[0] - 0.4, 'listen']];
-const talks = T.voices.filter(([n]) => n === 'k6').map(([n, a]) => ({ a, b: a + sound[n].duration, voice: readVoice(sound[n]) }));
+const talks = T.voices.filter(([n]) => n === 'n10').map(([n, a]) => ({ a, b: a + sound[n].duration, voice: readVoice(sound[n]) }));
 let mood, talk, talking;
 function act(t, dt) {
   const m = PLAN.findLast(([a]) => t >= a)[1], cue = talks.find((x) => t >= x.a - 0.25 && t < x.b);
