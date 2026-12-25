@@ -49,16 +49,34 @@ The notes follow the same idea. They are only about what you said. Prism checks 
 
 Needs Python 3.9 or newer.
 
+**1. Get the code.** Every later command must run inside the `sarvam-hackathon` folder.
+
+```bash
+git clone https://github.com/vedantsomwanshi2712-stack/sarvam-hackathon.git
+cd sarvam-hackathon
+```
+
+**2. Install what it needs.**
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env    # then paste your Sarvam API key into .env
-python try_it.py        # checks that all four Sarvam products answer
-uvicorn coach.server:app
+cp .env.example .env
 ```
 
-Open http://localhost:8000 in Chrome.
+**3. Add your key.** Open the new `.env` file in a text editor (on a Mac: `open -e .env`), replace `paste_your_key_here` with your Sarvam API key, and save.
+
+**4. Check it and start it.**
+
+```bash
+python try_it.py        # checks that all four Sarvam products answer
+python -m uvicorn coach.server:app
+```
+
+Open http://localhost:8000 in Chrome. Leave the terminal open while you use it, and press Ctrl+C there to stop.
+
+Next time, only `cd sarvam-hackathon`, `source .venv/bin/activate` and the last command are needed.
 
 Run the tests, which need no key: `python -m unittest discover tests`. To check how Prism sorts sample replies and catches unfair lines, run `python -m tests.check_prism` (needs a key).
 
