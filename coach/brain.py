@@ -165,7 +165,10 @@ def react(question_id, answer, missing, language, easy, asked):
         # a very short answer has no detail to pick up, and Kiran would end up quoting Kiran
         task = (
             ("Say only a question, without repeating what was said. " if len(answer.split()) < 8
-             else "Say one short sentence that picks up a specific detail from the candidate's answer. ")
+             else "Say one short sentence that reacts to one specific detail from the candidate's answer, the way a "
+                  "curious person would, for example what the task must have needed or why it was useful. Never say or hint that "
+                  "their disability, their needs or their request must be hard. Never open with words "
+                  "like 'You said', 'You mentioned' or 'You told me', and do not simply list their facts again. ")
             + "Ask ONE short follow-up question so that they can add what is missing. "
             f"What is missing: {q.get('ask_about', {}).get(missing) or q['points'][missing]} Do not repeat a question you already asked."
         )
