@@ -1,6 +1,7 @@
 """One interview from start to finish. Lives in memory only and is never saved."""
 import secrets
 import time
+from threading import Lock
 
 from . import brain
 
@@ -22,6 +23,8 @@ class Interview:
         self.tries = {}  # question id -> (new answer, its points)
         self.written = {}  # notes already written, so asking again is instant
         self.touched = time.time()
+        self.spent = 0.0  # rupees
+        self.lock = Lock()
 
     def _belongs(self, q, setup):
         if self.practice == "signed":
@@ -45,7 +48,16 @@ class Interview:
             "step": 1 if self.trying else self.at + 1,
             "steps": 1 if self.trying else len(self.order),
             "finished": self.finished,
+            "care": False,
         }
+
+    def _pause(self, result):
+        """Some replies are not answers. Kiran says one fixed line and waits, and the words are not kept."""
+        if result.get("in_danger"):
+            return [self.say(self._fixed("care")) | {"care": True}]  # the page shows who to talk to
+        if result["doing"] in ("question", "upset", "unclear"):
+            return [self.say(self._fixed(result["doing"]))]
+        return None
 
     def _fixed(self, key):
         return brain.in_language(brain.SCRIPT[key], self.language, self.easy)
@@ -68,6 +80,8 @@ class Interview:
         """One answer, no follow-ups, then straight back to the notes."""
         q = self.trying
         result = brain.check(q, text)
+        if pause := self._pause(result):
+            return pause
         if result["doing"] == "repeat":
             return [self.say(brain.question_text(q, self.language, True), q)]
         said = None
@@ -87,6 +101,8 @@ class Interview:
         q = self.question
         so_far = f"{self.answers[q]} {text}".strip()
         result = brain.check(q, text, self.answers[q])
+        if pause := self._pause(result):
+            return pause
         doing = result["doing"]
         if doing == "repeat":
             simpler = brain.question_text(q, self.language, True)
@@ -98,12 +114,13 @@ class Interview:
 
         if doing == "enough" and self.answers[q]:
             return self._move_on([])  # no more pushing
-        self.answers[q] = so_far
-        self.points[q] = result["points"]
         missing = brain.next_missing(result["points"])
         if len(self.follow_ups) >= brain.MAX_FOLLOW_UPS:
             missing = None
         words = brain.react(q, so_far, missing, self.language, self.easy, self.follow_ups)
+        # kept only now, so that sending again after a failure does not save the answer twice
+        self.answers[q] = so_far
+        self.points[q] = result["points"]
         if missing and words:
             self.follow_ups.append(words)
             return [self.say(words)]

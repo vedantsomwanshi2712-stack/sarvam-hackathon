@@ -32,6 +32,8 @@ def think(*args, **options):
 
 
 HINTS = {
+    "Close this": "a button that hides a panel",
+    "Call": "before a phone number: phone this number",
     "Speak": "a button: press it to answer by voice",
     "Type": "a choice: answer with the keyboard",
     "Voice": "a button that turns the interviewer's voice on or off",
@@ -95,7 +97,7 @@ CLEARER = {
 def english():
     screen = json.loads((CONTENT / "words" / "en-IN.json").read_text(encoding="utf-8"))["screen"]
     setups = [s[k] for s in SETUPS["setups"] for k in ("name", "about")]
-    said = [SCRIPT[k] for k in ("greeting", "hard_greeting", "closing", "skip", "thanks", "tried")]
+    said = [SCRIPT[k] for k in ("greeting", "hard_greeting", "closing", "skip", "thanks", "tried", "care", "question", "upset", "unclear")]
     said += [q[k] for q in SCRIPT["questions"] for k in ("ask", "easy")]
     return list(dict.fromkeys(screen + setups + said)), set(said)
 

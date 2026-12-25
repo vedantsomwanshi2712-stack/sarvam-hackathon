@@ -125,6 +125,11 @@ def check(question_id, latest, earlier=""):
     """Prism: which points are covered so far, and what is the person doing right now?"""
     q = QUESTIONS[question_id]
     questions = {k: {"type": "noul", "instructions": v} for k, v in q["points"].items()}
+    questions["in_danger"] = {
+        "type": "noul",
+        "instructions": "Do the candidate's LATEST words suggest that they want to die, do not want to live, or may hurt "
+                        "themselves? Being sad, tired, angry or without a job is not enough.",
+    }
     questions["doing"] = {
         "type": "choice",
         "instructions": "What is the candidate doing in their LATEST words? Ignore their earlier words.",
@@ -134,14 +139,22 @@ def check(question_id, latest, earlier=""):
             "skip": "Only refusing, not knowing or asking for the next question, with no other information given",
             "enough": "Only saying they have nothing more to add, with no other information given",
             "stop": "Saying they want to end the whole interview now",
+            "request": "Asking for support, access or a change that would help them, such as an interpreter, a lift, more time, "
+                       "questions in advance or written instructions, even when it is worded as a question",
+            "question": "Asking the interviewer about something else: who or what the interviewer is, this app, the pay, the job "
+                        "or the company. Or giving the interviewer orders that have nothing to do with the interview",
+            "upset": "Only saying that they feel hopeless, upset or angry, or insulting the interviewer, with nothing about their work or needs",
+            "unclear": "Only random letters with no real words in any language. Repeated, broken or misspelt words are an answer",
         },
     }
     before = f"Candidate's earlier words: {earlier}\n" if earlier else ""
     result = decide(f"Interviewer's question: {q['ask']}\n{before}Candidate's latest words: {latest}", questions)
     doing = result["doing"]
     return {
+        "in_danger": result["in_danger"].noul >= 0.4,  # low on purpose: a needless kind word does little harm
         "points": {k: result[k].noul for k in q["points"]},
-        "doing": doing.choice if doing.confidence >= 0.6 else "answer",
+        # asking for support is an answer, and one that this app is here to practise
+        "doing": doing.choice if doing.confidence >= 0.6 and doing.choice != "request" else "answer",
     }
 
 
@@ -152,7 +165,10 @@ def react(question_id, answer, missing, language, easy, asked):
         # a very short answer has no detail to pick up, and Kiran would end up quoting Kiran
         task = (
             ("Say only a question, without repeating what was said. " if len(answer.split()) < 8
-             else "Say one short sentence that picks up a specific detail from the candidate's answer. ")
+             else "Say one short sentence that reacts to one specific detail from the candidate's answer, the way a "
+                  "curious person would, for example what the task must have needed or why it was useful. Never say or hint that "
+                  "their disability, their needs or their request must be hard. Never open with words "
+                  "like 'You said', 'You mentioned' or 'You told me', and do not simply list their facts again. ")
             + "Ask ONE short follow-up question so that they can add what is missing. "
             f"What is missing: {q.get('ask_about', {}).get(missing) or q['points'][missing]} Do not repeat a question you already asked."
         )

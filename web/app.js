@@ -48,7 +48,7 @@ async function call(path, init) {
   try { reply = await fetch(path, init); } catch { throw new Error('There is no connection. Check your internet and try again.'); }
   if (reply.ok) return reply;
   const { detail } = await reply.json().catch(() => ({}));
-  throw new Error(typeof detail === 'string' ? detail : 'Something went wrong. Please try again.');
+  throw Object.assign(new Error(typeof detail === 'string' ? detail : 'Something went wrong. Please try again.'), { gone: reply.status === 404 });
 }
 const post = (path, body) => call(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) }).then((r) => r.json());
 
@@ -167,6 +167,9 @@ function beep(high) {
 const fetchVoice = (line) => call(`api/interviews/${talk.id}/voice/${line}?pace=${settings.pace}`)
   .then((r) => r.arrayBuffer()).then((b) => sound.decodeAudioData(b));
 
+// a long break is fine: tell the server that the person is still here
+setInterval(() => { if (talk && !talk.gone) call(`api/interviews/${talk.id}/still-here`).catch(() => {}); }, 4 * 60 * 1000);
+
 function hush() { face?.stopSigning(); try { talk.playing?.stop(); } catch { /* already over */ } }
 
 function play(buffer) {
@@ -189,12 +192,17 @@ async function kiranSays(lines, repeat = false) {
   talk.sending = false;
   stopListening();
   busy(true);
+  $('mic').disabled = false; // the person may jump in at any time
+  $('mic').hidden = settings.answer === 'type';
+  talk.speaking = true;
+  talk.jumpedIn = false;
   if (!repeat) {
     $('captions').querySelectorAll('p').forEach((p) => p.classList.add('past'));
     while ($('captions').children.length > 1) $('captions').firstChild.remove();
     talk.lines = lines;
     $('answer').value = '';
   }
+  if (lines.some((l) => l.care)) { $('care').hidden = false; $('care').scrollIntoView({ block: 'nearest' }); }
   const { step, steps, finished } = lines.at(-1);
   $('step').textContent = finished ? '' : talk.again ? t('Practising this question again') : t('Question {step} of {steps}', { step, steps });
   const voices = settings.voice ? lines.map((l) => fetchVoice(l.line).catch(() => null)) : [];
@@ -205,6 +213,7 @@ async function kiranSays(lines, repeat = false) {
     if (turn !== talk?.turn) return;
     if (!repeat) $('captions').append(element('p', { textContent: line.text }));
     let signing;
+    if (talk.jumpedIn) continue; // show the rest, but do not say it
     if (line.clip) {
       await faceReady;
       if (turn !== talk?.turn) return;
@@ -215,6 +224,12 @@ async function kiranSays(lines, repeat = false) {
     if (!buffer && settings.voice) { settings.captions = true; toggles(); }
     if (turn !== talk?.turn) return;
   }
+  talk.speaking = false;
+  if (!repeat && lines.some((l) => l.care)) { // no microphone and no hurry: just the numbers
+    talk.jumpedIn = false;
+    yourTurn(true);
+    return $('care-title').focus();
+  }
   if (finished) return showNotes();
   yourTurn();
 }
@@ -223,15 +238,16 @@ async function kiranSays(lines, repeat = false) {
 
 function busy(on) { for (const id of ['done', 'mic', 'skip']) $(id).disabled = on; }
 
-function yourTurn() {
+function yourTurn(quiet = false) {
   busy(false);
   mood('listening');
   $('mic').hidden = settings.answer === 'type';
   $('tip').textContent = settings.answer === 'speak' && settings.phrase
     ? t('Pauses are fine. When you finish, press "{done}" or say "{phrase}".', { done: t("I'm done"), phrase: talk.language.done })
     : t('Take all the time you need. Press "{done}" when you finish.', { done: t("I'm done") });
+  if (quiet) return status('');
   if (settings.answer === 'type' || talk.noMic) { status('Your turn. Type your answer.'); $('answer').focus(); }
-  else if (settings.autolisten) startListening();
+  else if (settings.autolisten || talk.jumpedIn) startListening();
   else { status('Your turn. Press "{speak}", or type.'); $('mic').focus(); }
 }
 
@@ -262,13 +278,15 @@ async function startListening() {
   $('error').textContent = '';
   hush();
   talk.ears ??= new Ears(sound, { onClip, onLevel: (n) => { $('meter').firstElementChild.style.transform = `scaleX(${n})`; } });
-  try { await talk.ears.start(); } catch {
+  const { ears } = talk;
+  try { await ears.start(); } catch {
     talk.ears = null;
     talk.noMic = true; // say it once, and do not try again by itself
     $('error').textContent = t('The microphone is not available. You can type your answer, or allow the microphone in your browser.');
     status('Your turn. Type your answer.');
     return $('answer').focus();
   }
+  if (!ears.on || talk?.ears !== ears) return ears.release(); // the person moved on while the browser asked for the microphone
   beep(true);
   $('mic').textContent = t('Pause listening');
   $('mic').setAttribute('aria-pressed', true);
@@ -316,14 +334,17 @@ async function send(text) {
     if (turn === talk?.turn) await kiranSays(lines);
   } catch (e) {
     $('error').textContent = t(e.message);
+    talk.gone = e.gone; // the answer stays on screen to copy, and "End interview" goes back to the start
     busy(false); // the answer is still in the box
     mood('listening');
     status('Your answer was not sent. Press "{done}" to try again.');
   }
 }
 
+$('care-close').onclick = () => { $('care').hidden = true; if (!$('interview').hidden) $('answer').focus(); };
 $('done').onclick = finishTurn;
 $('mic').onclick = () => {
+  if (talk.speaking) { talk.jumpedIn = true; hush(); return; }
   if (talk.ears?.on) { stopListening(); status('Paused. Press "{speak}" to go on, or "{done}".'); } else startListening();
 };
 $('answer').onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !$('done').disabled) finishTurn(); };
@@ -332,7 +353,7 @@ $('skip').onclick = () => { stopListening(); hush(); send('I want to skip this q
 $('pace').onchange = () => { settings.pace = $('pace').value; };
 $('captions-toggle').onclick = () => { settings.captions = !settings.captions; toggles(); };
 $('voice-toggle').onclick = () => { settings.voice = !settings.voice; if (!settings.voice) hush(); toggles(); };
-$('end').onclick = () => { hush(); showNotes(); };
+$('end').onclick = () => { hush(); if (talk.gone) startOver(t('This interview has ended. Please start again.')); else showNotes(); };
 
 // ------------------------------------------------------------ notes
 
@@ -378,6 +399,7 @@ async function showNotes() {
     const changed = latest?.querySelector('.again h3');
     if (changed) { changed.tabIndex = -1; changed.focus(); latest.scrollIntoView({ block: 'start' }); } else $('notes-title').focus();
   } catch (e) {
+    if (e.gone) return startOver(t(e.message));
     $('error').textContent = t(e.message);
     status('Your notes are not ready. Please try again.');
   }
@@ -396,7 +418,16 @@ async function tryAgain(topic) {
   } catch (e) { $('notes-error').textContent = t(e.message); }
 }
 
-$('restart').onclick = () => { hush(); call(`api/interviews/${talk.id}`, { method: 'DELETE' }).catch(() => {}); talk = null; show('setup'); $('setup-title').focus(); };
+function startOver(why = '') {
+  hush();
+  stopListening();
+  talk.ears?.release();
+  talk = null;
+  show('setup');
+  $('setup-error').textContent = why;
+  $('setup-title').focus();
+}
+$('restart').onclick = () => { call(`api/interviews/${talk.id}`, { method: 'DELETE' }).catch(() => {}); startOver(); };
 $('print').onclick = () => print();
 
 begin().catch((e) => { $('setup-error').textContent = t(e.message); });

@@ -26,6 +26,10 @@ You can practise only the difficult parts: being asked about your disability, as
 |---|---|
 | ![The first screen in Tamil, with the setup for blind or low vision chosen](docs/images/setup-tamil.jpg) | ![A note with what came through, one thing to add, and what is new in the second answer](docs/images/notes.jpg) |
 
+## If someone is in distress
+
+Looking for work can be very hard. If a person's words suggest that they do not want to live, Kiran stops asking questions, and a card with free helplines stays on screen: [Tele MANAS](https://telemanas.mohfw.gov.in/) on 14416, and the [Vandrevala Foundation](https://www.vandrevalafoundation.com/free-counseling), which also answers on WhatsApp, for people who prefer to write. Those words are left out of the notes. Prism does the spotting, so it can miss something. It is a safety net, not a counsellor.
+
 ## Why your turn ends only when you say so
 
 Most voice bots decide you have finished when you go quiet. That cuts off people who stammer, who need time to find words, or who use a speech device. Here a pause never ends a turn. It ends when you press "I'm done" or say a phrase such as "That is my answer".
@@ -60,7 +64,7 @@ Run the tests, which need no key: `python -m unittest discover tests`. To check 
 
 ## Put it online for free
 
-`render.yaml` sets up [Render](https://render.com)'s free plan: choose New, then Blueprint, pick this repo and paste your Sarvam key when asked. The site stops for the day after spending `DAILY_RUPEES`, so strangers cannot use up the credits. The free plan sleeps after 15 idle minutes, takes about a minute to wake, and forgets running interviews when it sleeps.
+`render.yaml` sets up [Render](https://render.com)'s free plan: choose New, then Blueprint, pick this repo and paste your Sarvam key when asked. The site stops for the day after spending `DAILY_RUPEES`, and one interview can spend at most `INTERVIEW_RUPEES`, so strangers cannot use up the credits. Anyone already in an interview can still finish it. The count starts again at midnight in India, and also when the site restarts, so it is a guard and not an exact bill. The free plan sleeps after 15 idle minutes, takes about a minute to wake, and forgets running interviews when it sleeps.
 
 ## Where things are
 
