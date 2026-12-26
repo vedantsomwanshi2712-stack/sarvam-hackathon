@@ -92,7 +92,17 @@ def trust(views):
     return torch.where(agree, 0.05 + 0.95 * torch.exp(-(off / 0.08) ** 2), torch.ones_like(off))
 
 
-def fit_hand(views, solid, solid_ok, forearm, start, start_ok, wrist_at, fps=25, steps=500):
+def fold_thumb(pts, weights):
+    """How far the thumb is from where the notes say it rests: side of the fist, across the
+    fingers, or touching the index tip. Skin is about 8 mm from the bone line on each side."""
+    tip, gap = pts[:, 4], lambda a: torch.relu((pts[:, 4] - a).norm(dim=-1) - 0.016)
+    side = (pts[:, 6] + pts[:, 7]) / 2
+    across = (pts[:, 10] + pts[:, 11]) / 2
+    cost = torch.stack([gap(side), gap(across), gap(pts[:, 8]), torch.zeros(len(tip))], -1)
+    return (weights * (cost / 0.02) ** 2).sum()
+
+
+def fit_hand(views, solid, solid_ok, forearm, start, start_ok, wrist_at, fps=25, steps=500, noted=None):
     """
     views:   frames x trackers x 21 x 3 (x, y, confidence), x right, y up, in shoulder widths
     solid:   frames x 21 x 3 points from the 3D tracker, solid_ok says where it saw the hand
@@ -100,6 +110,7 @@ def fit_hand(views, solid, solid_ok, forearm, start, start_ok, wrist_at, fps=25,
     start:   frames x 3 x 3, first guess for the palm
     wrist_at: frames x 3 (x, y, confidence), the wrist as the body tracker sees it. When a hand
              moves fast its fingers blur and the hand trackers get lost, but the arm is still clear.
+    noted:   hand shapes read off the video by eye (see shapes.py), which overrule the finger trackers
     Returns wrist position, palm rotation, joint rotations and how far off the result is.
     """
     torch.manual_seed(0)
@@ -111,6 +122,15 @@ def fit_hand(views, solid, solid_ok, forearm, start, start_ok, wrist_at, fps=25,
     xy, sure = views[..., :2], views[..., 2].clamp(0, 1)
     links = torch.tensor(PARENT[1:])
     wrist_at = t(wrist_at)
+    if noted:
+        noted = {k: t(v) for k, v in noted.items()}
+        # Knuckles and wrist still place and turn the hand. The rest of a noted finger is not measured.
+        ease = torch.ones(n, 21)
+        for k in range(4):
+            ease[:, 6 + 4 * k:9 + 4 * k] = 1 - 0.95 * noted["bend_w"][:, k:k + 1]
+        ease[:, 2:5] = 1 - 0.8 * noted["thumb_w"][:, :3].sum(-1, keepdim=True).clamp(0, 1)
+        sure = sure * ease[:, None]
+        believe = believe * ease
     pace = fps / 25  # fewer pictures a second means bigger, not shakier, steps between them
     bone = lambda p: torch.nn.functional.normalize(p[:, 1:] - p[:, links], dim=-1)
     solid_dir = bone(solid)
@@ -156,6 +176,12 @@ def fit_hand(views, solid, solid_ok, forearm, start, start_ok, wrist_at, fps=25,
         bend = ((fingers[1:] - fingers[:-1]) ** 2).sum() * 0.12 + ((thumb[1:] - thumb[:-1]) ** 2).sum() * 0.12
         spin = ((r[1:] - r[:-1]) ** 2).sum() * 0.08
         loss = 2.0 * fit + 1.6 * shape + 6 * limits + 2 * wrist + usual + close + steady + arm + (bend + spin) * pace ** 2
+        if noted:
+            on = noted["bend_w"]
+            loss = loss + 6 * (on * (noted["firm"] * (fingers[..., 1:] - noted["bend"]) ** 2).sum(-1)).sum()
+            loss = loss + 2 * (noted["closed"] * fingers[..., 0] ** 2).sum() + 6 * fold_thumb(pts / size.exp(), noted["thumb_w"])
+            point = torch.nn.functional.normalize(pts[:, 8] - pts[:, 5], dim=-1)
+            loss = loss + 10 * (noted["aim_w"] * (1 - (point * noted["aim"]).sum(-1))).sum()
         opt.zero_grad()
         loss.backward()
         opt.step()

@@ -16,6 +16,7 @@ from scipy.ndimage import gaussian_filter1d, median_filter
 from scipy.spatial.transform import Rotation as R
 
 from fit import character_offsets, fit_hand
+from shapes import held, notes
 
 MIRROR = np.array([-1.0, 1.0, 1.0])
 
@@ -265,14 +266,15 @@ def views_of(frame, side, scale, flip):
     return out
 
 
-def solve(data, sigma=0.9, start=None, end=None):
+def solve(data, sigma=0.9, start=None, end=None, noted=None):
     # Some videos were stretched to 25 pictures a second by showing every fifth one twice.
     # Copying that would freeze the character five times a second, so leave the copies out.
-    frames, fps = data["frames"], data["fps"]
+    frames, fps, noted = data["frames"], data["fps"], noted or {}
+    numbers = np.arange(len(frames))
     if data.get("repeats"):
         every, at = data["repeats"]
         new = np.array([i % every != at for i in range(len(frames))])
-        frames, fps = [f for f, k in zip(frames, new) if k], fps * (every - 1) / every
+        frames, fps, numbers = [f for f, k in zip(frames, new) if k], fps * (every - 1) / every, numbers[new]
         start, end = (None if x is None else int(new[:x].sum()) for x in (start, end))
     n = len(frames)
     have = np.array([f["body"] is not None for f in frames])
@@ -344,7 +346,8 @@ def solve(data, sigma=0.9, start=None, end=None):
         own, theirs = (np.linalg.norm(views[:, :, 0, :2] - w[:, None, :2], axis=-1) for w in (at, other))
         lost = (own > 0.3) & (theirs < own * 0.5) & (np.minimum(at[:, None, 2], other[:, None, 2]) > 0.5)
         views[lost, :, 2] *= 0.25
-        hand = fit_hand(views, solid, ok, fore_rot.as_matrix(), palm_guess.as_matrix(), ok, at, fps)
+        hand = fit_hand(views, solid, ok, fore_rot.as_matrix(), palm_guess.as_matrix(), ok, at, fps,
+                        noted=held(noted[side], numbers, flip) if noted.get(side) else None)
         report[side] = hand
 
         # Now move from the signer's proportions to the character's: put the character's hand
@@ -398,6 +401,9 @@ def solve(data, sigma=0.9, start=None, end=None):
         # trackers guess. Let the character stand relaxed there instead.
         height = (middle[:, 1] - body[:, ids[2], 1]) / scale
         down = gaussian_filter1d(1 - fade(height, -1.15, -0.85), 1.5)
+        if side in noted.get("raised", {}):  # a flat hand held low is part of the sign, not a resting hand
+            first_up, last_up = noted["raised"][side]
+            down *= 1 - gaussian_filter1d(((numbers >= first_up) & (numbers <= last_up)).astype(float), 1.5)
         lowered[side] = down
         for k, r in solved.items():
             r = (ease_arm if k in ("UpperArm", "LowerArm", "Hand") else ease_between)(r, RESTING[k], down)
@@ -457,7 +463,8 @@ if __name__ == "__main__":
     a.add_argument("--start", type=int, help="first frame to keep, if the automatic trim is wrong")
     a.add_argument("--end", type=int, help="frame to stop before, if the automatic trim is wrong")
     a = a.parse_args()
-    motion, report = solve(json.load(open(a.tracked)), start=a.start, end=a.end)
+    motion, report = solve(json.load(open(a.tracked)), start=a.start, end=a.end,
+                           noted=notes(a.out))
     motion["source"], motion["says"] = a.source, a.says
     json.dump(motion, open(a.out, "w"), separators=(",", ":"))
     miss = {k: round(float(np.nanmedian(v["miss"])), 3) for k, v in report.items()}

@@ -235,7 +235,8 @@ def neck_part():
 def finger_shape(p, name):
     pts = joints(name)
     ra, rb = FINGERS[name][3:]
-    radii = np.linspace(ra, rb, 4)
+    # A little fuller in the middle. Fingers lie apart there, so a closed fist looks solid and not like a claw.
+    radii = np.linspace(ra, rb, 4) * [1, 1.09, 1.10, 1.08]
     d = round_cone(p, pts[0], pts[1], radii[0], radii[1])
     for i in (1, 2):
         end = pts[i + 1] - FINGERS[name][1] * (radii[3] if i == 2 else 0)
@@ -291,7 +292,7 @@ def hand_part():
         side = np.cross(d, back)
         r = v - (WRIST + base) - np.outer(s, d)
         along = (s - (stops[3] - 0.0125)) / 0.0085
-        across = (r @ side) / (rb * 0.74)
+        across = (r @ side) / (rb * 0.80)
         oval = np.sqrt(np.abs(along) ** 3 + np.abs(across) ** 3)
         nail += mine * (1 - smoothstep(0.88, 1.06, oval)) * (r @ back > 0)
     # The bit of arm hidden in the sleeve stays with the forearm, or it pokes through when the wrist bends.
