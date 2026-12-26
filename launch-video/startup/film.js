@@ -62,7 +62,6 @@ const MOODS = {
   listen: [{ ...HOME, head: [3, 0, 4], neck: [2, 0, 1] }, { ...S(0.35), browInnerUp: 0.2 }],
   lean: [{ ...HOME, head: [4, 5, -5], neck: [4, 0, -1], upperChest: [3, 0, 0] }, { ...S(0.45), browInnerUp: 0.35 }],
   glad: [{ ...HOME, head: [-1, 3, 3] }, { ...S(0.85), cheekSquintLeft: 0.5, cheekSquintRight: 0.5, browOuterUpLeft: 0.35, browOuterUpRight: 0.35 }],
-  blunt: [HOME, { ...S(0.05), browOuterUpLeft: 0.15, browOuterUpRight: 0.15 }],
 };
 const look = (x, y, d, ty = y) => { eye.position.set(x, y, d); eye.lookAt(x, ty, 0); };
 // portraits for the quick cuts, taken with the same camera
@@ -205,7 +204,7 @@ scene(C.drop, C.race, PAPER, (r) => {
   const piece = (e, x, y, d, late) => { css(e, { left: x, top: y }); far.push({ e, dx: x + (parseFloat(e.style.width) || 300) / 2 - 960, dy: y + (parseFloat(e.style.height) || 200) / 2 - 540, d, late }); return e; };
   piece(shot(r, 'setups', [0.436, 0.3, 0.945, 0.86], 620), -90, 620, 1.1, 0.06);
   piece(word(r, 1, 150, { width: 430, height: 260, background: NAVY, color: PAPER }), 240, 90, 1.2, 0);
-  piece(shot(r, 'note', [0.39, 0.29, 0.95, 0.45], 660), 1010, 905, 1.25, 0.1);
+  piece(shot(r, 'note', [0.39, 0.257, 0.95, 0.425], 660), 1010, 905, 1.25, 0.1);
   piece(el(r, 'abs', { width: 300, height: 300, background: `url(${FACES.glad}) center/cover` }), 1230, 120, 1.05, 0.04);
   const five = piece(el(r, 'abs', { width: 330, height: 240, background: WALL, color: GREEN, fontSize: 190, fontWeight: 600, display: 'grid', placeItems: 'center' }, '5.0'), 1610, 420, 1.35, 0.14);
   piece(word(r, 3, 110, { width: 360, height: 170, background: SUN }), 560, 820, 1.3, 0.12);
@@ -286,10 +285,10 @@ scene(C.ask, C.proof, PAPER, (r) => {
   const left = el(r, 'abs', { left: 0, top: 0, width: 860, height: 1080, overflow: 'hidden', background: `linear-gradient(${WALL} 64%,#5f8674 64%,#5f8674 64.6%,${LOW} 64.6%)` });
   const q = el(r, 'abs', { left: 940, top: 120, width: 900, fontSize: 82, fontWeight: 600, lineHeight: 1.06, letterSpacing: '-1px' }), hint = el(r, 'abs', { left: 940, top: 446, width: 880, height: 470, borderRadius: 22, overflow: 'hidden' });
   const s = shot(hint, 'h_00', [0.02, 0.285, 0.98, 0.76], 880, { left: 0, top: 0 }), letter = shot(r, 'request', [0.385, 0.04, 0.985, 1], 900, { left: 930, top: 40 });
-  const Q = 'We did not arrange an interpreter today. Shall we just begin?';
+  const Q = 'What support or help do you need in the workplace?';
   return (t) => {
     const now = t + C.ask; look(0, 1.55, mix(1.75, 1.5, go(t, 0, 5, L)), 1.52); shootTo(left, stage, eye, 860, 1080);
-    move(left, -(1 - go(t, 0, 0.5)) * 860); q.textContent = type(Q, (now - when('n10') - 0.05) / 2.7);
+    move(left, -(1 - go(t, 0, 0.5)) * 860); q.textContent = type(Q, (now - when('n10') - 0.05) / 1.7);
     const h = go(now, C.type[0] - 0.7, C.type[0] - 0.1); move(hint, 0, (1 - h) * 160, 1, 0, h); s.style.backgroundImage = `url(${pics[typed[Math.round(go(now, ...C.type, L) * 24)]].src})`;
     const p = go(now, C.letter, C.letter + 0.55); move(letter, 0, (1 - p) * 1100, 1, (1 - p) * 4); q.style.opacity = hint.style.opacity * 0 + 1 - go(now, C.letter, C.letter + 0.3); if (p > 0) hint.style.opacity = 1 - go(now, C.letter, C.letter + 0.3);
   };
@@ -300,7 +299,7 @@ scene(C.proof, C.proof + 1.1, INK, (r) => { const real = footage(r, 'notes', 192
 scene(C.proof + 1.1, C.grid, PAPER, (r) => {
   el(r, 'tag', { left: 120, top: 200, fontSize: 32 }, 'What you said'); el(r, 'tag', { left: 1010, top: 200, fontSize: 32 }, 'What the notes say');
   const l = el(r, 'abs', { left: 120, top: 270, width: 740, fontSize: 60, lineHeight: 1.28, fontWeight: 500 }), a = el(l, 'w', { whiteSpace: 'normal', display: 'inline' }, 'I started a reading hour at my local library. On the first day, only two children came. '), m = el(l, 'mark', { display: 'inline', fontWeight: 600 }, 'By March, it was forty.');
-  const n = shot(r, 'note0', [0.385, 0.05, 0.985, 0.78], 800, { left: 1000, top: 270 }), k = 800 / (0.6 * 2360), hl = el(n, 'abs', { left: (0.40466 - 0.385) * 2360 * k - 6, top: (0.33666 - 0.05) * 1543 * k - 3, height: 0.04385 * 1543 * k + 6, background: SUN, mixBlendMode: 'multiply', borderRadius: 4 });
+  const n = shot(r, 'note0', [0.385, 0.05, 0.985, 0.76], 800, { left: 1000, top: 270 }), k = 800 / (0.6 * 2360), hl = el(n, 'abs', { left: (0.40466 - 0.385) * 2360 * k - 6, top: (0.30624 - 0.05) * 1473 * k - 3, height: 0.04586 * 1473 * k + 6, background: SUN, mixBlendMode: 'multiply', borderRadius: 4 });
   const foot = el(r, 'abs', { left: 120, top: 800, fontSize: 60, fontWeight: 600, color: GREEN, whiteSpace: 'nowrap' });
   return (t) => {
     const now = t + C.proof + 1.1, p = go(now, C.mark, C.mark + 0.7, inOut); move(l, 0, (1 - go(t, 0, 0.6)) * 80, 1, 0, go(t, 0, 0.4)); move(n, 0, (1 - go(t, 0.12, 0.8)) * 700, 1);
@@ -332,7 +331,7 @@ scene(C.end, T.length + 1, PAPER, (r) => {
 });
 
 // ---------------------------------------------------------------- Kiran's moods, talking, and the film grain
-const PLAN = [[0, 'listen'], [C.quiet + 1.2, 'lean'], [C.forty + 1.2, 'glad'], [C.hard, 'blunt'], [C.type[0] - 0.4, 'listen']];
+const PLAN = [[0, 'listen'], [C.quiet + 1.2, 'lean'], [C.forty + 1.2, 'glad'], [C.hard, 'listen']];
 const talks = T.voices.filter(([n]) => n === 'n10').map(([n, a]) => ({ a, b: a + sound[n].duration, voice: readVoice(sound[n]) }));
 let mood, talk, talking;
 function act(t, dt) {

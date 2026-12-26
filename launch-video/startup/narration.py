@@ -3,7 +3,7 @@
 Each passage is read in one go, at the voice's own speed, then cut between sentences. Lines recorded one by one,
 or slowed down, sound stiff. Every passage is read a few times, and the smoothest reading is kept: right words,
 fewest breaks inside a sentence, most movement in the voice.
-    python narration.py [voice]
+    python narration.py [voice] [n10 ...]
 """
 import base64
 import io
@@ -27,7 +27,7 @@ PASSAGES = [
     ["This is interview practice, for people with disabilities."],
     ["You can type instead of talking.", "Make the words bigger.", "Slow it down.", "Or go hands-free."],
     ["You can practise the hard moments too."],
-    ["We did not arrange an interpreter today. Shall we just begin?"],
+    ["What support or help do you need in the workplace?"],
     ["You get notes on what you said, never on how you said it."],
     ["What job would you like to practise for?"],
 ]
@@ -98,16 +98,15 @@ def take(passage, voice):
 
 
 number = {"n": itertools.count(1), "p": itertools.count(1)}
-jobs = [("n", VOICE, p) for p in PASSAGES] + [("p", *CANDIDATE)]
+jobs = [([f"{who}{next(number[who])}" for _ in p], voice, p) for who, voice, p in [("n", VOICE, p) for p in PASSAGES] + [("p", *CANDIDATE)]]
 with ThreadPoolExecutor(3) as pool:
-    for who, voice, passage in jobs:
-        if len(sys.argv) > 2 and who not in sys.argv[2]:  # narration.py simran_en_narration p records only the candidate
+    for names, voice, passage in jobs:
+        if len(sys.argv) > 2 and not set(names) & set(sys.argv[2:]):  # narration.py simran_en_narration n10 records only that passage
             continue
         takes = [t for t in pool.map(take, [passage] * TAKES, [voice] * TAKES) if t]
         if not takes:
             sys.exit(f"No clean reading of: {passage}")
         best = min(takes, key=lambda t: (t[0], t[2]))
-        for sentence, part in zip(passage, best[1]):
-            name = f"{who}{next(number[who])}"
+        for name, sentence, part in zip(names, passage, best[1]):
             (OUT / f"{name}.wav").write_bytes(wav(part * 0.95))
             print(name, f"{len(part) / R:.2f} s", f"{best[0]} breaks inside, {len(takes)} of {TAKES} clean", sentence)

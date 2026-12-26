@@ -13,7 +13,7 @@ from sarvam_client import RETRY, client  # noqa: E402
 
 KIRAN, PERSON, BOT = "simran_en_conversation", "dev_en_conversational", "shubh_en_numbers"
 LINES = {
-    "bot1": ("Tell me about something you are proud of.", BOT, 1.05),
+    "bot1": ("Tell me about yourself.", BOT, 1.05),
     "bot2": ("Thank you. Next question.", BOT, 1.15),
     "c1": ("I started a reading hour at my local library.", PERSON, 0.95),
     "c2": ("On the first day, only two children came.", PERSON, 0.92),
@@ -23,7 +23,7 @@ LINES = {
     "k3": ("Your turn ends when you say so. Not when you go quiet.", KIRAN, 0.95),
     "k4": ("I write you notes on what you said. Never on how you said it.", KIRAN, 0.95),
     "k5": ("And we practise the hard moments.", KIRAN, 0.95),
-    "k6": ("We did not arrange an interpreter today. Shall we just begin?", KIRAN, 0.95),
+    "k6": ("What support or help do you need in the workplace?", KIRAN, 0.95),
     "k7a": ("Type instead of talking.", KIRAN, 0.95),
     "k7b": ("Go slower.", KIRAN, 0.9),
     "k7c": ("Go bigger.", KIRAN, 0.95),

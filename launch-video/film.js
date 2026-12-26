@@ -278,7 +278,7 @@ const WHO = ['This candidate has a speech disability.', 'Some words take longer 
 
 // 1. the bot
 const PEN = 0.9, pen = (t) => (t - when('c1')) * PEN; // the first answer writes itself along the wall
-const asked = new Sign('Tell me about something you are proud of.', { x: -0.86, y: DADO + 0.42, em: 0.088, color: '#a9bccb', weight: 500, lit: false });
+const asked = new Sign('Tell me about yourself.', { x: -0.86, y: DADO + 0.42, em: 0.088, color: '#a9bccb', weight: 500, lit: false });
 const words = [];
 let last = -1;
 function answer(text, start, spans) { // each word lands where the pen is when it is said
@@ -369,7 +369,7 @@ const SMALL = [
 const PART = [0, 0, 1, 0.755]; // down to the main buttons
 const talkSheet = sheet('s3_0', 0.86, PART), hardSheet = sheet('h_00', 0.86, PART), letter = sheet('request', 0.9, [0.36, 0, 1, 1]);
 const note = sheet('note0', 1.2);
-const QUOTE = [0.40466, 0.33666, 0.23247, 0.04385]; // where the app marks the person's own words
+const QUOTE = [0.40466, 0.30624, 0.23247, 0.04586]; // where the app marks the person's own words
 const mark = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: pictures.note }));
 note.add(mark);
 // everything else on the page steps back while the person's words are marked
@@ -397,10 +397,9 @@ const MOODS = {
   listen: LISTEN,
   lean: [{ ...HOME, head: [4, 5, -5], neck: [4, 0, -1], upperChest: [3, 0, 0] }, { ...SMILE(0.45), browInnerUp: 0.35 }],
   glad: [{ ...HOME, head: [-1, 3, 3] }, { ...SMILE(0.85), cheekSquintLeft: 0.5, cheekSquintRight: 0.5, browOuterUpLeft: 0.35, browOuterUpRight: 0.35 }],
-  blunt: [{ ...HOME, head: [0, 0, 0] }, { ...SMILE(0.05), browOuterUpLeft: 0.15, browOuterUpRight: 0.15 }],
   warm: [{ ...HOME, head: [1, 2, 3] }, SMILE(0.6)],
 };
-const PLAN = [[-LEAD, 'asleep'], [C.paint + 0.35, 'rest'], [23.4, 'listen'], [31.6, 'lean'], [C.forty, 'glad'], [40.2, 'rest'], [C.hard, 'rest'], [C.ask - 0.4, 'blunt'], [57.2, 'listen'], [72, 'warm']];
+const PLAN = [[-LEAD, 'asleep'], [C.paint + 0.35, 'rest'], [23.4, 'listen'], [31.6, 'lean'], [C.forty, 'glad'], [40.2, 'rest'], [C.hard, 'rest'], [C.ask - 0.4, 'listen'], [72, 'warm']];
 const NODS = [26.4, 28.0, 33.3, 38.2, 39.9, 59.9];
 const talks = T.voices.filter((v) => v[0][0] === 'k' && !v[0].startsWith('k7')).map(([n, a]) => ({ a, b: a + sound[n].duration, voice: readVoice(sound[n]) }));
 let mood, talk, talking;
@@ -486,7 +485,7 @@ const CAPS = [
   [when('c4'), 'That is my answer.', 'you', 40.35],
   [when('k4'), 'I write you notes on what you said.', 'dark'], [when('k4') + 2.6, 'Never on how you said it.', 'dark', 49.8],
   [when('k5'), 'And we practise the hard moments.', '', 53.6],
-  [when('k6'), 'We did not arrange an interpreter today. Shall we just begin?', '', 57.6],
+  [when('k6'), 'What support or help do you need in the workplace?', '', 57.6],
   [when('k7a'), 'Type instead of talking.', 'dark'], [when('k7b'), 'Go slower.', 'dark'], [when('k7c'), 'Go bigger.', 'dark'], [when('k7d'), 'Go hands free.', 'dark', 71.9],
   [when('k8'), 'So, whenever you are ready.', '', 83.3],
 ];

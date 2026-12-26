@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const fs=require('fs');
 const whole=JSON.parse(fs.readFileSync(''+__dirname+'/build/whole.json')),hard=JSON.parse(fs.readFileSync(''+__dirname+'/build/hard.json'));
 const sil=(()=>{const n=2400,b=Buffer.alloc(44+n*2);b.write('RIFF');b.writeUInt32LE(36+n*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(24000,24);b.writeUInt32LE(48000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);return b})();
-const Q='Tell me about something you did that you are proud of.';
+const Q='Tell me about yourself.';
 (async()=>{
 const br=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--autoplay-policy=no-user-gesture-required']});
 async function open(setup,practice,lines,notes,wait=700){
@@ -24,18 +24,18 @@ async function open(setup,practice,lines,notes,wait=700){
   await p.waitForSelector('#interview:not([hidden])');await p.mouse.move(2,2);await p.waitForTimeout(wait+800);
   return p;}
 const shot=async(p,n)=>{const b=await p.evaluate(()=>{const e=document.querySelector('#panel').getBoundingClientRect();return{x:e.x,y:e.y,width:e.width,height:Math.min(e.height,800-e.y)}});await p.screenshot({path:`${__dirname}/build/cap/${n}.png`,clip:b});return b};
-const line=(t,i=0)=>({line:i,text:t,question:null,clip:null,step:2,steps:5,finished:false,care:false});
+const line=(t,step=1,steps=6)=>({line:0,text:t,question:null,clip:null,step,steps,finished:false,care:false});
 const set=(p,v)=>p.evaluate(v=>{const a=document.querySelector('#answer');a.value=v},v);
 let p=await open('speech','all',[line(Q)],whole.at(-1)[1]);
 if(!await p.evaluate(()=>document.querySelector('#meter').classList.contains('on')))await p.click('#mic');await p.waitForTimeout(500);
 const a=['I started a reading hour at my local library.','On the first day,','only two children came.','By March, it was forty.'];
 for(let i=0;i<=4;i++){await set(p,a.slice(0,i).join(' '));console.log(JSON.stringify(await shot(p,'s3_'+i)))}
 await p.click('#end');await p.waitForSelector('#notes:not([hidden])');await p.waitForTimeout(400);
-const arts=await p.$$('#notes-list article');await arts[1].screenshot({path:__dirname+'/build/cap/note.png'});console.log('Q',JSON.stringify(await arts[1].evaluate(a=>{const o=a.getBoundingClientRect(),q=a.querySelector('blockquote span').getBoundingClientRect();return[(q.x-o.x)/o.width,(q.y-o.y)/o.height,q.width/o.width,q.height/o.height]})));await p.addStyleTag({content:'.note blockquote span{background:none!important}'});await arts[1].screenshot({path:__dirname+'/build/cap/note0.png'});await p.screenshot({path:__dirname+'/build/cap/notes.png',fullPage:true});await p.close();
-p=await open('deaf','hard',[line('We did not arrange an interpreter today. Shall we just begin?')],hard.at(-1)[1]);
-const h='Please type the questions on a laptop, and I will read and answer them.';
-for(let i=0;i<=h.length;i+=1){await set(p,h.slice(0,i));if(i%3==0||i==h.length)await shot(p,'h_'+String(Math.ceil(i/3)).padStart(2,'0'))}
+const arts=await p.$$('#notes-list article');await arts[0].screenshot({path:__dirname+'/build/cap/note.png'});console.log('Q',JSON.stringify(await arts[0].evaluate(a=>{const o=a.getBoundingClientRect(),q=a.querySelector('blockquote span').getBoundingClientRect();return[(q.x-o.x)/o.width,(q.y-o.y)/o.height,q.width/o.width,q.height/o.height]})));await p.addStyleTag({content:'.note blockquote span{background:none!important}'});await arts[0].screenshot({path:__dirname+'/build/cap/note0.png'});await p.screenshot({path:__dirname+'/build/cap/notes.png',fullPage:true});await p.close();
+p=await open('deaf','hard',[line('What support or help do you need in the workplace?',5,5)],hard.at(-1)[1]);
+const h='Please message me instead of calling, and give me instructions in writing.';
+for(let i=0;i<=24;i++){await set(p,h.slice(0,Math.round(h.length*i/24)));await shot(p,'h_'+String(i).padStart(2,'0'))}
 await p.click('#end');await p.waitForSelector('#notes:not([hidden])');await p.waitForTimeout(400);
 await(await p.$('.request')).screenshot({path:__dirname+'/build/cap/request.png'});await p.close();
-for(const s of ['deaf','focus','blind','physical']){p=await open(s,'',[line(s==='focus'?'Tell me about one thing you did well.':Q)],null);if(s=='deaf'){}console.log(s,JSON.stringify(await shot(p,'w_'+s)));await p.close()}
+for(const s of ['deaf','focus','blind','physical']){p=await open(s,'',[line(s==='focus'?'Tell me about yourself. What did you study? What work have you done?':Q)],null);if(s=='deaf'){}console.log(s,JSON.stringify(await shot(p,'w_'+s)));await p.close()}
 await br.close()})();
