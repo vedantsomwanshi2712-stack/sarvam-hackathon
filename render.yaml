@@ -15,6 +15,6 @@ services:
       - key: SARVAM_API_KEY
         sync: false # typed in on Render, never kept in this repo
       - key: DAILY_RUPEES # the site stops for the day after spending this much
-        value: "60"
+        value: "100"
       - key: INTERVIEW_RUPEES # the most that one interview can spend
         value: "20"
