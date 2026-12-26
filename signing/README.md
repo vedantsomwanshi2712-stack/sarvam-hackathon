@@ -63,7 +63,12 @@ What was changed, kept and not found is in [islrtc-changes.md](../docs/sign-lang
 - Three of the videos (salary, shifts, why you left) show every fifth picture twice. Copying that froze Kiran five times a second, so `track.py` finds the copies and `solve.py` leaves them out.
 - Trackers shake a little on every picture. Slow moments are smoothed a lot and quick ones very little, so a held sign is steady and a fast sign keeps its shape.
 - Shoulders follow a raised or reaching arm. This is a rule about bodies, not something measured from the signer. The hands still land where the signer's do.
-- `motion.js` follows a curve through the poses, and moves in and out of each clip gently. It plays at 85% of the signer's speed, so the hand shapes can be read.
+- `motion.js` follows a curve through the poses, and moves in and out of each clip gently. It plays at 75% of the signer's speed, so the hand shapes can be read.
+- The first and last moments of a clip overlap with the move from and back to resting, so the hands never stop dead.
+- Kiran sways from the hips as far as the signer does. While signing, Kiran also breathes and shifts weight a little, unless the person asked for less movement.
+- One camera judges depth badly, so depth is smoothed more than the rest. Otherwise the hands bob towards the viewer.
+- Between signs the arms hang close to the body with a bent elbow, like the signers', not in the character's wider resting pose.
+- Moves into and out of a dictionary sign take as long as the real signers take for that distance (about 0.4 to 0.7 seconds). The upper arm leads, the hand follows, and the fingers are ready just before it arrives. A hand that isn't needed waits low in front, as the EnAble India signer's does.
 - After changing any smoothing, compare quick movements with the video. Too much of it can remove a short movement completely.
 
 ## Known weak spots

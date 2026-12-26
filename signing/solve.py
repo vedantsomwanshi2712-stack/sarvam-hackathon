@@ -60,7 +60,7 @@ def steady_rot(quats, known, sigma):
     return R.from_quat(unit(steady(fill(q, known), sigma)))
 
 
-def arm_points(body, world, side_ids, scale, flip):
+def arm_points(body, world, side_ids, scale, flip, fps):
     """Shoulder, elbow and wrist in 3D. The picture gives left-right and up-down.
     Depth comes from bone length: an arm that looks short must point at the camera."""
     ids = list(side_ids)
@@ -77,6 +77,8 @@ def arm_points(body, world, side_ids, scale, flip):
         # Signing happens in front of the body, so go backwards only on clear evidence.
         sign = np.tanh((toward + 0.06) / 0.04)
         out[:, k, 2] = out[:, k - 1, 2] + size * gaussian_filter1d(sign, 1.5)
+    # One camera sees depth badly, and its small errors make the hands bob towards the viewer and back.
+    out[..., 2] = gaussian_filter1d(out[..., 2], 0.12 * fps, axis=0, mode="nearest")
     return out * (MIRROR if flip else 1)
 
 
@@ -90,6 +92,7 @@ class Build:
     o = character_offsets()
     width = 2 * (o["leftShoulder"][0] + o["leftUpperArm"][0])
     upper, fore = o["leftLowerArm"][0] / width, o["leftHand"][0] / width
+    back = float(np.linalg.norm(o["chest"]) + np.linalg.norm(o["upperChest"])) / width  # waist to between the shoulders
     neck = np.array([0, 0.045, 0]) / width            # from between the shoulders up to the neck joint
     head = o["head"] / width                          # neck joint to head joint
     mouth = np.array([0, 0.064, 0.09]) / width        # head joint to mouth
@@ -163,9 +166,10 @@ def sunk(upright, shoulder, elbow, wrist, hand):
 
 
 def resting_arm():
-    """The character's own relaxed arm (left), the same pose as REST in character.js."""
+    """A relaxed arm (left) between signs. It hangs closer to the body than REST in character.js, with the
+    elbow a little bent and the palm turned in, the way the signers in the videos stand."""
     turn = lambda x, y, z: R.from_euler("ZYX", [z, y, x], degrees=True).as_quat()
-    out = {"Shoulder": turn(0, 0, 0), "UpperArm": turn(8, 0, -72), "LowerArm": turn(0, -18, 0), "Hand": turn(0, 0, 0)}
+    out = {"Shoulder": turn(0, 0, 0), "UpperArm": turn(8, 0, -80), "LowerArm": turn(0, -24, 0), "Hand": turn(0, 0, 0)}
     c = 0.22
     for f in ("Index", "Middle", "Ring", "Little"):
         for joint, most in (("Proximal", 82), ("Intermediate", 98), ("Distal", 62)):
@@ -295,8 +299,12 @@ def solve(data, sigma=0.9, start=None, end=None, noted=None):
     turn = np.arctan2(world[:, 11, 2] - world[:, 12, 2], np.abs(world[:, 11, 0] - world[:, 12, 0]))
     lean = -np.arctan2(line[:, 1], line[:, 0])
     chest = R.from_euler("YZ", np.stack([(turn - np.median(turn)) * 0.5, lean - np.median(lean)], 1))
-    half = R.from_rotvec(chest.as_rotvec() * 0.5)
-    bones["spine"], bones["chest"] = half, half
+    # People also sway from the hips. The shoulders move sideways in the picture, so lean the spine
+    # until Kiran's shoulders have moved as far. The chest then turns back to the angle measured above.
+    across = steady((body[:, 11, 0] + body[:, 12, 0]) / 2 / scale, sigma * 1.5)
+    sway = -np.arctan2(across - np.median(across), Build.back).clip(-0.2, 0.2)
+    bones["spine"] = R.from_rotvec(chest.as_rotvec() * 0.5) * R.from_rotvec(np.outer(sway, [0, 0, 1]))
+    bones["chest"] = bones["spine"].inv() * chest
 
     # Hands count as resting when they hang below the elbows. Used to find a neutral head.
     resting = np.all(body[:, [15, 16], 1] > body[:, [13, 14], 1] + 0.4 * scale, axis=1)
@@ -324,7 +332,7 @@ def solve(data, sigma=0.9, start=None, end=None, noted=None):
     seen_as = {}
     for side, ids in sides.items():
         flip = side == "right"
-        arm = arm_points(body, world, ids, scale, flip)
+        arm = arm_points(body, world, ids, scale, flip, fps)
         torso = chest if not flip else R.from_quat(chest.as_quat() * [1, -1, -1, 1])
         upper, fore = unit(arm[:, 1] - arm[:, 0]), unit(arm[:, 2] - arm[:, 1])
 

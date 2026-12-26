@@ -33,7 +33,7 @@ def notes(motion_file):
 
 def held(lines, numbers, flip):
     """Turn the notes for one hand into targets for the fit. `numbers` says which video frame each
-    solved frame came from. Weights rise and fall over a couple of frames so shapes blend."""
+    solved frame came from. Weights rise and fall over a fifth of a second, about as long as people take to change a hand shape."""
     n = len(numbers)
     bend, bend_w = np.zeros((n, 4, 3)), np.zeros((n, 4))
     firm = np.ones((n, 4, 3))  # how strictly each joint follows the note
@@ -44,7 +44,7 @@ def held(lines, numbers, flip):
         on = (numbers >= first) & (numbers <= last)
         for k, code in enumerate(shape[1:]):
             if code != ".":
-                near = (numbers >= first - 3) & (numbers <= last + 3) & (bend_w[:, k] == 0)
+                near = (numbers >= first - 6) & (numbers <= last + 6) & (bend_w[:, k] == 0)
                 bend[on | near, k] = BENDS[code]
                 bend_w[on, k] = 1
                 closed[on, k] = code in "fhp"
@@ -56,7 +56,7 @@ def held(lines, numbers, flip):
             thumb_w[on, THUMBS[shape[0]]] = 1
         if point:
             way = np.array(point[0], float) * ([-1, 1, 1] if flip else 1)
-            aim[(numbers >= first - 3) & (numbers <= last + 3)] = way / np.linalg.norm(way)
+            aim[(numbers >= first - 6) & (numbers <= last + 6)] = way / np.linalg.norm(way)
             aim_w[on] = 1
-    soft = lambda w: gaussian_filter1d(w, 0.7, axis=0)
+    soft = lambda w: gaussian_filter1d(w, 1.5, axis=0)
     return {"bend": bend, "firm": firm, "closed": soft(closed), "bend_w": soft(bend_w), "thumb_w": soft(thumb_w), "aim": aim, "aim_w": soft(aim_w)}

@@ -7,11 +7,15 @@
 //
 // Clip file: { fps, count, says, source, bones: { name: [[x,y,z,w], ...] }, face: { name: [0..1, ...] } }
 
+import { Euler, Quaternion } from 'three';
+
 // Kiran's face moves less than a real one, and in sign language the face is part of the
 // grammar (brows ask the question). So make the signer's expression bigger, not different.
 const FACE_GAIN = [[/^brow/, 1.9], [/^eyeSquint/, 1.5], [/^(mouth|jaw|nose|cheek)/, 1.3]];
 const gain = (name) => FACE_GAIN.find(([kind]) => kind.test(name))?.[1] ?? 1;
-const EASE_IN = 0.45, EASE_OUT = 0.6; // seconds to move into and out of a clip
+const RAD = Math.PI / 180, turn = new Quaternion(), angle = new Euler();
+const EASE_IN = 0.5, EASE_OUT = 0.7; // seconds to move into and out of a clip
+const LAP = 0.35; // seconds of the clip that already play during those moves, so the hands never stop dead in between
 
 export async function loadClip(name, base = new URL('./clips/', import.meta.url)) {
   const got = await fetch(new URL(`${name}.json`, base));
@@ -62,9 +66,10 @@ const soft = (x) => { const t = Math.min(Math.max(x, 0), 1); return t * t * t * 
 export class Signer {
   constructor(character) {
     this.character = character;
-    this.speed = 0.85; // a little slower than the signers, so each hand shape can be read; 1 is their own speed
+    this.speed = 0.75; // slower than the signers, so each hand shape can be read; 1 is their own speed
     this.paused = false;
     this.clip = null;
+    this.alive = 0;
   }
 
   play(clip) {
@@ -73,7 +78,6 @@ export class Signer {
     this.time = -EASE_IN;
     this.character.auto = false;
     this.from = this.snapshot();
-    this.leaving = false;
     return new Promise((done) => { this.done = done; });
   }
 
@@ -99,18 +103,30 @@ export class Signer {
     }
   }
 
+  /** Nobody stands perfectly still while signing: the chest breathes and the weight shifts a little. */
+  breathe(dt) {
+    if (this.character.calm) return;
+    const t = (this.alive += dt), breath = Math.sin(t * 1.6);
+    const sway = (a, b) => Math.sin(t * a) * 0.6 + Math.sin(t * b + 1.7) * 0.4;
+    const add = (name, x, y, z) => this.character.bones[name].quaternion.multiply(turn.setFromEuler(angle.set(x * RAD, y * RAD, z * RAD)));
+    this.character.bones.upperChest.quaternion.identity(); // clips don't move this one
+    add('upperChest', -breath * 0.6, 0, 0);
+    add('leftShoulder', 0, 0, breath * 0.7);
+    add('rightShoulder', 0, 0, -breath * 0.7);
+    add('spine', sway(0.53, 0.83) * 0.5, sway(0.37, 0.61) * 1.1, sway(0.43, 0.71) * 0.8);
+    add('head', sway(0.67, 1.13) * 0.8 + breath * 0.3, sway(0.47, 0.97) * 0.9, 0);
+  }
+
   update(dt) {
     if (!this.clip) return this.character.update(dt);
     if (this.paused) return;
     this.time += dt * this.speed;
     const end = duration(this.clip);
     poseAt(this.character, this.clip, this.time);
-    if (this.time < 0) this.mix(this.from.bones, this.from.face, 1 - soft(1 + this.time / EASE_IN));
-    if (this.time > end) {
-      if (!this.leaving) { this.leaving = true; this.from = this.snapshot(); }
-      const { bones, face } = this.from;
-      this.mix(bones, face, 1);
-      this.mix(this.character.target, this.character.expression, soft((this.time - end) / EASE_OUT));
+    this.breathe(dt);
+    if (this.time < LAP) this.mix(this.from.bones, this.from.face, 1 - soft((this.time + EASE_IN) / (EASE_IN + LAP)));
+    if (this.time > end - LAP) {
+      this.mix(this.character.target, this.character.expression, soft((this.time - end + LAP) / (EASE_OUT + LAP)));
       if (this.time >= end + EASE_OUT) this.stop();
     }
   }
