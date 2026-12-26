@@ -138,6 +138,8 @@ button.switch { display: inline-flex; align-items: center; gap: 10px; text-decor
 .note h3 { font-size: .95em; margin: 20px 0 4px; color: var(--soft); font-weight: 500; }
 .note .said > h3:first-child { margin-top: 0; }
 .note p { margin: 0; }
+.note ul { margin: 0; padding-left: 1.2em; }
+.note li + li { margin-top: 6px; }
 .note blockquote { margin: 0; font-size: 1.15em; font-weight: 500; line-height: 1.6; }
 .note blockquote span { background: var(--marigold); padding: 2px 6px; margin-left: -6px; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .note details { margin: 16px 0 0; }

@@ -154,7 +154,8 @@ def answer(interview_id: str, body: Answer):
         if interview.finished:
             raise HTTPException(409, "This interview is finished.")
         lines = interview.answer(body.text)
-    Budget.add(0.05, interview)
+        interview.prepare_notes()
+    Budget.add(0.1, interview)
     return {"lines": lines}
 
 
@@ -189,13 +190,21 @@ def notes(interview_id: str):
         Budget.check(interview)
     with interview.lock:
         message = background.submit(interview.employer_message)
+        interview.start_overall()
         found = interview.notes()
         try:
             request = message.result(timeout=25)
         except Exception:  # the notes matter more
             request = None
-    Budget.add(0.25, interview)
-    return {"notes": found, "request": request, "next": interview.practise_next()}
+        try:
+            overall = interview.overall()
+        except Exception:
+            overall = None
+        if overall:
+            words = " ".join([overall["summary"], *overall["went_well"], *overall["work_on"]])
+            overall = overall | {"line": interview.say(words)["line"]}
+    Budget.add(0.5, interview)
+    return {"notes": found, "overall": overall, "request": request, "next": interview.practise_next()}
 
 
 @app.get("/api/interviews/{interview_id}/still-here", status_code=204)
