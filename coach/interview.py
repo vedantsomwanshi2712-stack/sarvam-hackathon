@@ -25,22 +25,23 @@ class Interview:
         self.easy = easy
         self.practice = practice
         self.name = tidy_name(name)
+        self.job = ""
+        self.facts = set()  # what else Kiran knows about the job: "company", "customers"
         self.order = self._choose()
         self.at = 0
         self.asking_job = practice == "all"  # a whole interview opens by asking which job
-        self.job = ""
-        self.wants = ""  # the job in their own words, with the company if they named one
         self.coming = {}  # general question: (the one that takes its place, its wording being written)
         self.own = {}  # questions written for this interview
         self.follow_ups = []
         self.paused = None  # what the last reply was doing, if it was not an answer
-        self.reactions = []  # what Kiran said after each answer, so that the next line sounds different
         self.answers = {q: "" for q in self.order}
         self.points = {q: {} for q in self.order}
         self.lines = []  # everything the interviewer has said, so only these can be spoken
         self.finished = False
         self.trying = None  # the question being practised again from the notes
         self.tries = {}  # question id -> (new answer, its points)
+        self.whole = None  # (what they said, the feedback on the whole interview, still being written at first)
+        self.early = {}  # question id -> (answer, its note being written)
         self.request = None  # (what they said, the message for an employer)
         self.written = {}  # notes already written, so asking again is instant
         self.touched = time.time()
@@ -54,8 +55,10 @@ class Interview:
             return [q["id"] for q in questions if q.get("clip") in brain.signed_clips()]
         if self.practice == "hard":
             return [q["id"] for q in questions if q["kind"] == "hard"]
-        places = sorted({q["place"] for q in questions if "place" in q})
-        return [random.choice([q["id"] for q in questions if q.get("place") == place]) for place in places]
+        makes_sense = {None, "job" if self.job else "no job", *self.facts}
+        left_out = "usual" if self.easy else "easy"
+        fitting = [q for q in questions if "place" in q and q.get("only") != left_out and q.get("needs") in makes_sense]
+        return [random.choice([q["id"] for q in fitting if q["place"] == place]) for place in sorted({q["place"] for q in fitting})]
 
     @property
     def question(self):
@@ -109,18 +112,12 @@ class Interview:
         self.follow_ups = []
         return [self.say(self._ask(), question_id)]
 
-    def _known(self, follow_up):
-        """What the person has told Kiran so far, for joining one answer to another. A follow-up stays with the answer it is about."""
-        if follow_up or self.at % 2 == 0:  # joining every answer to an earlier one sounds like a machine
-            return ""
-        said = [f"- {self.answers[q][:500]}" for q in self.order[: self.at] if self.answers[q]]
-        job = f"The job they want: {self.wants}\n" if self.job else ""
-        return job + ("What they told you earlier:\n" + "\n".join(said) + "\n" if said else "")
-
     def _job_answer(self, text):
         """Kiran asked which job. Any answer is fine, and no answer is fine too."""
         advert = text if brain.is_advert(text) else ""
-        result = brain.check("what-job", text) if not advert else {"doing": "answer", "points": {"job": 1}}
+        result = brain.check("what-job", text)
+        if advert:
+            result |= {"doing": "answer", "points": result["points"] | {"job": 1}}
         if pause := self._pause(result):
             return pause
         if result["doing"] == "repeat":
@@ -130,8 +127,12 @@ class Interview:
             return self._finish([])
         if result["points"].get("job", 0) >= brain.COVERED:
             self.job = brain.name_job(text)
-            self.wants = self.job if advert else text[:300]
         if self.job:
+            self.facts = {k for k in ("company", "customers") if result["points"].get(k, 0) >= brain.COVERED}
+            self.order = self._choose()  # now with questions that make sense for this job
+            self.answers = {q: "" for q in self.order}
+            self.points = {q: {} for q in self.order}
+        if self.job and not self.easy:  # a situation to imagine is hard work, so the simple wording leaves it out
             swaps = {"on-the-job": 5} | ({"job-skill": 3} if advert else {})  # which question, and the place it takes
             if ready := brain.ready_situations(self.job):
                 self.order[swaps.pop("on-the-job") - 1] = chosen = random.choice(ready)
@@ -168,13 +169,10 @@ class Interview:
             return pause
         if result["doing"] == "repeat":
             return [self.say(brain.question_text(asked, self.language, True), q)]
-        said = None
         if result["doing"] == "answer":
             self.tries[q] = (text, result["points"])
-            said = brain.react(asked, text, None, self.language, self.easy, [])
-        lines = [self.say(said)] if said else []
         self.finished = True
-        lines.append(self.say(self._fixed("tried" if q in self.tries else "skip")))
+        lines = [self.say(self._fixed("tried" if q in self.tries else "skip"))]
         self.trying = None
         return lines
 
@@ -202,18 +200,17 @@ class Interview:
         if doing == "enough" and self.answers[q]:
             return self._move_on([])  # no more pushing
         missing = brain.next_missing(result["points"])
-        if len(self.follow_ups) >= brain.MAX_FOLLOW_UPS:
-            missing = None
-        words = brain.react(asked, so_far, missing, self.language, self.easy, self.follow_ups, self._known(bool(missing)), self.reactions[-3:])
-        if words:
-            self.reactions.append(words)
+        words = ""
+        if missing and len(self.follow_ups) < brain.MAX_FOLLOW_UPS:
+            earlier = [self.answers[x] for x in self.order[: self.at] if self.answers[x]]
+            words = brain.write_follow_up(asked, so_far, missing, self.language, self.easy, earlier)
         # kept only now, so that sending again after a failure does not save the answer twice
         self.answers[q] = so_far
         self.points[q] = result["points"]
-        if missing and words:
+        if words:
             self.follow_ups.append(words)
             return [self.say(words)]
-        return self._move_on([self.say(words or self._fixed("thanks"))])
+        return self._move_on([self.say(self._fixed(("thanks", "thanks_2", "thanks_3")[self.at % 3]))])
 
     def _move_on(self, lines):
         if self.at + 1 >= len(self.order):
@@ -227,12 +224,31 @@ class Interview:
         self.finished = True
         return lines + [self.say(self._fixed("closing"))]
 
+    def prepare_notes(self):
+        """Writes the notes while the person is still answering, so nobody waits for them at the end."""
+        for q in self.order if self.finished else self.order[: self.at]:
+            if self.answers[q] and q not in self.early and q not in self.written:
+                item = (self.own.get(q, q), self.answers[q], self.points[q])
+                self.early[q] = (self.answers[q], background.submit(brain.write_notes, [item], self.language, self.easy))
+        if self.finished:
+            self.start_overall()
+
+    def _note(self, q):
+        answer, coming = self.early.pop(q, (None, None))
+        if answer == self.answers[q]:
+            item = coming.result()[0]  # write_notes never fails, it leaves a lost note empty
+            if item["note"]:
+                return item
+        return brain.write_notes([(self.own.get(q, q), self.answers[q], self.points[q])], self.language, self.easy)[0]
+
     def notes(self):
         self.trying = None
         done = [(q, self.answers[q], self.points[q]) for q in self.order[: self.at + 1]]
         new = [x for x in done if self.written.get(x[0], {}).get("answer") != x[1] or not self.written[x[0]]["note"]]
-        for item in brain.write_notes([(self.own.get(q, q), a, p) for q, a, p in new], self.language, self.easy):
-            self.written[item["id"]] = item
+        if new:
+            with ThreadPoolExecutor(len(new)) as pool:
+                for item in pool.map(self._note, [q for q, _, _ in new]):
+                    self.written[item["id"]] = item
         for q, (text, points) in self.tries.items():
             again = self.written[q].get("again")
             if not again or again["answer"] != text:
@@ -243,6 +259,20 @@ class Interview:
             if item["note"] and "line" not in item:
                 item["line"] = self.say(" ".join(filter(None, (item["question"], *(item["note"][k] for k in ("came_through", "add_next"))))))["line"]
         return notes
+
+    def start_overall(self):
+        """Feedback on the interview as a whole, written again only when an answer has changed."""
+        done = [(self.own.get(q, q), *self.tries.get(q, (self.answers[q], self.points[q]))) for q in self.order[: self.at + 1]]
+        said = [a for _, a, _ in done]
+        if not self.whole or self.whole[0] != said:
+            self.whole = (said, background.submit(brain.write_overall, done, self.job, self.language, self.easy))
+        return self.whole[1]
+
+    def overall(self):
+        made = self.start_overall().result()
+        if not made:
+            self.whole = None  # opening the notes again tries once more
+        return made
 
     def practise_next(self):
         """The one answer that would gain most from another try, or None when nothing was missing. A hard moment wins a tie."""

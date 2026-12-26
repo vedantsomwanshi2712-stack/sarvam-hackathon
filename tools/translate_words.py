@@ -53,6 +53,10 @@ HINTS = {
     "Step {step} of {steps}": "progress through four short screens",
     "I'm done": "a button: I have finished my answer",
     "Hard moment": "a label for a difficult interview question",
+    "Your whole interview": "a heading above feedback on the whole practice interview",
+    "What went well": "a heading above a list of good points",
+    "What to work on": "a heading above a list of things to practise",
+    "Read this aloud": "a button: Kiran reads this feedback aloud",
     "One thing to add": "a heading: one thing you could add to your answer",
     "What came through": "a heading: what the interviewer understood from your answer",
     "You could say": "a heading before an example sentence",
@@ -109,7 +113,7 @@ CLEARER = {
 def english():
     screen = json.loads((CONTENT / "words" / "en-IN.json").read_text(encoding="utf-8"))["screen"]
     setups = [s[k] for s in SETUPS["setups"] for k in ("name", "about")]
-    said = [SCRIPT[k] for k in ("greeting", "greeting_named", "hard_greeting", "closing", "skip", "thanks", "tried", "care", "question", "upset", "unclear", "job_known", "job_open")]
+    said = [SCRIPT[k] for k in ("greeting", "greeting_named", "hard_greeting", "closing", "skip", "thanks", "thanks_2", "thanks_3", "tried", "care", "question", "upset", "unclear", "job_known", "job_open")]
     said += [q[k] for q in SCRIPT["questions"] for k in ("ask", "easy") if k in q]
     return list(dict.fromkeys(screen + setups + said)), set(said)
 

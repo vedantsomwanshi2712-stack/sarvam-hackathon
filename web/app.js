@@ -493,6 +493,16 @@ function employerMessage({ message, own }) {
   return element('section', { className: 'note request' }, head, card);
 }
 
+/** The whole interview in a few lines, above everything else. */
+function overallFeedback({ summary, went_well: good, work_on: next, line }) {
+  const head = element('div'), card = element('div', { className: 'said' });
+  head.append(element('h2', { textContent: t('Your whole interview') }));
+  const list = (title, points) => (points.length ? [element('h3', { textContent: t(title) }), element('ul', {}, ...points.map((x) => element('li', { textContent: x })))] : []);
+  card.append(element('p', { textContent: summary }), ...list('What went well', good), ...list('What to work on', next));
+  card.append(element('div', { className: 'buttons' }, element('button', { type: 'button', textContent: t('Read this aloud'), onclick: async () => { hush(); play(await fetchVoice(line)); } })));
+  return element('section', { className: 'note overall' }, head, card);
+}
+
 /** One clear thing to do next, above all the notes. */
 function practiseNext({ id, question, note, again }) {
   const head = element('div'), card = element('div', { className: 'said' });
@@ -512,7 +522,7 @@ async function showNotes() {
   mood('thinking');
   status('Writing your notes');
   try {
-    const { notes, request, next } = await post(`api/interviews/${id}/notes`);
+    const { notes, overall, request, next } = await post(`api/interviews/${id}/notes`);
     let latest; // the note for the question that was just practised again
     $('notes-list').lang = spoken(talk.language.code);
     const part = (title, text) => (text ? [element('h3', { textContent: t(title) }), element('p', { textContent: text })] : []);
@@ -545,6 +555,7 @@ async function showNotes() {
     if (!$('notes-list').children.length) $('notes-list').append(element('p', { textContent: t('You did not answer any questions this time, so there are no notes.') }));
     const first = notes.find((n) => n.id === next);
     if (first) $('notes-list').prepend(practiseNext(first));
+    if (overall) $('notes-list').prepend(overallFeedback(overall));
     if (request) $('notes-list').append(employerMessage(request));
     show('notes');
     const changed = latest?.querySelector('.again h3');
