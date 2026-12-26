@@ -40,6 +40,9 @@ class InterviewCase(unittest.TestCase):
             patcher = patch.object(brain, target, value)
             patcher.start()
             self.addCleanup(patcher.stop)
+        choice = patch("coach.interview.random.choice", lambda options: options[0])  # the same questions every time
+        choice.start()
+        self.addCleanup(choice.stop)
         self.interview = Interview("en-IN")
         self.interview.start()
         self.reply("Any job", judged(doing="skip"))  # past the opening question about the job
@@ -51,10 +54,10 @@ class InterviewCase(unittest.TestCase):
 
 class TheInterview(InterviewCase):
     def test_it_asks_about_what_is_missing_then_moves_on(self):
-        lines = self.reply("I study", judged(background=0.9, strength=0.1, goal=0.2))
+        lines = self.reply("I study", judged(background=0.9, strength=0.1))
         self.assertEqual([x["text"] for x in lines], ["about strength"])
         lines = self.reply("I like maths and want an accounts job", judged(background=0.9, strength=0.9, goal=0.9))
-        self.assertEqual(lines[-1]["question"], "proud-of")
+        self.assertEqual(lines[-1]["question"], "why-work-with-us")
 
     def test_words_of_despair_bring_up_the_help_card_and_are_not_kept(self):
         lines = self.reply("I don't want to live", judged() | {"in_danger": True})
@@ -77,12 +80,12 @@ class TheInterview(InterviewCase):
             self.assertEqual(self.interview.question, "introduce-yourself")
             self.reply("Hm", judged(background=0.1))
         self.reply("Hm", judged(background=0.1))
-        self.assertEqual(self.interview.question, "proud-of")
+        self.assertEqual(self.interview.question, "why-work-with-us")
 
     def test_saying_no_more_is_respected(self):
         self.reply("I study", judged(background=0.9, goal=0.1))
         self.reply("That is all I want to say", judged("enough", background=0.9, goal=0.1))
-        self.assertEqual(self.interview.question, "proud-of")
+        self.assertEqual(self.interview.question, "why-work-with-us")
         self.assertEqual(self.interview.answers["introduce-yourself"], "I study")
 
     def test_asking_again_keeps_the_question_and_makes_it_simpler(self):
@@ -119,29 +122,39 @@ class TheJob(InterviewCase):
 
     def test_kiran_asks_which_job_first_and_it_is_not_counted_as_a_question(self):
         first = self.interview.start()[-1]
-        self.assertEqual((first["question"], first["step"], first["steps"]), ("what-job", 0, 5))
+        self.assertEqual((first["question"], first["step"], first["steps"]), ("what-job", 0, 6))
         self.assertEqual(self.name_a_job("A shelf is empty. What would you do?")[-1]["step"], 1)
 
     def test_a_situation_from_the_job_replaces_a_general_question(self):
         self.name_a_job("A shelf is empty. What would you do?")
-        self.reply("", judged(doing="skip"))
+        for _ in range(3):
+            self.reply("", judged(doing="skip"))
         lines = self.reply("", judged(doing="skip"))
         self.assertEqual(lines[-1]["text"], "A shelf is empty. What would you do?")
-        self.assertEqual(lines[-1]["steps"], 5)
+        self.assertEqual(lines[-1]["steps"], 6)
 
     def test_a_pasted_advert_gives_two_questions_and_is_not_an_answer(self):
         with patch.object(brain, "is_advert", return_value=True):
             self.name_a_job("A question from the advert?")
-        self.reply("", judged(doing="skip"))
+        for _ in range(2):
+            self.reply("", judged(doing="skip"))
         self.assertEqual(self.interview.question, "job-skill")
-        self.reply("", judged(doing="skip"))
+        for _ in range(2):
+            self.reply("", judged(doing="skip"))
         self.assertEqual(self.interview.question, "on-the-job")
         self.assertEqual("".join(self.interview.answers.values()), "")
 
     def test_the_general_question_stays_when_no_good_situation_was_written(self):
         self.name_a_job("")
-        self.reply("", judged(doing="skip"))
-        self.assertEqual(self.reply("", judged(doing="skip"))[-1]["question"], "problem-at-work")
+        for _ in range(3):
+            self.reply("", judged(doing="skip"))
+        self.assertEqual(self.reply("", judged(doing="skip"))[-1]["question"], "handle-a-problem")
+
+    def test_an_airline_job_gets_a_real_airline_question(self):
+        with patch.object(brain, "name_job", return_value="airport customer service"):
+            self.reply("Airport job", judged(job=0.9))
+        self.assertEqual(self.interview.order[4], "bag-over-the-limit")
+        self.assertEqual(self.interview.coming, {})
 
     def test_only_hard_answers_go_into_the_message_for_an_employer(self):
         self.interview.answers |= {"introduce-yourself": "I live in Pune", "ask-for-support": "I need captions"}
@@ -152,14 +165,29 @@ class TheJob(InterviewCase):
         self.assertEqual(write.call_args.args[0], ["I need captions"])
 
 
-class HardMoments(unittest.TestCase):
-    def test_each_setup_gets_its_own_and_a_whole_interview_stays_at_five(self):
-        general = ["manage-with-disability", "ask-for-support"]
-        for setup in brain.SETUPS["setups"]:
-            order = Interview("en-IN", practice="hard", setup=setup["id"]).order
-            self.assertEqual(order[:2], general)
-            self.assertEqual(len(order), 2 if setup["id"] == "none" else 4, setup["id"])
-            self.assertEqual(len(Interview("en-IN", setup=setup["id"]).order), 5)
+class Questions(unittest.TestCase):
+    def test_a_whole_interview_has_one_question_for_each_place(self):
+        for _ in range(20):
+            order = Interview("en-IN").order
+            self.assertEqual([brain.QUESTIONS[q]["place"] for q in order], [1, 2, 3, 4, 5, 6])
+
+    def test_questions_about_disability_come_only_from_real_interviews(self):
+        for q in brain.SCRIPT["questions"]:
+            if q["kind"] == "hard":
+                self.assertIn("real interviews", q["source"], q["id"])
+
+
+class PractiseNext(InterviewCase):
+    def test_the_answer_with_most_missing_comes_first_and_a_full_one_never(self):
+        i = self.interview
+        i.at = 5
+        for q, points in (("introduce-yourself", {"a": 0.9, "b": 0.9}), ("why-work-with-us", {"a": 0.1, "b": 0.9}), ("ask-for-support", {"a": 0.9, "b": 0.1})):
+            i.answers[q], i.points[q], i.written[q] = "words", points, {"note": {"add_next": "x"}}
+        self.assertEqual(i.practise_next(), "ask-for-support")
+        i.tries["ask-for-support"] = ("better", {"a": 0.9, "b": 0.9})
+        self.assertEqual(i.practise_next(), "why-work-with-us")
+        i.points["why-work-with-us"] = {"a": 0.9}
+        self.assertIsNone(i.practise_next())
 
 
 class SignedQuestions(unittest.TestCase):
@@ -225,7 +253,7 @@ class TheWordsOnScreen(unittest.TestCase):
         page = (root / "web" / "index.html").read_text(encoding="utf-8")
         needed = set(screen) | set(re.findall(r"data-t>([^<]+)<", page))
         needed |= {s[k] for s in brain.SETUPS["setups"] for k in ("name", "about")}
-        needed |= {q[k] for q in brain.SCRIPT["questions"] for k in ("ask", "easy")}
+        needed |= {q[k] for q in brain.SCRIPT["questions"] for k in ("ask", "easy") if k in q}
         needed |= {brain.SCRIPT[k] for k in ("greeting", "greeting_named", "hard_greeting", "closing", "skip", "thanks", "tried")}
         for code in set(brain.LANGUAGES) - {"en-IN"}:
             words = brain.WORDS[code]
@@ -241,7 +269,7 @@ class TheNotes(unittest.TestCase):
 
     def write(self, quote, manner=(False,)):
         with patch.object(brain, "think", return_value=self.NOTE % quote), patch.object(brain, "about_manner", side_effect=manner):
-            return brain.write_note("proud-of", "I trained twenty people", {"result": 0.1}, "en-IN", False)
+            return brain.write_note("strengths", "I trained twenty people", {"example": 0.1}, "en-IN", False)
 
     def test_a_made_up_quote_is_removed(self):
         self.assertEqual(self.write("I trained twenty people")["quote"], "I trained twenty people")

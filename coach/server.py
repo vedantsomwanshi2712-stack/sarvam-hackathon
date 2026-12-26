@@ -92,7 +92,6 @@ class Start(BaseModel):
     language: str
     easy: bool = False
     practice: Literal["all", "hard", "signed"] = "all"
-    setup: str = "none"
     name: str = Field("", max_length=40)
 
 
@@ -107,7 +106,7 @@ class Answer(BaseModel):
 @app.get("/api/options")
 def options():
     languages = [{"code": k, **{x: v[x] for x in ("name", "own", "done")}} for k, v in brain.LANGUAGES.items()]
-    return {"languages": languages, "signed": bool(brain.signed_clips()), **brain.SETUPS}
+    return {"languages": languages, "signed": bool(brain.signed_clips()), "hard": brain.hard_moments() > 1, **brain.SETUPS}
 
 
 @app.get("/api/words/{language}")
@@ -123,7 +122,7 @@ def start(body: Start):
     if body.practice == "signed" and not brain.signed_clips():
         raise HTTPException(400, "There is nothing to say here.")
     Budget.check()
-    interview = Interview(body.language, body.easy, body.practice, body.setup, body.name)
+    interview = Interview(body.language, body.easy, body.practice, body.name)
     lines = interview.start()
     Budget.add(0.05)
     with lock:
@@ -196,7 +195,7 @@ def notes(interview_id: str):
         except Exception:  # the notes matter more
             request = None
     Budget.add(0.25, interview)
-    return {"notes": found, "request": request}
+    return {"notes": found, "request": request, "next": interview.practise_next()}
 
 
 @app.get("/api/interviews/{interview_id}/still-here", status_code=204)

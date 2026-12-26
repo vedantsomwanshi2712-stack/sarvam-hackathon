@@ -1,4 +1,5 @@
 """One interview from start to finish. Lives in memory only and is never saved."""
+import random
 import secrets
 import time
 import unicodedata
@@ -18,16 +19,17 @@ def tidy_name(name):
 
 
 class Interview:
-    def __init__(self, language, easy=False, practice="all", setup=None, name=""):
+    def __init__(self, language, easy=False, practice="all", name=""):
         self.id = secrets.token_urlsafe(16)
         self.language = language
         self.easy = easy
         self.practice = practice
         self.name = tidy_name(name)
-        self.order = [q["id"] for q in brain.SCRIPT["questions"] if self._belongs(q, setup)]
+        self.order = self._choose()
         self.at = 0
         self.asking_job = practice == "all"  # a whole interview opens by asking which job
         self.job = ""
+        self.wants = ""  # the job in their own words, with the company if they named one
         self.coming = {}  # general question: (the one that takes its place, its wording being written)
         self.own = {}  # questions written for this interview
         self.follow_ups = []
@@ -45,12 +47,15 @@ class Interview:
         self.spent = 0.0  # rupees
         self.lock = Lock()
 
-    def _belongs(self, q, setup):
+    def _choose(self):
+        """The questions for this interview. In a whole one, each place gets one of the questions written for it, by chance."""
+        questions = brain.SCRIPT["questions"]
         if self.practice == "signed":
-            return q.get("clip") in brain.signed_clips()
+            return [q["id"] for q in questions if q.get("clip") in brain.signed_clips()]
         if self.practice == "hard":
-            return q["kind"] == "hard" and q.get("for", setup) == setup
-        return "for" not in q and "clip" not in q and q["kind"] != "job"
+            return [q["id"] for q in questions if q["kind"] == "hard"]
+        places = sorted({q["place"] for q in questions if "place" in q})
+        return [random.choice([q["id"] for q in questions if q.get("place") == place]) for place in places]
 
     @property
     def question(self):
@@ -109,7 +114,7 @@ class Interview:
         if follow_up or self.at % 2 == 0:  # joining every answer to an earlier one sounds like a machine
             return ""
         said = [f"- {self.answers[q][:500]}" for q in self.order[: self.at] if self.answers[q]]
-        job = f"The job they want: {self.job}\n" if self.job else ""
+        job = f"The job they want: {self.wants}\n" if self.job else ""
         return job + ("What they told you earlier:\n" + "\n".join(said) + "\n" if said else "")
 
     def _job_answer(self, text):
@@ -125,11 +130,15 @@ class Interview:
             return self._finish([])
         if result["points"].get("job", 0) >= brain.COVERED:
             self.job = brain.name_job(text)
+            self.wants = self.job if advert else text[:300]
         if self.job:
-            swaps = {"problem-at-work": "on-the-job"} | ({"proud-of": "job-skill"} if advert else {})
+            swaps = {"on-the-job": 5} | ({"job-skill": 3} if advert else {})  # which question, and the place it takes
+            if ready := brain.ready_situations(self.job):
+                self.order[swaps.pop("on-the-job") - 1] = chosen = random.choice(ready)
+                self.answers[chosen], self.points[chosen] = "", {}
             self.coming = {
-                old: (new, background.submit(brain.write_job_question, new, self.job, self.language, self.easy, advert))
-                for old, new in swaps.items()
+                self.order[place - 1]: (new, background.submit(brain.write_job_question, new, self.job, self.language, self.easy, advert))
+                for new, place in swaps.items()
             }
         thanks = self._fixed("job_known" if self.job else "job_open")
         self.asking_job = False
@@ -234,6 +243,15 @@ class Interview:
             if item["note"] and "line" not in item:
                 item["line"] = self.say(" ".join(filter(None, (item["question"], *(item["note"][k] for k in ("came_through", "add_next"))))))["line"]
         return notes
+
+    def practise_next(self):
+        """The one answer that would gain most from another try, or None when nothing was missing. A hard moment wins a tie."""
+        def missing(q):
+            points = self.tries[q][1] if q in self.tries else self.points[q]
+            return sum(v < brain.COVERED for v in points.values()) / max(1, len(points))
+        answered = [q for q in self.order[: self.at + 1] if self.answers[q] and self.written.get(q, {}).get("note")]
+        best = max(answered, key=lambda q: (missing(q), brain.QUESTIONS[q]["kind"] == "hard"), default=None)
+        return best if best and missing(best) else None
 
     def employer_message(self):
         """The support they asked for, as a message for a real employer. None when they asked for nothing."""
