@@ -194,6 +194,7 @@ function bringKiran() {
 
 async function begin() {
   options = await (await call('api/options')).json();
+  $('hard-choice').hidden = !options.hard; // only when there are reviewed questions for it
   $('signed-choice').hidden = !options.signed; // only when a signer has checked the clips
   pick(options.setups[0]);
   // start in the language the browser already uses, when we have it
@@ -222,7 +223,7 @@ $('setup').onsubmit = async (event) => {
   try {
     const { code } = language;
     const { id, lines } = await post('api/interviews', {
-      language: code, setup: chosen.id, easy: settings.easy, practice: new FormData($('setup')).get('practice'), name: personName(),
+      language: code, easy: settings.easy, practice: new FormData($('setup')).get('practice'), name: personName(),
     });
     talk = { id, language, clips: Promise.resolve(), turn: 0, lines: [] };
     $('interview').classList.toggle('signed', lines.some((l) => l.clip));
