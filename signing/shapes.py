@@ -31,6 +31,20 @@ def notes(motion_file):
     return every.get(path.resolve().parent.name, {}).get(path.stem, {})
 
 
+def read_face(face, lines, numbers):
+    """Put noted expressions into the tracked face. The tracker misses a frown on a turned head and
+    anything behind a hand, so what the signer's face shows in the video is written down instead.
+    A line is [first frame, last frame, {"browDown": 0.7, ...}]; a name without Left or Right means both."""
+    for first, last, shown in lines:
+        weight = gaussian_filter1d(((numbers >= first) & (numbers <= last)).astype(float), 1.5)
+        if "browDown" in shown:  # brows can't go up and down at once
+            shown = {"browInnerUp": 0, "browOuterUp": 0, **shown}
+        for name, value in shown.items():
+            for full in (name, name + "Left", name + "Right"):
+                if full in face:
+                    face[full] = (np.array(face[full]) * (1 - weight) + value * weight).round(3).tolist()
+
+
 def held(lines, numbers, flip):
     """Turn the notes for one hand into targets for the fit. `numbers` says which video frame each
     solved frame came from. Weights rise and fall over a fifth of a second, about as long as people take to change a hand shape."""

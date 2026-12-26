@@ -11,7 +11,7 @@ import { Euler, Quaternion } from 'three';
 
 // Kiran's face moves less than a real one, and in sign language the face is part of the
 // grammar (brows ask the question). So make the signer's expression bigger, not different.
-const FACE_GAIN = [[/^brow/, 1.9], [/^eyeSquint/, 1.5], [/^(mouth|jaw|nose|cheek)/, 1.3]];
+const FACE_GAIN = [[/^brow/, 2.2], [/^eyeSquint/, 1.5], [/^jaw/, 1.8], [/^(mouth|nose|cheek)/, 1.3]];
 const gain = (name) => FACE_GAIN.find(([kind]) => kind.test(name))?.[1] ?? 1;
 const RAD = Math.PI / 180, turn = new Quaternion(), angle = new Euler();
 const EASE_IN = 0.5, EASE_OUT = 0.7; // seconds to move into and out of a clip
@@ -51,7 +51,7 @@ export function poseAt(character, clip, seconds) {
   }
   for (const [name, track] of Object.entries(clip.face)) {
     const value = near.reduce((sum, k, n) => sum + track[k] * curve[n], 0);
-    setFace(character, name, Math.min(Math.max(value, 0) * gain(name), 1.5));
+    setFace(character, name, Math.min(Math.max(value, 0) * gain(name), name.startsWith('brow') ? 1.7 : 1.3));
   }
 }
 
@@ -66,7 +66,7 @@ const soft = (x) => { const t = Math.min(Math.max(x, 0), 1); return t * t * t * 
 export class Signer {
   constructor(character) {
     this.character = character;
-    this.speed = 0.75; // slower than the signers, so each hand shape can be read; 1 is their own speed
+    this.speed = 0.6; // slower than the signers, so each hand shape can be read; 1 is their own speed
     this.paused = false;
     this.clip = null;
     this.alive = 0;

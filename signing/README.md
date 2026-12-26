@@ -31,7 +31,11 @@ These are for learning a word or a set phrase. **Never play them one after anoth
 
 ## Hand shapes
 
-The trackers often turn a tight fist, a pointing finger or a pinch into a loose, half-open hand, and then the sign can't be read. So the hand shapes were looked at in the video, picture by picture, and written down in `shapes.json`. Kiran's fingers hold those shapes while the trackers still give the movement.
+The trackers often turn a tight fist, a pointing finger or a pinch into a loose, half-open hand, and then the sign can't be read. So the hand shapes were looked at in the video, picture by picture, and written down in `shapes.json`. Kiran's fingers hold those shapes while the trackers still give the movement. The same file also holds, for each question:
+
+- `face`: expressions the tracker missed. It loses a frown on a turned head, or behind a hand.
+- `meet`: moments where the hands touch in the video, and which points touch. One camera can't tell depth, so without this the hands pass in front of each other.
+- `lowered`: a hand that is out of sight, for example under a table, and should rest.
 
 For example, `"right": [[37, 50, "tpfff"]]` says that from picture 37 to 50 the thumb and first finger pinch and the other three are folded. The letters are explained in `shapes.py`.
 
@@ -63,7 +67,7 @@ What was changed, kept and not found is in [islrtc-changes.md](../docs/sign-lang
 - Three of the videos (salary, shifts, why you left) show every fifth picture twice. Copying that froze Kiran five times a second, so `track.py` finds the copies and `solve.py` leaves them out.
 - Trackers shake a little on every picture. Slow moments are smoothed a lot and quick ones very little, so a held sign is steady and a fast sign keeps its shape.
 - Shoulders follow a raised or reaching arm. This is a rule about bodies, not something measured from the signer. The hands still land where the signer's do.
-- `motion.js` follows a curve through the poses, and moves in and out of each clip gently. It plays at 75% of the signer's speed, so the hand shapes can be read.
+- `motion.js` follows a curve through the poses, and moves in and out of each clip gently. It plays at 60% of the signer's speed. A deaf viewer found 85% too fast.
 - The first and last moments of a clip overlap with the move from and back to resting, so the hands never stop dead.
 - Kiran sways from the hips as far as the signer does. While signing, Kiran also breathes and shifts weight a little, unless the person asked for less movement.
 - One camera judges depth badly, so depth is smoothed more than the rest. Otherwise the hands bob towards the viewer.
@@ -76,8 +80,7 @@ What was changed, kept and not found is in [islrtc-changes.md](../docs/sign-lang
 - "Job", "company", "work" and "salary" come from other signers than the rest of their question. A signer should say whether they fit, and whether the hands that circle after "work" in "shifts" are the sign for "change", as we read them.
 - Fast, blurred fingers are a best guess.
 - "Tell me about yourself" comes from an interpreter who is small in the picture and sits at an angle, so it is the least exact.
-- "Are you ready to work in shifts?" begins with an extra sign before the question. A signer should say whether to keep it.
-- "Why did you leave your last job?" and "What did you do after you left your last job?" were cut out of longer explanations. A signer should say whether they start and end in the right place.
+- "Why did you leave your last job?" and "What did you do after you left your last job?" and "Are you ready to work in shifts?" are cut out of longer explanations. A reviewer said the opening, "in the interview they will ask", should go, so it was cut. A signer should say whether what is left is a full question.
 
 ## Setup
 

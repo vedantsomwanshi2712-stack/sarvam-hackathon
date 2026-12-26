@@ -11,7 +11,7 @@ Use the check page (`web/signing/check.html`, or the link Vedant sends you). It 
 ## On paper
 
 1. Open the signing page. Turn off "Show the words".
-2. Watch one clip. It plays a little slower than the real signer. Use "Half" speed if you want.
+2. Watch one clip. It plays slower than the real signer. Pick "Very slow" if you want.
 3. Tell us what Kiran signed. You can sign, write or type.
 4. Turn on "Show the words". Answer the questions below.
 
@@ -33,11 +33,11 @@ Use the check page (`web/signing/check.html`, or the link Vedant sends you). It 
 1. Tell me about yourself
 2. Why do you want a job? *("Job" is from the government dictionary (ISLRTC), the rest from a video. Do they fit together?)*
 3. Why do you want to work in this company? *("Company" and "work" are from the government dictionary (ISLRTC), the rest from a video. Do they fit together?)*
-4. Are you ready to work in shifts? *(There is an extra sign at the start. Keep it or cut it? "Work" is from the government dictionary (ISLRTC), the rest from a video. Do they fit together? Which part is "ready" and which is "shift"?)*
+4. Are you ready to work in shifts? *(We cut "in the interview they will ask" from the start. Is what is left a full question? "Work" is from the government dictionary (ISLRTC). Does it fit?)*
 5. Are you ready to relocate for work? *(Look at the left hand, about 2 seconds in. The video is blurred there. Are the fingers right?)*
 6. How much salary do you want? *("Salary" is from the government dictionary (ISLRTC), the rest from a video. Do they fit together?)*
-7. Why did you leave your last job? *(We cut this from a longer video. Is anything missing?)*
-8. What did you do after you left your last job? *(We cut this from a longer video. Is anything missing? Look at the left hand in the first second. Is it turned the right way?)*
+7. Why did you leave your last job? *(We cut "in the interview the manager will ask" from the start. Is what is left a full question, or is a sign such as "job" missing?)*
+8. What did you do after you left your last job? *(We cut "in the interview the manager will ask" from the start. Do the hands meet where they should?)*
 
 The full list of changed signs is in [islrtc-changes.md](islrtc-changes.md).
 

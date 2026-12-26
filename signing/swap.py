@@ -23,7 +23,7 @@ HERE = pathlib.Path(__file__).parent
 OFFSETS = character_offsets()
 WIDTH = 2 * (OFFSETS["leftShoulder"][0] + OFFSETS["leftUpperArm"][0])
 SETTLE = 0.16  # seconds a sign needs to get going and to come to rest
-WAITING = "shifts", 50  # clip and place where the EnAble India signer's left hand waits low while the right one signs
+WAITING = "shifts", 5  # clip and place where the EnAble India signer's left hand waits low while the right one signs
 
 
 def sample(track, at):

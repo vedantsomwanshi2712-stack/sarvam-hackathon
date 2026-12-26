@@ -16,7 +16,7 @@ from scipy.ndimage import gaussian_filter1d, median_filter
 from scipy.spatial.transform import Rotation as R
 
 from fit import character_offsets, fit_hand
-from shapes import held, notes
+from shapes import held, notes, read_face
 
 MIRROR = np.array([-1.0, 1.0, 1.0])
 
@@ -150,6 +150,22 @@ def together(left, right):
     change = ((signer - character) * share[..., None]).sum((1, 2)).clip(-0.3, 0.3)
     close = 1 - fade(far.min((1, 2)), 0.10, 0.35)
     return gaussian_filter1d(change * close[:, None], 1.0, axis=0)
+
+
+def meet(left, right, lines, numbers):
+    """Bring two hands together where the video shows them touching. One camera can't tell how far away
+    each hand is, so without this they pass in front of each other. A line is [first frame, last frame,
+    point on the right hand, point on the left hand], with the usual 21 hand points. "palm" also works."""
+    def point(hand, name, side):
+        own = hand["own"][:, [0, 5, 9, 13, 17]].mean(1) if name == "palm" else hand["own"][:, name]
+        return (hand["wrist"] + own) * side
+    for first, last, on_right, on_left in lines:
+        share = gaussian_filter1d(((numbers >= first) & (numbers <= last)).astype(float), 1.5)[:, None]
+        gap = point(left, on_left, 1) - point(right, on_right, MIRROR)
+        size = np.linalg.norm(gap, axis=1, keepdims=True)
+        gap *= (1 - 0.05 / np.maximum(size, 0.05)) * share  # skin meets skin a finger's width before the bones do
+        left["wrist"] -= gap / 2
+        right["wrist"] += gap / 2 * MIRROR
 
 
 def sunk(upright, shoulder, elbow, wrist, hand):
@@ -372,6 +388,7 @@ def solve(data, sigma=0.9, start=None, end=None, noted=None):
     apart = together(seen_as["left"], seen_as["right"])
     seen_as["left"]["wrist"][:, :2] += apart / 2
     seen_as["right"]["wrist"][:, :2] -= apart / 2 * MIRROR[:2]
+    meet(seen_as["left"], seen_as["right"], noted.get("meet", []), numbers)
 
     for side, ids in sides.items():
         flip = side == "right"
@@ -412,6 +429,9 @@ def solve(data, sigma=0.9, start=None, end=None, noted=None):
         if side in noted.get("raised", {}):  # a flat hand held low is part of the sign, not a resting hand
             first_up, last_up = noted["raised"][side]
             down *= 1 - gaussian_filter1d(((numbers >= first_up) & (numbers <= last_up)).astype(float), 1.5)
+        if side in noted.get("lowered", {}):  # a hand that is under a table in the video should not be guessed at
+            first_down, last_down = noted["lowered"][side]
+            down = np.maximum(down, gaussian_filter1d(((numbers >= first_down) & (numbers <= last_down)).astype(float), 1.5))
         lowered[side] = down
         for k, r in solved.items():
             r = (ease_arm if k in ("UpperArm", "LowerArm", "Hand") else ease_between)(r, RESTING[k], down)
@@ -445,6 +465,7 @@ def solve(data, sigma=0.9, start=None, end=None, noted=None):
         if kind + "Left" in face:
             both = np.mean([face[kind + "Left"], face[kind + "Right"]], axis=0).round(3).tolist()
             face[kind + "Left"] = face[kind + "Right"] = both
+    read_face(face, noted.get("face", []), numbers)
     # Keep the signing, plus a moment on each side. The question face is held a little longer.
     up = np.flatnonzero(np.minimum(lowered["left"], lowered["right"]) < 0.5)
     first = max(0, int(up[0]) - 5) if start is None else start
