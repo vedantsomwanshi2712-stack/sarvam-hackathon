@@ -11,7 +11,7 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 1. Kiran says hello and asks four short things, one at a time: your language, your name if you want to give it, what would help you, and what to practise.
 2. Kiran, a cartoon interviewer, asks which job you want. Then one of the five questions is about that job. For data entry, it might be: "One morning, you notice the customer list has 50 extra blank rows at the top. What would you do?" You can also paste a job advert, and Kiran asks two questions from it: one about a skill it asks for, and one about a problem in that job. Demands about age, gender or health are kept out of the questions. Questions are spoken, with captions.
 3. You speak or type. Kiran picks up on what you said, asks about what is missing, and sometimes links it to something you said earlier.
-4. At the end you get notes: what came through, your own words that worked, and one thing to add.
+4. At the end you get notes: what came through, your own words that worked, and one thing to add. The first note picks one question to practise next.
 5. You can try a question again. The notes then show what your new answer says that the first did not.
 6. If you asked for support, Kiran turns it into a short message for a real employer. It asks only for what you asked for, such as an interpreter or extra time. It is written not to name your disability, because telling an employer that is your choice.
 
@@ -22,6 +22,8 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 You can practise only the difficult parts: being asked about your disability, asking for support, and two moments matched to your setup. Kiran says the awkward thing a real interviewer might say, and you practise your reply.
 
 **Example.** With the Deaf setup, Kiran says "We did not arrange an interpreter today. Shall we just begin?" If you only say "that is fine", Kiran asks what would help you follow the interview.
+
+Real interviewers often push back, so in "Only the hard moments" Kiran does too, once per question. Say "I need captions in every meeting" and Kiran may ask, "But will it not take you longer than other people?" You practise holding your ground. If you give in, Kiran does not praise it. Kiran says it is all right to keep asking for what you need. These lines are placeholders until a job coach has reviewed them.
 
 | The first step of the welcome | Notes after trying a question again |
 |---|---|

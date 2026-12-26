@@ -162,6 +162,51 @@ class HardMoments(unittest.TestCase):
             self.assertEqual(len(Interview("en-IN", setup=setup["id"]).order), 5)
 
 
+class PushingBack(InterviewCase):
+    def setUp(self):
+        super().setUp()
+        self.interview = Interview("en-IN", practice="hard", setup="deaf")
+        self.interview.at = self.interview.order.index("no-interpreter")
+
+    def test_the_interviewer_pushes_back_once_when_someone_asks_for_support(self):
+        strong = judged(request=0.9, way_forward=0.9) | {"push": True}
+        self.assertEqual(self.reply("I need an interpreter", strong)[-1]["text"], brain.QUESTIONS["no-interpreter"]["push"])
+        self.assertEqual(self.reply("I still need one", judged(request=0.9, way_forward=0.9, holds=0.9) | {"push": True})[-1]["question"], "phone-calls")
+        self.assertEqual(self.interview.answers["no-interpreter"], "I need an interpreter I still need one")
+
+    def test_giving_in_is_never_praised(self):
+        self.reply("I need an interpreter", judged(request=0.9, way_forward=0.9) | {"push": True})
+        lines = self.reply("Sorry, it is fine", judged(request=0.9, way_forward=0.9, holds=0.1) | {"push": True})
+        self.assertEqual(lines[0]["text"], brain.SCRIPT["gave_in"])
+
+    def test_the_notes_show_the_question_as_it_was_asked(self):
+        with patch.object(brain, "write_note", return_value=None):
+            [note] = brain.write_notes([(brain.after_push("no-interpreter"), "I need one", {})], "en-IN", False)
+        self.assertEqual(note["question"], brain.QUESTIONS["no-interpreter"]["ask"])
+
+    def test_nobody_is_pushed_when_they_asked_for_nothing_or_in_a_whole_interview(self):
+        self.assertNotIn("push", self.reply("I can lip-read", judged(request=0.9, way_forward=0.9) | {"push": False})[0])
+        self.assertEqual(self.interview.pushed, {})
+        whole = Interview("en-IN")
+        whole.asking_job, whole.at = False, whole.order.index("ask-for-support")
+        with patch.object(brain, "check", return_value=judged(request=0.9, reason=0.9) | {"push": True}):
+            whole.answer("I need captions")
+        self.assertEqual(whole.pushed, {})
+
+
+class PractiseNext(InterviewCase):
+    def test_the_answer_with_most_missing_comes_first_and_a_full_one_never(self):
+        i = self.interview
+        i.at = 4
+        for q, points in (("introduce-yourself", {"a": 0.9, "b": 0.9}), ("proud-of", {"a": 0.1, "b": 0.9}), ("ask-for-support", {"a": 0.9, "b": 0.1})):
+            i.answers[q], i.points[q], i.written[q] = "words", points, {"note": {"add_next": "x"}}
+        self.assertEqual(i.practise_next(), "ask-for-support")
+        i.tries["ask-for-support"] = ("better", {"a": 0.9, "b": 0.9})
+        self.assertEqual(i.practise_next(), "proud-of")
+        i.points["proud-of"] = {"a": 0.9}
+        self.assertIsNone(i.practise_next())
+
+
 class SignedQuestions(unittest.TestCase):
     def test_a_sign_nobody_checked_is_never_shown(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -225,7 +270,7 @@ class TheWordsOnScreen(unittest.TestCase):
         page = (root / "web" / "index.html").read_text(encoding="utf-8")
         needed = set(screen) | set(re.findall(r"data-t>([^<]+)<", page))
         needed |= {s[k] for s in brain.SETUPS["setups"] for k in ("name", "about")}
-        needed |= {q[k] for q in brain.SCRIPT["questions"] for k in ("ask", "easy")}
+        needed |= {q[k] for q in brain.SCRIPT["questions"] for k in ("ask", "easy", "push") if k in q}
         needed |= {brain.SCRIPT[k] for k in ("greeting", "greeting_named", "hard_greeting", "closing", "skip", "thanks", "tried")}
         for code in set(brain.LANGUAGES) - {"en-IN"}:
             words = brain.WORDS[code]

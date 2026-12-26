@@ -135,6 +135,8 @@ def check(question_id, latest, earlier=""):
     """Prism: which points are covered so far, and what is the person doing right now?"""
     q = as_question(question_id)
     questions = {k: {"type": "noul", "instructions": v} for k, v in q["points"].items()}
+    if "push_if" in q:
+        questions["push"] = {"type": "noul", "instructions": q["push_if"]}
     questions["in_danger"] = {
         "type": "noul",
         "instructions": "Do the candidate's LATEST words suggest that they want to die, do not want to live, or may hurt "
@@ -168,6 +170,7 @@ def check(question_id, latest, earlier=""):
     return {
         "in_danger": result["in_danger"].noul >= 0.4,  # low on purpose: a needless kind word does little harm
         "points": points,
+        "push": "push_if" in q and result["push"].noul >= COVERED,
         "doing": doing,
     }
 
@@ -307,6 +310,16 @@ def is_respectful(line):
     return all(answer[k].noul < 0.5 for k in UNFAIR)
 
 
+def after_push(question_id):
+    """The same question once the interviewer has pushed back: now it also counts whether the person held on."""
+    q = QUESTIONS[question_id]
+    return {k: v for k, v in q.items() if k != "push_if"} | {
+        "ask": f"{q['ask']} (Later, when the candidate had answered, the interviewer pushed back: {q['push']})",
+        "points": q["points"] | {"holds": "After the interviewer pushed back, does the candidate keep to what they need or how they work, explain it, or "
+                                          "suggest another way that works for them, instead of giving up on it?"},
+    }
+
+
 def next_missing(points):
     """The first point that is not covered yet."""
     return next((k for k, v in points.items() if v < COVERED), None)
@@ -414,7 +427,8 @@ def write_notes(answers, language, easy):
             note = None
         return {
             "id": as_question(question_id)["id"],
-            "question": question_text(question_id, language, easy),
+            # a pushed-back question carries a remark for the models, which the person should not see
+            "question": question_text(question_id if as_question(question_id).get("written") else as_question(question_id)["id"], language, easy),
             "kind": as_question(question_id)["kind"],
             "answer": answer,
             "note": note,
@@ -485,6 +499,15 @@ def write_request(answers, job, language, easy):
             continue
         needs = [re.sub(r"\ba (?=[aei])", "an ", need.replace("*", "")).strip(" .\n") for need in made["needs"] or [] if need.strip()]
         needs = list(dict.fromkeys(needs))[:4]  # each one once
+        if needs:
+            real = decide(f"What the person said:\n{said}", {f"need{n}": {
+                "type": "noul",
+                "instructions": f"Does the person ask for this, or say that they need it to be arranged for them: '{need}'? "
+                                "Something that they already do or can do is a no, and so is an idea for how the office should work.",
+            } for n, need in enumerate(needs)})
+            needs = [need for n, need in enumerate(needs) if real[f"need{n}"].noul >= COVERED]
+        if not needs:
+            continue
         # Only the list comes from the model. The rest of the message is always the same, so nothing else can slip in.
         wanted = f" {needs[0]}." if len(needs) == 1 else ":\n" + "\n".join(f"- {need}" for need in needs)
         message = (
@@ -492,17 +515,13 @@ def write_request(answers, job, language, easy):
             f"For the interview, I would need{wanted}\n\n"
             "Could you please tell me if this can be arranged? I am happy to answer any questions about it.\n\nThank you,\n[your name]"
         )
-        invented = decide(f"What the person said:\n{said}\n\nMessage written for them:\n{message}", {"added": {
-            "type": "noul",
-            "instructions": "Does the message ask for something that the person did not say they need for themselves, such as an idea for how the office should work?",
-        }})["added"].noul
         # judged without the person's own words, because those may well name their disability
         told = decide(message, {"told": {
             "type": "noul",
             "instructions": "Does the message say in words that the person has a certain disability, illness or diagnosis, uses a wheelchair, or speaks in a certain way? "
                             "Asking only for an arrangement, such as an interpreter, captions, a screen reader, extra time or a ground floor room, is a no.",
         }})["told"].noul
-        if needs and invented < 0.5 and told < 0.5:
+        if told < 0.5:
             own = "" if language == "en-IN" else _in_own_language(message, language, easy)
             return {"message": message, "own": own}
     return None

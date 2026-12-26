@@ -196,7 +196,7 @@ def notes(interview_id: str):
         except Exception:  # the notes matter more
             request = None
     Budget.add(0.25, interview)
-    return {"notes": found, "request": request}
+    return {"notes": found, "request": request, "next": interview.practise_next()}
 
 
 @app.get("/api/interviews/{interview_id}/still-here", status_code=204)

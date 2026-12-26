@@ -32,6 +32,7 @@ class Interview:
         self.own = {}  # questions written for this interview
         self.follow_ups = []
         self.paused = None  # what the last reply was doing, if it was not an answer
+        self.pushed = {}  # hard moments where the interviewer has pushed back, with what now counts
         self.reactions = []  # what Kiran said after each answer, so that the next line sounds different
         self.answers = {q: "" for q in self.order}
         self.points = {q: {} for q in self.order}
@@ -176,7 +177,7 @@ class Interview:
         if self.asking_job:
             return self._job_answer(text)
         q = self.question
-        asked = self.own.get(q, q)
+        asked = self.pushed.get(q) or self.own.get(q, q)
         so_far = f"{self.answers[q]} {text}".strip()
         result = brain.check(asked, text, self.answers[q])
         if pause := self._pause(result):
@@ -193,9 +194,19 @@ class Interview:
         if doing == "enough" and self.answers[q]:
             return self._move_on([])  # no more pushing
         missing = brain.next_missing(result["points"])
-        if len(self.follow_ups) >= brain.MAX_FOLLOW_UPS:
+        # in hard-moment practice, the interviewer does not simply accept a request: holding on to it is the part to practise
+        push = self.practice == "hard" and q not in self.pushed and result.get("push")
+        if push and (not missing or self.follow_ups):
+            self.answers[q], self.points[q] = so_far, result["points"]
+            self.pushed[q] = brain.after_push(q)
+            self.follow_ups.append(brain.in_language(brain.QUESTIONS[q]["push"], self.language, self.easy))
+            return [self.say(self.follow_ups[-1])]
+        if q in self.pushed or len(self.follow_ups) >= brain.MAX_FOLLOW_UPS:
             missing = None
-        words = brain.react(asked, so_far, missing, self.language, self.easy, self.follow_ups, self._known(bool(missing)), self.reactions[-3:])
+        if q in self.pushed and result["points"].get("holds", 1) < brain.COVERED:
+            words = self._fixed("gave_in")  # never sound pleased that someone gave up what they need
+        else:
+            words = brain.react(asked, so_far, missing, self.language, self.easy, self.follow_ups, self._known(bool(missing)), self.reactions[-3:])
         if words:
             self.reactions.append(words)
         # kept only now, so that sending again after a failure does not save the answer twice
@@ -222,7 +233,7 @@ class Interview:
         self.trying = None
         done = [(q, self.answers[q], self.points[q]) for q in self.order[: self.at + 1]]
         new = [x for x in done if self.written.get(x[0], {}).get("answer") != x[1] or not self.written[x[0]]["note"]]
-        for item in brain.write_notes([(self.own.get(q, q), a, p) for q, a, p in new], self.language, self.easy):
+        for item in brain.write_notes([(self.pushed.get(q) or self.own.get(q, q), a, p) for q, a, p in new], self.language, self.easy):
             self.written[item["id"]] = item
         for q, (text, points) in self.tries.items():
             again = self.written[q].get("again")
@@ -234,6 +245,15 @@ class Interview:
             if item["note"] and "line" not in item:
                 item["line"] = self.say(" ".join(filter(None, (item["question"], *(item["note"][k] for k in ("came_through", "add_next"))))))["line"]
         return notes
+
+    def practise_next(self):
+        """The one answer that would gain most from another try, or None when nothing was missing. A hard moment wins a tie."""
+        def missing(q):
+            points = self.tries[q][1] if q in self.tries else self.points[q]
+            return sum(v < brain.COVERED for v in points.values()) / max(1, len(points))
+        answered = [q for q in self.order[: self.at + 1] if self.answers[q] and self.written.get(q, {}).get("note")]
+        best = max(answered, key=lambda q: (missing(q), brain.QUESTIONS[q]["kind"] == "hard"), default=None)
+        return best if best and missing(best) else None
 
     def employer_message(self):
         """The support they asked for, as a message for a real employer. None when they asked for nothing."""
