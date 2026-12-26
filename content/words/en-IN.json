@@ -1,6 +1,12 @@
 {
   "_note": "Every English line on the screen. tools/translate_words.py turns these, the questions and the setups into the other languages.",
   "screen": [
+    "A message you can send",
+    "Kiran wrote this from the support you asked for. You can send it to an employer before an interview.",
+    "Check it first, and fill in your name and theirs.",
+    "What it says",
+    "Copy the message",
+    "Copied",
     "You can talk to someone now",
     "Free, at any time, day or night.",
     "Call",
@@ -100,6 +106,11 @@
     "Next",
     "Back",
     "Your name, voice and answers are sent to Sarvam AI to turn into text and to reply. This site does not save them. It forgets the interview within an hour.",
-    "Go back to the interview"
+    "Go back to the interview",
+    "Test my microphone",
+    "Stop the test",
+    "Say a few words. The bar moves when I hear you.",
+    "I can hear your voice. Your microphone works.",
+    "I cannot hear anything yet. Check that your microphone is on and not muted."
   ]
 }

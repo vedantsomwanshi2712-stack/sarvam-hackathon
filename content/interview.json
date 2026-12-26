@@ -11,7 +11,17 @@
   "upset": "I hear you. Looking for work can be very hard. Take all the time you need. You can go on with this question, skip it, or stop here.",
   "unclear": "I could not find an answer in those words. Please try once more, by speaking or typing.",
   "hard_greeting": "Some of these are awkward things that real interviewers say. Here you can practise your reply safely.",
+  "job_known": "Thank you. I will keep that job in mind.",
+  "job_open": "That is fine. I will keep my questions general.",
   "questions": [
+    {
+      "id": "what-job",
+      "kind": "job",
+      "source": "placeholder",
+      "ask": "First, what kind of job would you like to practise for? You can also paste a job advert.",
+      "easy": "What job do you want? You can also paste a job advert.",
+      "points": { "job": "Does the answer name a kind of job or work that the candidate would like?" }
+    },
     {
       "id": "introduce-yourself",
       "kind": "standard",
@@ -46,6 +56,32 @@
         "problem": "Does the answer say what went wrong?",
         "own_part": "Does the answer say what the candidate personally did about it?",
         "learning": "Does the answer say how it ended or what the candidate learned?"
+      }
+    },
+    {
+      "id": "job-skill",
+      "kind": "job",
+      "source": "placeholder",
+      "_note": "Used only when someone pastes a job advert. Kiran replaces this wording with a question about one thing the advert asks for.",
+      "ask": "Tell me about a time when you used a skill that this job needs.",
+      "easy": "Tell me about one skill you have for this job.",
+      "points": {
+        "example": "Does the answer give one particular example of using this skill or something close to it, or say how the candidate would learn it?",
+        "own_part": "Does the answer say what the candidate personally did or would do?",
+        "result": "Does the answer say what happened in the end, or what it would help with?"
+      }
+    },
+    {
+      "id": "on-the-job",
+      "kind": "job",
+      "source": "placeholder",
+      "_note": "Kiran replaces this wording with a situation from the job the person named. This wording is never shown.",
+      "ask": "Imagine that something goes wrong on an ordinary day at this job. What would you do?",
+      "easy": "Something goes wrong at work. What do you do?",
+      "points": {
+        "first_step": "Does the answer say what the candidate would do first?",
+        "others": "Does the answer say who the candidate would tell, ask or work with, or say that they would solve it alone?",
+        "ending": "Does the answer say how the candidate would make sure it is solved, or stop it from happening again?"
       }
     },
     {

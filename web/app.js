@@ -76,6 +76,8 @@ function applyLook() {
   document.body.classList.toggle('large', settings.text === 'large');
   document.body.classList.toggle('calm', settings.calm);
   face?.calm?.(settings.calm);
+  $('mic-check').hidden = settings.answer === 'type';
+  if (settings.answer === 'type' && test) endTest();
 }
 
 function pick(setup) {
@@ -128,7 +130,51 @@ function showStep() {
   $('next').textContent = t($('next').dataset.t);
 }
 
+// ------------------------------------------------------------ microphone test
+// Runs only in the browser: nothing is recorded or sent. It also asks for permission
+// before the interview, so that question does not come up in the middle of an answer.
+
+let test; // the test that is running
+
+function endTest(message = '') {
+  test?.ears.release();
+  clearTimeout(test?.timer);
+  test = null;
+  $('mic-heard').textContent = t(message);
+  $('mic-level').classList.remove('on');
+  $('mic-test').setAttribute('aria-pressed', false);
+  $('mic-test').textContent = t($('mic-test').dataset.t = 'Test my microphone');
+}
+
+$('mic-test').onclick = async () => {
+  if (test) return endTest();
+  sound ??= new AudioContext();
+  sound.resume();
+  const mine = test = { ears: new Ears(sound, {
+    onClip() {},
+    onLevel(n) {
+      $('mic-level').firstElementChild.style.transform = `scaleX(${n})`;
+      if (test !== mine || mine.heard || !mine.ears.heard) return;
+      mine.heard = true;
+      clearTimeout(mine.timer);
+      $('mic-heard').textContent = t('I can hear your voice. Your microphone works.');
+    },
+  }) };
+  $('mic-test').setAttribute('aria-pressed', true);
+  $('mic-test').textContent = t($('mic-test').dataset.t = 'Stop the test');
+  $('mic-heard').textContent = t('Say a few words. The bar moves when I hear you.');
+  try { await mine.ears.start(); } catch {
+    if (test === mine) endTest('The microphone is not available. You can type your answer, or allow the microphone in your browser.');
+    return;
+  }
+  if (test !== mine) return mine.ears.release(); // stopped while the browser was asking
+  $('mic-level').classList.add('on');
+  $('mic-check').scrollIntoView({ block: 'nearest' });
+  if (!mine.heard) mine.timer = setTimeout(() => { $('mic-heard').textContent = t('I cannot hear anything yet. Check that your microphone is on and not muted.'); }, 7000);
+};
+
 function goTo(step) {
+  endTest();
   at = step;
   $('setup-error').textContent = '';
   showStep();
@@ -170,6 +216,7 @@ $('setup').onsubmit = async (event) => {
   const button = $('next');
   $('setup-error').textContent = '';
   button.disabled = true;
+  endTest();
   sound ??= new AudioContext(); // must be made during a press, or browsers keep it silent
   sound.resume();
   try {
@@ -259,7 +306,7 @@ async function kiranSays(lines, repeat = false) {
   }
   if (lines.some((l) => l.care)) { $('care').hidden = false; $('care').scrollIntoView({ block: 'nearest' }); }
   const { step, steps, finished } = lines.at(-1);
-  $('step').textContent = finished ? '' : talk.again ? t('Practising this question again') : t('Question {step} of {steps}', { step, steps });
+  $('step').textContent = finished ? '' : talk.again ? t('Practising this question again') : !step ? '' : t('Question {step} of {steps}', { step, steps });
   track('track', finished ? steps : step, steps);
   const voices = settings.voice ? lines.map((l) => fetchVoice(l.line).catch(() => null)) : [];
   mood('speaking');
@@ -418,6 +465,33 @@ $('end').onclick = () => { hush(); if (talk.gone) startOver(t('This interview ha
 
 // ------------------------------------------------------------ notes
 
+/** The support the person asked for, as a message for a real employer. They can change it before copying. */
+function employerMessage({ message, own }) {
+  const card = element('div', { className: 'said' }), head = element('div');
+  head.append(element('h2', { id: 'request-title', textContent: t('A message you can send') }));
+  const box = element('textarea', { value: message, rows: message.split('\n').length + 2, lang: 'en' });
+  box.setAttribute('aria-labelledby', 'request-title');
+  const copied = element('span', { role: 'status' });
+  card.append(
+    element('p', { textContent: `${t('Kiran wrote this from the support you asked for. You can send it to an employer before an interview.')} ${t('Check it first, and fill in your name and theirs.')}` }),
+    box,
+  );
+  if (!CSS.supports('field-sizing', 'content')) { // older browsers: grow the box by hand, so nothing is cut off
+    const grow = () => { box.style.height = 'auto'; box.style.height = `${box.scrollHeight + 2}px`; };
+    box.oninput = grow;
+    requestAnimationFrame(grow);
+  }
+  if (own) card.append(element('h3', { textContent: t('What it says') }), ...own.split('\n').map((line) => element('p', { textContent: line })));
+  card.append(element('div', { className: 'buttons' }, element('button', {
+    type: 'button', textContent: t('Copy the message'),
+    onclick: async () => {
+      try { await navigator.clipboard.writeText(box.value); } catch { box.select(); document.execCommand('copy'); }
+      copied.textContent = t('Copied');
+    },
+  }), copied));
+  return element('section', { className: 'note request' }, head, card);
+}
+
 async function showNotes() {
   const { id } = talk;
   talk.turn += 1;
@@ -427,7 +501,7 @@ async function showNotes() {
   mood('thinking');
   status('Writing your notes');
   try {
-    const { notes } = await post(`api/interviews/${id}/notes`);
+    const { notes, request } = await post(`api/interviews/${id}/notes`);
     let latest; // the note for the question that was just practised again
     $('notes-list').lang = spoken(talk.language.code);
     const part = (title, text) => (text ? [element('h3', { textContent: t(title) }), element('p', { textContent: text })] : []);
@@ -458,6 +532,7 @@ async function showNotes() {
       return element('article', { className: 'note' }, asked, card);
     }));
     if (!$('notes-list').children.length) $('notes-list').append(element('p', { textContent: t('You did not answer any questions this time, so there are no notes.') }));
+    if (request) $('notes-list').append(employerMessage(request));
     show('notes');
     const changed = latest?.querySelector('.again h3');
     if (changed) { changed.tabIndex = -1; changed.focus(); latest.scrollIntoView({ block: 'start' }); } else $('notes-title').focus();

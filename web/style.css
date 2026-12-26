@@ -53,6 +53,7 @@ button:disabled, button[aria-disabled=true] { opacity: .5; cursor: default; }
 
 .progress { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 20px; min-height: 44px; }
 .progress p { margin: 0; color: var(--soft); font-size: .95em; }
+.progress p:empty { display: none; }
 .track { display: flex; flex: 1; gap: 6px; min-width: 80px; max-width: 240px; }
 .track i { flex: 1; height: 4px; border-radius: 2px; background: var(--hair); }
 .track i.past { background: var(--main); }
@@ -87,6 +88,10 @@ button:disabled, button[aria-disabled=true] { opacity: .5; cursor: default; }
 .rows b { display: block; font-weight: 600; }
 .rows b + span { color: var(--soft); font-size: .95em; }
 
+#mic-check { margin-bottom: 12px; }
+#mic-heard { margin: 12px 0 8px; font-weight: 500; }
+#mic-heard:empty, #mic-level:not(.on) { display: none; }
+
 details { margin-bottom: 24px; }
 summary { cursor: pointer; font-weight: 500; padding: 10px 0; border-radius: 6px; }
 .settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 8px 0; }
@@ -98,20 +103,22 @@ summary { cursor: pointer; font-weight: 500; padding: 10px 0; border-radius: 6px
 #captions p { margin: 0 0 12px; font-size: 1.5em; line-height: 1.35; font-weight: 500; max-width: 32em; text-wrap: pretty; }
 #captions p:not(:last-child) { font-size: 1.15em; font-weight: 400; color: var(--soft); }
 #status { font-weight: 600; min-height: 1.5em; margin: 24px 0 8px; }
-#meter { height: 8px; border-radius: 4px; background: var(--main); margin-bottom: 16px; overflow: hidden; visibility: hidden; }
-#meter.on { visibility: visible; }
-#meter i { display: block; height: 100%; background: var(--marigold); transform-origin: left; transform: scaleX(0); }
+/* also used by the microphone test on the last welcome step */
+.meter { height: 8px; border-radius: 4px; background: var(--main); margin-bottom: 16px; overflow: hidden; visibility: hidden; }
+.meter.on { visibility: visible; }
+.meter i { display: block; height: 100%; background: var(--marigold); transform-origin: left; transform: scaleX(0); }
 #interview > label { font-size: .95em; color: var(--soft); }
 textarea { display: block; width: 100%; margin: 4px 0 8px; padding: 12px 16px; resize: vertical; }
 #tip { margin-bottom: 0; }
 #error { margin: 12px 0 0; }
-#mic { padding-left: 52px; position: relative; }
-#mic::before { content: ""; position: absolute; left: 20px; top: calc(50% - 11px); width: 22px; height: 22px; background: currentColor;
+#mic, #mic-test { padding-left: 52px; position: relative; }
+#mic::before, #mic-test::before { content: ""; position: absolute; left: 20px; top: calc(50% - 11px); width: 22px; height: 22px; background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='13' rx='3'/%3E%3Cpath d='M19 10v2a7 7 0 0 1-14 0v-2M12 19v3'/%3E%3C/svg%3E") center / contain no-repeat; }
 /* nothing said yet: "Speak" is the next thing to do, not "I'm done" */
 #interview:has(#answer:placeholder-shown):has(#mic:not([hidden], [aria-pressed=true])) #done { background: var(--card); color: var(--ink); border-color: var(--line); }
 #answer:placeholder-shown ~ .buttons #mic:not([aria-pressed=true]) { background: var(--main); border-color: var(--main); color: #fff; }
 #mic[aria-pressed=true] { background: var(--marigold); border-color: var(--ink); }
+#mic-test[aria-pressed=true] { background: var(--marigold); border-color: var(--ink); }
 .tools { gap: 4px 8px; margin: 32px 0 0 -12px; padding-top: 16px; font-size: .95em; }
 button.switch { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
 .switch::before { content: ""; width: 40px; height: 24px; border-radius: 12px; border: 2px solid var(--line);
@@ -146,6 +153,12 @@ button.switch { display: inline-flex; align-items: center; gap: 10px; text-decor
   #setup .buttons::before, #interview .buttons:not(.tools)::before { content: ""; position: absolute; inset: auto 0 100%; height: 16px; background: linear-gradient(transparent, var(--paper)); pointer-events: none; }
 }
 
+/* the message for an employer: a letter that can be edited, always shown in full */
+.request p + textarea { margin: 16px 0 0; }
+.request textarea { padding: 20px 24px; line-height: 1.6; field-sizing: content; overflow: hidden; resize: none; }
+.request h3 + p, .request p + p { margin-bottom: 8px; }
+.request [role=status] { font-weight: 500; }
+
 /* signing needs width for the arms, not height */
 [data-screen=interview] main:has(#interview.signed) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 main:has(#interview.signed:not([hidden])) #stage { height: auto; aspect-ratio: 1.3; max-height: 100dvh; align-self: end; top: auto; bottom: 0; }
@@ -158,6 +171,9 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
   #panel, main:has(#interview.signed:not([hidden])) #panel { padding: 20px 20px 40px; }
   .progress { margin-bottom: 20px; }
   .rows .choice { padding: 12px 16px; }
+  /* long words in some languages must not stack these buttons over the page */
+  #setup .buttons, #interview .buttons:not(.tools) { flex-wrap: nowrap; }
+  #setup .buttons button, #done { padding-inline: 20px; }
   .note { grid-template-columns: minmax(0, 1fr); }
 }
 /* on a phone Kiran stays in view while the person scrolls and answers */
@@ -169,11 +185,12 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
 }
 /* Windows high contrast removes background colours, so say the same things with borders and system colours */
 @media (forced-colors: active) {
-  .switch::before, .track i, #meter, #meter i { forced-color-adjust: none; }
+  .switch::before, .track i, .meter, .meter i { forced-color-adjust: none; }
   .switch::before { border-color: ButtonText; background: Canvas; }
   .switch[aria-pressed=true]::before { border-color: Highlight; background: Highlight; }
-  .track i, #meter { background: GrayText; }
-  .track i.past, #meter i { background: Highlight; }
+  .track i, .meter { background: GrayText; }
+  .track i.past, .meter i { background: Highlight; }
+  #panel { border: 1px solid; }
   .choice:has(input:checked) { outline: 3px solid Highlight; outline-offset: -3px; }
   button.main { border-width: 3px; }
   .note blockquote span { border-bottom: 3px solid; }
@@ -181,4 +198,27 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
 @media (prefers-reduced-motion: reduce) { .step { animation: none; } button { transition: none; } }
 .calm .step { animation: none; }
 .calm button { transition: none; }
-@media print { button, details:not([open]) { display: none; } body { background: #fff; } }
+/* the room: Kiran's wall fills the screen, and the page is a sheet of paper on it */
+@media (min-width: 801px) {
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--wall) 64dvh, var(--wall-line) 64dvh, var(--wall-line) calc(64dvh + 4px), var(--wall-low) calc(64dvh + 4px)); }
+  #stage { background: none; }
+  #panel { align-self: center; width: auto; max-width: 760px; margin: 24px 40px 24px 0; padding: 24px 48px 32px; background: var(--paper); border-radius: 20px; box-shadow: 0 1px 2px rgb(20 34 44 / .08), 0 12px 32px rgb(20 34 44 / .1); }
+  [data-screen=notes] #panel { max-width: 1040px; margin: 0 auto; }
+  [data-screen=notes] main { padding: 32px 24px; }
+}
+
+@media (min-width: 1500px) { body:not([data-screen=notes]) #panel { justify-self: center; width: 760px; margin-inline: 0; } }
+
+@media print {
+  button, details:not([open]) { display: none; }
+  body { background: #fff; }
+  body::before { display: none; }
+  main { padding: 0 !important; }
+  [data-screen=notes] #panel { max-width: none; padding: 0; box-shadow: none; }
+  .note { padding: 20px 0; }
+  .note p, .note h3, .note blockquote, .request textarea { break-inside: avoid; }
+  .note h3 { break-after: avoid; }
+  .request { break-inside: avoid; }
+  .request textarea { border-color: #999; }
+  .request [role=status] { display: none; }
+}

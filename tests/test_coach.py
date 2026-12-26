@@ -42,6 +42,7 @@ class InterviewCase(unittest.TestCase):
             self.addCleanup(patcher.stop)
         self.interview = Interview("en-IN")
         self.interview.start()
+        self.reply("Any job", judged(doing="skip"))  # past the opening question about the job
 
     def reply(self, text, result):
         with patch.object(brain, "check", return_value=result):
@@ -94,6 +95,61 @@ class TheInterview(InterviewCase):
             lines = self.reply("Skip", judged("skip"))
         self.assertTrue(lines[-1]["finished"])
         self.assertFalse(any(self.interview.answers.values()))
+
+
+class NeverStuck(InterviewCase):
+    def test_the_same_question_to_kiran_twice_is_taken_as_an_answer(self):
+        first = self.reply("What does the job involve?", judged(doing="question"))
+        self.assertIn("AI", first[0]["text"])
+        self.assertEqual(self.interview.answers["introduce-yourself"], "")
+        self.reply("I did a BA. What does the job involve?", judged(doing="question"))
+        self.assertIn("BA", self.interview.answers["introduce-yourself"])
+
+
+class TheJob(InterviewCase):
+    def setUp(self):
+        super().setUp()
+        self.interview = Interview("en-IN")
+
+    def name_a_job(self, situation):
+        with patch.object(brain, "name_job", return_value="shop assistant"), patch.object(brain, "write_job_question", return_value=situation):
+            lines = self.reply("I want to work in a shop", judged(job=0.9))
+            [writing.result() for _, writing in self.interview.coming.values()]
+        return lines
+
+    def test_kiran_asks_which_job_first_and_it_is_not_counted_as_a_question(self):
+        first = self.interview.start()[-1]
+        self.assertEqual((first["question"], first["step"], first["steps"]), ("what-job", 0, 5))
+        self.assertEqual(self.name_a_job("A shelf is empty. What would you do?")[-1]["step"], 1)
+
+    def test_a_situation_from_the_job_replaces_a_general_question(self):
+        self.name_a_job("A shelf is empty. What would you do?")
+        self.reply("", judged(doing="skip"))
+        lines = self.reply("", judged(doing="skip"))
+        self.assertEqual(lines[-1]["text"], "A shelf is empty. What would you do?")
+        self.assertEqual(lines[-1]["steps"], 5)
+
+    def test_a_pasted_advert_gives_two_questions_and_is_not_an_answer(self):
+        with patch.object(brain, "is_advert", return_value=True):
+            self.name_a_job("A question from the advert?")
+        self.reply("", judged(doing="skip"))
+        self.assertEqual(self.interview.question, "job-skill")
+        self.reply("", judged(doing="skip"))
+        self.assertEqual(self.interview.question, "on-the-job")
+        self.assertEqual("".join(self.interview.answers.values()), "")
+
+    def test_the_general_question_stays_when_no_good_situation_was_written(self):
+        self.name_a_job("")
+        self.reply("", judged(doing="skip"))
+        self.assertEqual(self.reply("", judged(doing="skip"))[-1]["question"], "problem-at-work")
+
+    def test_only_hard_answers_go_into_the_message_for_an_employer(self):
+        self.interview.answers |= {"introduce-yourself": "I live in Pune", "ask-for-support": "I need captions"}
+        with patch.object(brain, "write_request", return_value=None) as write:
+            self.interview.employer_message()
+            self.interview.employer_message()
+        write.assert_called_once()
+        self.assertEqual(write.call_args.args[0], ["I need captions"])
 
 
 class HardMoments(unittest.TestCase):

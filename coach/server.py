@@ -21,7 +21,7 @@ from sarvamai.core.api_error import ApiError
 from sarvam_client import client, listen_bytes, speak_bytes
 
 from . import brain
-from .interview import Interview
+from .interview import Interview, background
 
 
 @asynccontextmanager
@@ -189,9 +189,14 @@ def notes(interview_id: str):
     if interview.spent >= Budget.each + 2:  # notes still open after the limit, but not forever
         Budget.check(interview)
     with interview.lock:
+        message = background.submit(interview.employer_message)
         found = interview.notes()
-    Budget.add(0.2, interview)
-    return {"notes": found}
+        try:
+            request = message.result(timeout=25)
+        except Exception:  # the notes matter more
+            request = None
+    Budget.add(0.25, interview)
+    return {"notes": found, "request": request}
 
 
 @app.get("/api/interviews/{interview_id}/still-here", status_code=204)
