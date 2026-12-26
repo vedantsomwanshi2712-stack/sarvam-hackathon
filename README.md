@@ -4,7 +4,7 @@ Interview practice for job seekers with disabilities, in 11 Indian languages inc
 
 Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Learn a New Skill track. Work in progress.
 
-**[Try it live](https://interview-practice-coach-7k6p.onrender.com)**. It runs on a free plan, so the first visit after a quiet spell can take about a minute to open.
+**[Try it live](https://interview-practice-coach-7k6p.onrender.com)** or **[watch the demo video](https://youtu.be/oQncGFR0pic)** (3 minutes). The live site runs on a free plan, so the first visit after a quiet spell can take about a minute to open.
 
 ![Kiran, a cartoon interviewer, asks what you find difficult or challenging. The answer can be typed.](docs/images/interview.jpg)
 
@@ -115,4 +115,4 @@ Voice and answers go to Sarvam AI to be turned into text and answered. This app 
 
 ## Demo
 
-[Live link](https://interview-practice-coach-7k6p.onrender.com). _Demo video goes here._
+[Live link](https://interview-practice-coach-7k6p.onrender.com). [Demo video](https://youtu.be/oQncGFR0pic), 3 minutes, with English captions. The answers in it are made up, and the voices are computer voices. [How it was filmed](tools/demo-video/README.md).
