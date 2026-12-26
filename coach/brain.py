@@ -483,13 +483,13 @@ def write_request(answers, job, language, easy):
         return None
     system = (
         "A job seeker said what would help them in an interview or at work. List each arrangement that they asked for, as JSON. "
-        "Write each one in plain English so that it completes the sentence 'For the interview, I would need ...'. "
-        "For example: 'a sign language interpreter', 'the questions in writing', 'time to finish what I am saying without being "
-        "interrupted', 'a room on the ground floor'. "
-        "List each need once. Only what they need for themselves so that they can take part, not ideas for the office, how they already work or how they would solve a "
+        "Write each one in plain English so that it completes the sentence 'To do my best at work, I would need ...'. "
+        "For example: 'an interpreter in meetings', 'instructions in writing', 'time to finish what I am saying without being "
+        "interrupted', 'a desk on the ground floor'. "
+        "List each need once. Only what they need for themselves so that they can work, not ideas for the office, how they already work or how they would solve a "
         "problem. Keep the details they gave, such as how long or which kind. At most 4. Never add an arrangement. "
         "A reason is not an arrangement: leave out who they are and why they need it, and never name a disability, an illness, a wheelchair or how they speak. "
-        "They may not want to tell an employer that. Do not repeat the words 'for the interview'."
+        "They may not want to tell an employer that. Do not repeat the words 'to do my best at work'."
     )
     for _ in range(3):
         try:
@@ -511,7 +511,7 @@ def write_request(answers, job, language, easy):
         wanted = f" {needs[0]}." if len(needs) == 1 else ":\n" + "\n".join(f"- {need}" for need in needs)
         message = (
             "Hello [name],\n\nThank you for inviting me to the interview" + (f" for the {job} job" if job else "") + ".\n\n"
-            f"For the interview, I would need{wanted}\n\n"
+            f"To do my best at work, I would need{wanted}\n\n"
             "Could you please tell me if this can be arranged? I am happy to answer any questions about it.\n\nThank you,\n[your name]"
         )
         # judged without the person's own words, because those may well name their disability
