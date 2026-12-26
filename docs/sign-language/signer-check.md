@@ -11,7 +11,7 @@ Use the check page (`web/signing/check.html`, or the link Vedant sends you). It 
 ## On paper
 
 1. Open the signing page. Turn off "Show the words".
-2. Watch one clip. Use "Half" speed if you want.
+2. Watch one clip. It plays a little slower than the real signer. Use "Half" speed if you want.
 3. Tell us what Kiran signed. You can sign, write or type.
 4. Turn on "Show the words". Answer the questions below.
 
@@ -31,9 +31,9 @@ Use the check page (`web/signing/check.html`, or the link Vedant sends you). It 
 ## Clips
 
 1. Tell me about yourself
-2. Why do you want a job?
-3. Why do you want to work in this company?
-4. Are you ready to work in shifts? *(There is an extra sign at the start. Keep it or cut it?)*
+2. Why do you want a job? *(Can you see the sign for "job"? Is it the right sign?)*
+3. Why do you want to work in this company? *(Can you see the signs for "work" and "company"? Is "work" Indian Sign Language here, or American?)*
+4. Are you ready to work in shifts? *(There is an extra sign at the start. Keep it or cut it? Is the sign for "work" Indian Sign Language, or American?)*
 5. Are you ready to relocate for work? *(Look at the left hand, about 2 seconds in. The video is blurred there. Are the fingers right?)*
 6. How much salary do you want?
 7. Why did you leave your last job? *(We cut this from a longer video. Is anything missing?)*

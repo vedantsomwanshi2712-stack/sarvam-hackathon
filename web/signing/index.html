@@ -30,7 +30,7 @@
     <label>Clip <select id="clip"></select></label>
     <button id="again" type="button">Play</button>
     <button id="pause" type="button">Pause</button>
-    <label>Speed <select id="speed"><option value="1">Normal</option><option value="0.5">Half</option><option value="0.25">Quarter</option></select></label>
+    <label>Speed <select id="speed"><option value="0.85">Easy to follow</option><option value="1">As the signer signed it</option><option value="0.5">Half</option><option value="0.25">Quarter</option></select></label>
     <label><input id="words" type="checkbox" checked> Show the words</label>
   </div>
   <small id="source"></small>
@@ -48,8 +48,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#dfe6e2');
 light(scene);
 const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
-camera.position.set(0, 1.38, 2.35);
-camera.lookAt(0, 1.38, 0);
+camera.position.set(0, 1.36, 2.166); // from just above the hips to just above the highest sign
+camera.lookAt(0, 1.36, 0);
 const character = await Character.load(scene);
 const signer = new Signer(character);
 const draw = () => {

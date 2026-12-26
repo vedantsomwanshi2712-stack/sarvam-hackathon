@@ -62,7 +62,7 @@ const soft = (x) => { const t = Math.min(Math.max(x, 0), 1); return t * t * t * 
 export class Signer {
   constructor(character) {
     this.character = character;
-    this.speed = 1;
+    this.speed = 0.85; // a little slower than the signers, so each hand shape can be read; 1 is their own speed
     this.paused = false;
     this.clip = null;
   }

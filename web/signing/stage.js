@@ -18,14 +18,14 @@ export async function stage(canvas, model) {
   character.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const signer = new Signer(character);
 
-  // Signing needs about 1.5 m across and from the hips to above the head, whatever the screen shape.
+  // Signing needs about 1.2 m across and from the hips to above the head, whatever the screen shape.
   const fit = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const half = Math.max(0.55, 0.74 / camera.aspect);
-    const middle = Math.max(1.38, 0.86 + half); // Kiran has no legs, so keep the lower edge above the hips
+    const half = Math.max(0.5, 0.6 / camera.aspect);
+    const middle = 0.86 + half; // Kiran has no legs, so keep the lower edge above the hips
     camera.position.set(0, middle, half / Math.tan((camera.fov / 2) * Math.PI / 180));
     camera.lookAt(0, middle, 0);
     camera.updateProjectionMatrix();

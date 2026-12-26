@@ -9,7 +9,7 @@ Example: in EnAble India's video, the signer turns both palms up and lowers thei
 ## Steps
 
 1. `track.py` watches a video and saves points on the hands, body and face. It saves no picture.
-2. `solve.py` turns those points into joint movements for Kiran, using `fit.py` for the hands.
+2. `solve.py` turns those points into joint movements for Kiran, using `fit.py` for the hands and the hand shapes written down in `shapes.json`.
 3. `web/signing/motion.js` plays the result on Kiran. See it at `web/signing/index.html`.
 
 ```
@@ -29,6 +29,14 @@ These are for learning a word or a set phrase. **Never play them one after anoth
 
 `web/signing/check.html` takes a signer or translator through the questions one at a time. They watch first, without seeing the words, so their answer isn't influenced. At the end they copy a short report. Nothing is sent anywhere.
 
+## Hand shapes
+
+The trackers often turn a tight fist, a pointing finger or a pinch into a loose, half-open hand, and then the sign can't be read. So the hand shapes were looked at in the video, picture by picture, and written down in `shapes.json`. Kiran's fingers hold those shapes while the trackers still give the movement.
+
+For example, `"right": [[37, 50, "tpfff"]]` says that from picture 37 to 50 the thumb and first finger pinch and the other three are folded. The letters are explained in `shapes.py`.
+
+The notes describe what the signer in the video does. **Never use them to change a sign.** If a sign is wrong, film a signer instead.
+
 ## What the program corrects
 
 - **Two trackers.** One is good at open hands and loses fists. The other always finds hands but is flat. The hand that best agrees with both is used. If the 3D one misses a pointing finger that the other sees twice, it is ignored for that finger. Fingertips hidden inside a fist are closed onto the palm.
@@ -45,11 +53,12 @@ These are for learning a word or a set phrase. **Never play them one after anoth
 - Three of the videos (salary, shifts, why you left) show every fifth picture twice. Copying that froze Kiran five times a second, so `track.py` finds the copies and `solve.py` leaves them out.
 - Trackers shake a little on every picture. Slow moments are smoothed a lot and quick ones very little, so a held sign is steady and a fast sign keeps its shape.
 - Shoulders follow a raised or reaching arm. This is a rule about bodies, not something measured from the signer. The hands still land where the signer's do.
-- `motion.js` follows a curve through the poses, and moves in and out of each clip gently.
+- `motion.js` follows a curve through the poses, and moves in and out of each clip gently. It plays at 85% of the signer's speed, so the hand shapes can be read.
 - After changing any smoothing, compare quick movements with the video. Too much of it can remove a short movement completely.
 
 ## Known weak spots
 
+- "Work" is signed fist on fist in the EnAble India videos ("Why do you want to work in this company?" and "Are you ready to work in shifts?"). The government's ISL Dictionary signs it another way, with one raised hand. Kiran copies the video. A signer should say which one to use.
 - Fast, blurred fingers are a best guess.
 - "Tell me about yourself" comes from an interpreter who is small in the picture and sits at an angle, so it is the least exact.
 - "Are you ready to work in shifts?" begins with an extra sign before the question. A signer should say whether to keep it.
