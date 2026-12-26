@@ -186,6 +186,21 @@ def ease_between(a, b, w):
     return a * R.from_rotvec(unit(q[:, :3]) * (angle * w)[:, None])
 
 
+def ease_arm(a, b, w):
+    """ease_between for a bone that lies along x. Where the bone points and how it is rolled are
+    blended separately. Blended as one, a forearm that also has to roll over would swing out sideways."""
+    def split(q):
+        roll = 2 * np.arctan2(q[..., 0], q[..., 3])
+        return R.from_quat(q) * R.from_rotvec(np.multiply.outer(roll, [-1.0, 0, 0])), roll
+    points, roll = split(a.as_quat())
+    rest_points, rest_roll = split(np.asarray(R.from_quat(b).as_quat()))
+    roll = np.unwrap(roll)
+    moving = (w > 0.05) & (w < 0.95)
+    near = np.median(roll[moving]) if moving.any() else roll[0]
+    rest_roll += 2 * np.pi * np.round((near - rest_roll) / (2 * np.pi))
+    return ease_between(points, rest_points.as_quat(), w) * R.from_rotvec(np.outer(roll + (rest_roll - roll) * w, [1, 0, 0]))
+
+
 def calm_down(rotations, seconds, fps):
     """Take the tremble out of slow moments and leave quick ones sharp.
 
@@ -323,7 +338,13 @@ def solve(data, sigma=0.9, start=None, end=None):
             guess[i] = (fore_rot[i].inv() * palm_of(solid[i])).as_quat()
         palm_guess = fore_rot * steady_rot(guess, ok, 2.0)
         views = np.array([views_of(f, side, scale, flip) for f in frames])
-        hand = fit_hand(views, solid, ok, fore_rot.as_matrix(), palm_guess.as_matrix(), ok, wrist_seen(frames, side, scale, flip), fps)
+        at = wrist_seen(frames, side, scale, flip)
+        # When hands overlap, a tracker can follow the wrong one. The arm shows which hand is whose.
+        other = wrist_seen(frames, "right" if side == "left" else "left", scale, flip)
+        own, theirs = (np.linalg.norm(views[:, :, 0, :2] - w[:, None, :2], axis=-1) for w in (at, other))
+        lost = (own > 0.3) & (theirs < own * 0.5) & (np.minimum(at[:, None, 2], other[:, None, 2]) > 0.5)
+        views[lost, :, 2] *= 0.25
+        hand = fit_hand(views, solid, ok, fore_rot.as_matrix(), palm_guess.as_matrix(), ok, at, fps)
         report[side] = hand
 
         # Now move from the signer's proportions to the character's: put the character's hand
@@ -379,7 +400,7 @@ def solve(data, sigma=0.9, start=None, end=None):
         down = gaussian_filter1d(1 - fade(height, -1.15, -0.85), 1.5)
         lowered[side] = down
         for k, r in solved.items():
-            r = ease_between(r, RESTING[k], down)
+            r = (ease_arm if k in ("UpperArm", "LowerArm", "Hand") else ease_between)(r, RESTING[k], down)
             q = r.as_quat() * ([1, -1, -1, 1] if flip else [1, 1, 1, 1])
             bones[side + k] = R.from_quat(q)
 

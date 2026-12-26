@@ -118,7 +118,10 @@ def fit_hand(views, solid, solid_ok, forearm, start, start_ok, wrist_at, fps=25,
 
     first = t(start)
     palm = torch.cat([first[..., 0], first[..., 1]], -1).requires_grad_()
-    where = (xy[:, :, 0] * sure[:, :, :1]).sum(1) / sure[:, :, :1].sum(1).clamp(min=1e-3)
+    # Start at the wrist the hand trackers agree on, and at the arm's wrist where they saw nothing.
+    hands = sure[:, :, :1].sum(1)
+    arms = 0.2 * wrist_at[:, 2:] + 1e-4
+    where = ((xy[:, :, 0] * sure[:, :, :1]).sum(1) + wrist_at[:, :2] * arms) / (hands + arms)
     where = where.clone().requires_grad_()
     fingers = torch.tensor([0.0, 0.5, 0.6, 0.35]).repeat(n, 4, 1).requires_grad_()
     thumb = torch.tensor([0.3, 0.1, 0.0, 0.2, 0.2]).repeat(n, 1).requires_grad_()

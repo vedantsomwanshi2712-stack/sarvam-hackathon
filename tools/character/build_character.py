@@ -495,6 +495,9 @@ class Face:
         t = np.linspace(-1, 1, 41)
         L, R = np.clip(t, 0, 1), np.clip(-t, 0, 1)  # its left is +X
         side = lambda name: self.pair(name, 1) * L + self.pair(name, -1) * R
+        # lips lift as a whole on each side, so the middle moves with both
+        half = smoothstep(-0.6, 0.6, t)
+        lips = lambda name: self.pair(name, 1) * half + self.pair(name, -1) * (1 - half)
         open_jaw = g("jawOpen") * (1 - 0.92 * g("mouthClose"))
         narrow = 1 - 0.50 * g("mouthPucker") - 0.34 * g("mouthFunnel") - 0.10 * g("jawOpen")
         wide = 1 + 0.17 * side("mouthSmile") + 0.20 * side("mouthStretch") + 0.09 * side("mouthDimple")
@@ -504,15 +507,17 @@ class Face:
         base = 1.5830 + corner * np.abs(t) ** 1.7 + 0.004 * g("mouthShrugLower")
         base = base - 0.0065 * open_jaw * np.abs(t) ** 1.7
         bow = np.sqrt(np.maximum(1 - np.abs(t) ** 2.2, 0))
-        up = 0.0035 * open_jaw + 0.0085 * g("mouthFunnel") + 0.0035 * g("mouthPucker") + 0.0080 * side("mouthUpperUp") + 0.003 * g("mouthShrugUpper")
-        dn = 0.0235 * open_jaw + 0.0085 * g("mouthFunnel") + 0.0030 * g("mouthPucker") + 0.0095 * side("mouthLowerDown")
+        up = 0.0035 * open_jaw + 0.0085 * g("mouthFunnel") + 0.0035 * g("mouthPucker") + 0.0110 * lips("mouthUpperUp") + 0.003 * g("mouthShrugUpper")
+        dn = 0.0235 * open_jaw + 0.0085 * g("mouthFunnel") + 0.0030 * g("mouthPucker") + 0.0100 * lips("mouthLowerDown")
         top, low = base + up * bow, base - dn * bow
         gap = top - low
         out = 0.007 * g("mouthPucker") + 0.0055 * g("mouthFunnel")
         v = np.linspace(0, 1, 9)[None]
         X = x[:, None]
         parts.sheet("dark", "#3a1114", X, low[:, None] + gap[:, None] * v, 0.0012, self)
-        teeth = np.minimum(gap * 0.36, 0.0062)
+        # with the jaw shut, parted lips show closed teeth and not a dark mouth
+        shut = 0.0110 * lips("mouthUpperUp") + 0.0100 * lips("mouthLowerDown")
+        teeth = np.maximum(np.minimum(gap * 0.36, 0.0062), 0.92 * shut * bow)
         parts.sheet("white", "#fffaf2", X * 0.90, top[:, None] - teeth[:, None] * (1 - v), 0.0020, self)
         # tongue rests low inside, and can come out over the lip
         out_t = g("tongueOut")

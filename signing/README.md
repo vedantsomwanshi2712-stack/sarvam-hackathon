@@ -37,6 +37,7 @@ These are for learning a word or a set phrase. **Never play them one after anoth
 - **A mouth that turns down** is reported by the tracker as a raised chin, which hardly shows on Kiran. It is shown as a frown, unless the lips are pressed together or smiling.
 - **Kiran's hands are smaller than the signer's.** When two hands come close, the gap between them is kept the same, so fingertips that touch in the video also touch on Kiran.
 - **Hands stay in front of the chest.** A flat video says little about depth, so an arm that would sink into the body is moved forward.
+- **Hands that overlap** can confuse a tracker into following the wrong one. The arms show which hand is whose, so a tracker that sits on the other hand counts for less.
 - **Resting hands** hang at Kiran's sides, because cameras often cut them off.
 
 ## What keeps the movement fluid
