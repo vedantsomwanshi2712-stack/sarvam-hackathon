@@ -194,6 +194,7 @@ function bringKiran() {
 
 async function begin() {
   options = await (await call('api/options')).json();
+  $('hard-choice').hidden = !options.hard; // only when there are reviewed questions for it
   $('signed-choice').hidden = !options.signed; // only when a signer has checked the clips
   pick(options.setups[0]);
   // start in the language the browser already uses, when we have it
@@ -222,7 +223,7 @@ $('setup').onsubmit = async (event) => {
   try {
     const { code } = language;
     const { id, lines } = await post('api/interviews', {
-      language: code, setup: chosen.id, easy: settings.easy, practice: new FormData($('setup')).get('practice'), name: personName(),
+      language: code, easy: settings.easy, practice: new FormData($('setup')).get('practice'), name: personName(),
     });
     talk = { id, language, clips: Promise.resolve(), turn: 0, lines: [] };
     $('interview').classList.toggle('signed', lines.some((l) => l.clip));
@@ -492,6 +493,16 @@ function employerMessage({ message, own }) {
   return element('section', { className: 'note request' }, head, card);
 }
 
+/** One clear thing to do next, above all the notes. */
+function practiseNext({ id, question, note, again }) {
+  const head = element('div'), card = element('div', { className: 'said' });
+  head.append(element('h2', { textContent: t('Practise this next') }));
+  card.append(element('p', { textContent: question }));
+  if (!again) card.append(element('h3', { textContent: t('One thing to add') }), element('p', { textContent: note.add_next }));
+  card.append(element('div', { className: 'buttons' }, element('button', { type: 'button', textContent: t('Practise it now'), onclick: () => tryAgain(id) })));
+  return element('section', { className: 'note next' }, head, card);
+}
+
 async function showNotes() {
   const { id } = talk;
   talk.turn += 1;
@@ -501,7 +512,7 @@ async function showNotes() {
   mood('thinking');
   status('Writing your notes');
   try {
-    const { notes, request } = await post(`api/interviews/${id}/notes`);
+    const { notes, request, next } = await post(`api/interviews/${id}/notes`);
     let latest; // the note for the question that was just practised again
     $('notes-list').lang = spoken(talk.language.code);
     const part = (title, text) => (text ? [element('h3', { textContent: t(title) }), element('p', { textContent: text })] : []);
@@ -532,6 +543,8 @@ async function showNotes() {
       return element('article', { className: 'note' }, asked, card);
     }));
     if (!$('notes-list').children.length) $('notes-list').append(element('p', { textContent: t('You did not answer any questions this time, so there are no notes.') }));
+    const first = notes.find((n) => n.id === next);
+    if (first) $('notes-list').prepend(practiseNext(first));
     if (request) $('notes-list').append(employerMessage(request));
     show('notes');
     const changed = latest?.querySelector('.again h3');

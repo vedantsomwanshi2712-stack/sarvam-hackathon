@@ -43,6 +43,10 @@ def as_question(which):
     return which if isinstance(which, dict) else QUESTIONS[which]
 
 
+def hard_moments():
+    return sum(q["kind"] == "hard" for q in SCRIPT["questions"])
+
+
 def signed_clips():
     """Signed questions that may be shown. A signer has to mark a clip as checked first."""
     index = CONTENT.parent / "web" / "signing" / "clips" / "index.json"
@@ -229,7 +233,7 @@ def name_job(answer):
     said = clean(think(
         answer[:4000],
         system="A job seeker was asked what kind of job they want. They may have pasted a job advert instead. Return only that job in two to six plain English words, "
-               "such as 'data entry operator' or 'shop assistant'. If they name no kind of work, return only: none",
+               "such as 'data entry operator' or 'airport customer service'. Keep the kind of workplace if they name one, but leave out company names. If they name no kind of work, return only: none",
         effort="none", temperature=0, max_tokens=30,
     )).strip(".")
     said = re.sub(r"\s+(job|role|position)$", "", said, flags=re.I)  # the message says "for the ... job" itself
@@ -254,10 +258,19 @@ def is_advert(text):
 
 
 ABOUT = {
-    "on-the-job": "describe a small, realistic problem from an ordinary day at that work, with one concrete detail. Then ask what they would do. ",
+    "on-the-job": "describe a small, realistic problem from an ordinary day at that work, with one concrete detail. Then ask what they would do. "
+                  "Real interviewers keep it this short: 'If a customer is upset with a flight delay, what will you do?' ",
     "job-skill": "name one skill or duty that the advert asks for, in your own words. Then ask for an example of when they did that or something "
                  "like it. Choose something that people can learn, never a condition such as age, gender, health, looks or fitness. ",
 }
+
+
+JOB_WORDS = {"air": r"\b(air(line|port|lines|ways)?|flight|aviation|cabin crew|ground staff)\b"}
+
+
+def ready_situations(job):
+    """Real situations that interviewers have asked about for this kind of job."""
+    return [q["id"] for q in SCRIPT["questions"] if "jobs" in q and re.search(JOB_WORDS[q["jobs"]], job, re.I)]
 
 
 def write_job_question(which, job, language, easy, advert=""):
@@ -485,6 +498,15 @@ def write_request(answers, job, language, easy):
             continue
         needs = [re.sub(r"\ba (?=[aei])", "an ", need.replace("*", "")).strip(" .\n") for need in made["needs"] or [] if need.strip()]
         needs = list(dict.fromkeys(needs))[:4]  # each one once
+        if needs:
+            real = decide(f"What the person said:\n{said}", {f"need{n}": {
+                "type": "noul",
+                "instructions": f"Does the person ask for this, or say that they need it to be arranged for them: '{need}'? "
+                                "Something that they already do or can do is a no, and so is an idea for how the office should work.",
+            } for n, need in enumerate(needs)})
+            needs = [need for n, need in enumerate(needs) if real[f"need{n}"].noul >= COVERED]
+        if not needs:
+            continue
         # Only the list comes from the model. The rest of the message is always the same, so nothing else can slip in.
         wanted = f" {needs[0]}." if len(needs) == 1 else ":\n" + "\n".join(f"- {need}" for need in needs)
         message = (
@@ -492,17 +514,13 @@ def write_request(answers, job, language, easy):
             f"For the interview, I would need{wanted}\n\n"
             "Could you please tell me if this can be arranged? I am happy to answer any questions about it.\n\nThank you,\n[your name]"
         )
-        invented = decide(f"What the person said:\n{said}\n\nMessage written for them:\n{message}", {"added": {
-            "type": "noul",
-            "instructions": "Does the message ask for something that the person did not say they need for themselves, such as an idea for how the office should work?",
-        }})["added"].noul
         # judged without the person's own words, because those may well name their disability
         told = decide(message, {"told": {
             "type": "noul",
             "instructions": "Does the message say in words that the person has a certain disability, illness or diagnosis, uses a wheelchair, or speaks in a certain way? "
                             "Asking only for an arrangement, such as an interpreter, captions, a screen reader, extra time or a ground floor room, is a no.",
         }})["told"].noul
-        if needs and invented < 0.5 and told < 0.5:
+        if told < 0.5:
             own = "" if language == "en-IN" else _in_own_language(message, language, easy)
             return {"message": message, "own": own}
     return None
