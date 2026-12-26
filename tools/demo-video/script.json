@@ -1,0 +1,51 @@
+{
+  "n_open": {
+    "say": "This is an interview coach for job seekers with disabilities in India. You are watching the real app."
+  },
+  "n_language": {
+    "say": "It speaks eleven languages. Let's choose Hindi."
+  },
+  "n_help": {
+    "say": "Next, you say what would help you. With a speech disability, there is no time limit, and you can check your words before they are sent."
+  },
+  "n_waited": {
+    "say": "It waited. A turn ends only when you say so. Saaras wrote the answer down. Next, Prism checks what is missing, and Sarvam 105B asks about it."
+  },
+  "n_job": {
+    "say": "Kiran wrote that question for the job we typed: data entry in a hospital."
+  },
+  "n_notes": {
+    "say": "At the end, you get notes on what you said, never on how you said it."
+  },
+  "n_again": {
+    "say": "You can try a question again, and see what your new answer adds."
+  },
+  "n_deaf": {
+    "say": "If you are deaf, everything is written on screen, and you type."
+  },
+  "n_support": {
+    "say": "You can also practise the questions about disability and support."
+  },
+  "n_message": {
+    "say": "Kiran turns what you asked for into a message you can send to an employer, and asks for nothing else."
+  },
+  "n_end": {
+    "say": "Practise your interview, at your own pace."
+  },
+  "c_story1": {
+    "say": "मैंने बी कॉम किया है, और दो साल से एक मेडिकल स्टोर का हिसाब रख रहा हूँ।",
+    "english": "I have a B.Com, and for two years I have kept the accounts of a medical store."
+  },
+  "c_story2": {
+    "say": "पिछले साल, सारे पुराने बिल मैंने ही कंप्यूटर पर चढ़ाए।",
+    "english": "Last year, I was the one who put all the old bills on the computer."
+  },
+  "c_phrase": {
+    "say": "मेरा जवाब पूरा हुआ।",
+    "english": "That is my answer."
+  },
+  "c_detail": {
+    "say": "मुझे हर एंट्री ध्यान से जाँचना अच्छा लगता है। मैंने एक्सेल में काम किया था।",
+    "english": "I like checking every entry with care. I did it in Excel."
+  }
+}

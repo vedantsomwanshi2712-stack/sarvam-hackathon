@@ -1,21 +1,19 @@
-# Demo video script (draft)
+# Demo video
 
-About two and a half minutes. Captions on for the whole video. Every screen shown must be the real app.
+About 3 minutes, made with [`tools/demo-video`](../tools/demo-video/README.md). Every screen is the real app.
 
-| Time | On screen | Said, and shown as captions |
-|---|---|---|
-| 0:00 | A normal voice bot cuts in during a pause. Act this out, do not show a real product. | "Most voice bots think you have finished when you go quiet. If you stammer, or need time to find words, they cut you off." |
-| 0:15 | Our first screen. Choose Hindi, then "Speech disability". | "This is an interview coach for job seekers with disabilities. You choose your language and what helps you." |
-| 0:30 | A spoken Hindi answer with a pause of about 6 seconds in the middle. Show a small timer during the pause. | Let the pause play in full, with no talking over it. Then: "It waited. Your turn ends only when you say so, by button or by saying a phrase." |
-| 0:55 | Kiran's follow-up question. Highlight the words it picked up from the answer. | "Saaras writes down the answer. Prism checks what is missing. Sarvam 105B asks about that, and Bulbul says it aloud." |
-| 1:15 | The question "Is there anything you need from us to do your best here?", then the message for a real employer in the notes. | "You can also practise asking for support. Kiran turns what you asked for into a message you can send." |
-| 1:45 | The notes, then "Try this question again" and the green box. | "The notes are about what you said, never how you said it. Try again, and it shows what your new answer adds." |
-| 2:05 | Signed questions, only if a deaf person or signer has checked them by then. Otherwise leave this out. | "Kiran can also ask in Indian Sign Language, with movement copied from real signers." |
-| 2:15 | Words from testers, named only the way each person chose. | Their own words. |
-| 2:30 | Link to the app and the repo. | "Practise your interview, at your pace." |
+| Part | On screen |
+|---|---|
+| Start | Choose Hindi, then "Speech disability" |
+| Interview in Hindi | An answer with a 6 second pause. Kiran waits, then asks about what was said. |
+| A question about the job | Kiran asks about a patient's file, because the job typed was data entry in a hospital |
+| Notes | What came through, one thing to add, and what is new after trying again |
+| Deaf or hard of hearing, in English | No sound from the app, typed answers, then the message for an employer |
 
-## Before recording
+Everything said is also written: English captions run under the app for the whole video.
 
-- Record a real person answering, not a computer voice, and ask before using their voice.
-- Use answers made up for the video, with no private details.
-- Say which parts are placeholders if any part of the app is not reviewed yet.
+## Still to come
+
+- A real person's voice for the answers. It is a computer voice now, and the video says so. Ask before using anyone's voice.
+- Signed questions, only after a deaf person or a signer has checked them.
+- Words from testers, named only the way each person chose.
