@@ -1,0 +1,13 @@
+[
+  { "id": "introduce-yourself", "label": "Tell me about yourself", "kind": "question", "checked": false },
+  { "id": "why-want-job", "label": "Why do you want a job?", "kind": "question", "checked": false },
+  { "id": "why-this-company", "label": "Why do you want to work in this company?", "kind": "question", "checked": false },
+  { "id": "salary", "label": "How much salary do you want?", "kind": "question", "checked": false },
+  { "id": "shifts", "label": "Are you ready to work in shifts?", "kind": "question", "checked": false },
+  { "id": "relocate", "label": "Are you ready to relocate for work?", "kind": "question", "checked": false },
+  { "id": "why-left-job", "label": "Why did you leave your last job?", "kind": "question", "checked": false },
+  { "id": "after-last-job", "label": "What did you do after you left your last job?", "kind": "question", "checked": false },
+  { "id": "hello", "label": "Hello", "kind": "greeting", "checked": false },
+  { "id": "how-are-you", "label": "How are you?", "kind": "greeting", "checked": false },
+  { "id": "thank-you", "label": "Thank you", "kind": "greeting", "checked": false }
+]

@@ -1,0 +1,128 @@
+{
+  "clips": {
+    "why-want-job": {
+      "face": [[12, 30, {"browDown": 0.55, "mouthFrown": 0.4}], [31, 52, {"browDown": 0.65, "jawOpen": 0.12}], [55, 80, {"browDown": 0.75, "jawOpen": 0.12}]],
+      "right": [[31, 36, "sffff"], [37, 50, "tpfff"], [73, 80, "..1cc"]],
+      "left": [[32, 51, "sffff"]]
+    },
+    "why-this-company": {
+      "face": [[64, 78, {"browDown": 0.5, "jawOpen": 0.1}], [80, 110, {"browDown": 0.8, "jawOpen": 0.2}]],
+      "right": [[18, 29, "o1fff", [0.28, 0.28, 0.92]], [54, 61, "sffff"], [71, 77, "shfff"]],
+      "left": [[54, 61, "sffff"], [72, 79, "shffh"]]
+    },
+    "salary": {
+      "face": [[24, 30, {"jawOpen": 0.25}]],
+      "right": [[9, 14, "o1fff", [0.22, 0.3, 0.93]], [25, 35, "shfff"], [36, 38, "tpfff"], [39, 42, "s1fff"], [45, 50, ".bbbb"]],
+      "left": [[25, 38, "shhhh"]]
+    },
+    "shifts": {
+      "face": [[82, 97, {"jawOpen": 0.12}], [108, 130, {"browDown": 0.75, "eyeSquint": 0.45}]],
+      "right": [[6, 17, "acfff"], [36, 54, "a.fff"], [60, 73, "o1fff", [0.35, 0.1, 0.93]], [76, 101, "sffff"], [103, 106, "o1fff", [0.4, 0.3, 0.85]], [112, 127, "sffff"]],
+      "left": [[6, 17, "a1fff"], [76, 101, "sffff"], [112, 127, "sffff"]]
+    },
+    "relocate": {
+      "face": [[48, 53, {"browDown": 0.5, "mouthUpperUp": 0.35}], [54, 82, {"browDown": 0.6}]],
+      "right": [[52, 55, "sffff"], [58, 80, "obchh"]],
+      "left": [[39, 43, ".1fff"], [53, 57, "sffff"]]
+    },
+    "introduce-yourself": {
+      "face": [[31, 36, {"jawOpen": 0.35}], [30, 69, {"eyeBlink": 0.05, "eyeSquint": 0.1}]],
+      "right": [[24, 33, "a1fff"], [36, 38, "a1fff", [0.75, -0.6, 0.3]], [42, 52, "tpfff"], [56, 64, ".1111"]],
+      "left": [[38, 53, "a1fff"], [56, 66, ".1111"]],
+      "lowered": {"left": [0, 33]}
+    },
+    "why-left-job": {
+      "meet": [[112, 114, 12, 8]],
+      "face": [[104, 109, {"browDown": 0.4, "mouthUpperUp": 0.35, "jawOpen": 0.12}], [110, 147, {"browDown": 0.75, "jawOpen": 0.35}]],
+      "right": [[19, 31, "acfff"], [32, 46, "a1fff", [0.8, 0.2, 0.55]], [65, 74, "tp111"], [81, 102, "o1fff", [0.75, 0.2, 0.6]], [103, 106, "o1fff", [0.95, 0.1, 0.3]], [108, 111, ".cccc"], [112, 114, ".bbbb", [0.9, -0.35, 0.25]], [115, 117, ".cccc"], [119, 122, "o1111"], [127, 146, "sffff"]],
+      "left": [[19, 37, "a1fff"], [70, 106, ".1111"], [127, 146, "sffff"]]
+    },
+    "after-last-job": {
+      "meet": [[103, 105, 8, "palm"], [110, 113, 8, 8]],
+      "face": [[58, 140, {"browOuterUp": 0.7, "browInnerUp": 0.45}], [71, 80, {"jawOpen": 0.25}], [85, 95, {"mouthFrown": 0.55}]],
+      "right": [[44, 57, "o1fff", [0.7, 0.1, 0.7]], [58, 69, "o1fff", [0.85, 0.15, 0.5]], [72, 81, ".cccc"], [102, 105, "a1fff"]],
+      "left": [[20, 68, ".1111"], [99, 105, ".1111"], [108, 114, "a1fff"]],
+      "raised": {"left": [22, 70]}
+    }
+  },
+  "words": {
+    "again-repeat": {
+      "right": [[40, 58, "a1fff"]]
+    },
+    "answer": {
+      "right": [[17, 47, "offff"]],
+      "left": [[17, 47, "offff"]]
+    },
+    "boss": {
+      "right": [[26, 51, "offff"]]
+    },
+    "confidence": {
+      "right": [[45, 62, "sffff"]]
+    },
+    "deaf": {
+      "right": [[32, 60, ".1fff"]]
+    },
+    "good-morning": {
+      "right": [[29, 35, "offff"]]
+    },
+    "good-afternoon": {
+      "right": [[23, 31, "offff"]]
+    },
+    "help": {
+      "right": [[24, 46, "offff"]]
+    },
+    "i-understand": {
+      "right": [[49, 72, "..fff"]]
+    },
+    "i-dont-understand": {
+      "right": [[48, 55, "..fff"]]
+    },
+    "interpret-interpreter": {
+      "right": [[22, 50, "tp..."]],
+      "left": [[22, 50, "tp..."]]
+    },
+    "interview": {
+      "right": [[50, 84, "a1fff"]],
+      "left": [[50, 84, "a1fff"]]
+    },
+    "job": {
+      "right": [[69, 80, "tpfff"]]
+    },
+    "leave-absent": {
+      "right": [[25, 60, ".1fff"]]
+    },
+    "manager": {
+      "right": [[58, 73, "sffff"], [87, 93, "offff"]],
+      "left": [[58, 68, "sffff"]]
+    },
+    "my-name-is": {
+      "right": [[24, 30, "sffff"]]
+    },
+    "nice-to-meet-you": {
+      "right": [[37, 57, "offff"]]
+    },
+    "office": {
+      "right": [[15, 40, "tp111"]]
+    },
+    "qualification": {
+      "right": [[46, 70, "affff"]],
+      "left": [[48, 70, "affff"]]
+    },
+    "ready": {
+      "right": [[20, 26, "tp111"]],
+      "left": [[20, 26, "tp111"]]
+    },
+    "select": {
+      "right": [[36, 55, "tp..."]]
+    },
+    "strength": {
+      "right": [[28, 50, "affff"]]
+    },
+    "what-is-your-name": {
+      "right": [[22, 28, "affff"]]
+    },
+    "work": {
+      "right": [[22, 42, "tpfff"]]
+    }
+  }
+}

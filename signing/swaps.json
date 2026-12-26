@@ -1,0 +1,14 @@
+{
+  "why-want-job": {
+    "after": 36, "before": 51, "words": [{"word": "job", "take": [45, 78]}]
+  },
+  "why-this-company": {
+    "after": 28, "before": 63, "words": [{"word": "company", "take": [42, 79]}, {"word": "work", "take": [23, 42]}]
+  },
+  "shifts": {
+    "after": 74, "before": 80, "words": [{"word": "work", "take": [23, 42]}]
+  },
+  "salary": {
+    "after": 34, "before": 51, "words": [{"word": "salary", "take": [21, 72]}]
+  }
+}
