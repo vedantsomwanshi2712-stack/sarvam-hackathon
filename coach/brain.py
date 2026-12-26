@@ -43,6 +43,10 @@ def as_question(which):
     return which if isinstance(which, dict) else QUESTIONS[which]
 
 
+def hard_moments():
+    return sum(q["kind"] == "hard" for q in SCRIPT["questions"])
+
+
 def signed_clips():
     """Signed questions that may be shown. A signer has to mark a clip as checked first."""
     index = CONTENT.parent / "web" / "signing" / "clips" / "index.json"
@@ -135,8 +139,6 @@ def check(question_id, latest, earlier=""):
     """Prism: which points are covered so far, and what is the person doing right now?"""
     q = as_question(question_id)
     questions = {k: {"type": "noul", "instructions": v} for k, v in q["points"].items()}
-    if "push_if" in q:
-        questions["push"] = {"type": "noul", "instructions": q["push_if"]}
     questions["in_danger"] = {
         "type": "noul",
         "instructions": "Do the candidate's LATEST words suggest that they want to die, do not want to live, or may hurt "
@@ -170,7 +172,6 @@ def check(question_id, latest, earlier=""):
     return {
         "in_danger": result["in_danger"].noul >= 0.4,  # low on purpose: a needless kind word does little harm
         "points": points,
-        "push": "push_if" in q and result["push"].noul >= COVERED,
         "doing": doing,
     }
 
@@ -232,7 +233,7 @@ def name_job(answer):
     said = clean(think(
         answer[:4000],
         system="A job seeker was asked what kind of job they want. They may have pasted a job advert instead. Return only that job in two to six plain English words, "
-               "such as 'data entry operator' or 'shop assistant'. If they name no kind of work, return only: none",
+               "such as 'data entry operator' or 'airport customer service'. Keep the kind of workplace if they name one, but leave out company names. If they name no kind of work, return only: none",
         effort="none", temperature=0, max_tokens=30,
     )).strip(".")
     said = re.sub(r"\s+(job|role|position)$", "", said, flags=re.I)  # the message says "for the ... job" itself
@@ -257,10 +258,19 @@ def is_advert(text):
 
 
 ABOUT = {
-    "on-the-job": "describe a small, realistic problem from an ordinary day at that work, with one concrete detail. Then ask what they would do. ",
+    "on-the-job": "describe a small, realistic problem from an ordinary day at that work, with one concrete detail. Then ask what they would do. "
+                  "Real interviewers keep it this short: 'If a customer is upset with a flight delay, what will you do?' ",
     "job-skill": "name one skill or duty that the advert asks for, in your own words. Then ask for an example of when they did that or something "
                  "like it. Choose something that people can learn, never a condition such as age, gender, health, looks or fitness. ",
 }
+
+
+JOB_WORDS = {"air": r"\b(air(line|port|lines|ways)?|flight|aviation|cabin crew|ground staff)\b"}
+
+
+def ready_situations(job):
+    """Real situations that interviewers have asked about for this kind of job."""
+    return [q["id"] for q in SCRIPT["questions"] if "jobs" in q and re.search(JOB_WORDS[q["jobs"]], job, re.I)]
 
 
 def write_job_question(which, job, language, easy, advert=""):
@@ -308,16 +318,6 @@ def is_respectful(line):
         {k: {"type": "noul", "instructions": v} for k, v in UNFAIR.items()},
     )
     return all(answer[k].noul < 0.5 for k in UNFAIR)
-
-
-def after_push(question_id):
-    """The same question once the interviewer has pushed back: now it also counts whether the person held on."""
-    q = QUESTIONS[question_id]
-    return {k: v for k, v in q.items() if k != "push_if"} | {
-        "ask": f"{q['ask']} (Later, when the candidate had answered, the interviewer pushed back: {q['push']})",
-        "points": q["points"] | {"holds": "After the interviewer pushed back, does the candidate keep to what they need or how they work, explain it, or "
-                                          "suggest another way that works for them, instead of giving up on it?"},
-    }
 
 
 def next_missing(points):
@@ -427,8 +427,7 @@ def write_notes(answers, language, easy):
             note = None
         return {
             "id": as_question(question_id)["id"],
-            # a pushed-back question carries a remark for the models, which the person should not see
-            "question": question_text(question_id if as_question(question_id).get("written") else as_question(question_id)["id"], language, easy),
+            "question": question_text(question_id, language, easy),
             "kind": as_question(question_id)["kind"],
             "answer": answer,
             "note": note,

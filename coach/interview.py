@@ -1,4 +1,5 @@
 """One interview from start to finish. Lives in memory only and is never saved."""
+import random
 import secrets
 import time
 import unicodedata
@@ -18,21 +19,21 @@ def tidy_name(name):
 
 
 class Interview:
-    def __init__(self, language, easy=False, practice="all", setup=None, name=""):
+    def __init__(self, language, easy=False, practice="all", name=""):
         self.id = secrets.token_urlsafe(16)
         self.language = language
         self.easy = easy
         self.practice = practice
         self.name = tidy_name(name)
-        self.order = [q["id"] for q in brain.SCRIPT["questions"] if self._belongs(q, setup)]
+        self.order = self._choose()
         self.at = 0
         self.asking_job = practice == "all"  # a whole interview opens by asking which job
         self.job = ""
+        self.wants = ""  # the job in their own words, with the company if they named one
         self.coming = {}  # general question: (the one that takes its place, its wording being written)
         self.own = {}  # questions written for this interview
         self.follow_ups = []
         self.paused = None  # what the last reply was doing, if it was not an answer
-        self.pushed = {}  # hard moments where the interviewer has pushed back, with what now counts
         self.reactions = []  # what Kiran said after each answer, so that the next line sounds different
         self.answers = {q: "" for q in self.order}
         self.points = {q: {} for q in self.order}
@@ -46,12 +47,15 @@ class Interview:
         self.spent = 0.0  # rupees
         self.lock = Lock()
 
-    def _belongs(self, q, setup):
+    def _choose(self):
+        """The questions for this interview. In a whole one, each place gets one of the questions written for it, by chance."""
+        questions = brain.SCRIPT["questions"]
         if self.practice == "signed":
-            return q.get("clip") in brain.signed_clips()
+            return [q["id"] for q in questions if q.get("clip") in brain.signed_clips()]
         if self.practice == "hard":
-            return q["kind"] == "hard" and q.get("for", setup) == setup
-        return "for" not in q and "clip" not in q and q["kind"] != "job"
+            return [q["id"] for q in questions if q["kind"] == "hard"]
+        places = sorted({q["place"] for q in questions if "place" in q})
+        return [random.choice([q["id"] for q in questions if q.get("place") == place]) for place in places]
 
     @property
     def question(self):
@@ -110,7 +114,7 @@ class Interview:
         if follow_up or self.at % 2 == 0:  # joining every answer to an earlier one sounds like a machine
             return ""
         said = [f"- {self.answers[q][:500]}" for q in self.order[: self.at] if self.answers[q]]
-        job = f"The job they want: {self.job}\n" if self.job else ""
+        job = f"The job they want: {self.wants}\n" if self.job else ""
         return job + ("What they told you earlier:\n" + "\n".join(said) + "\n" if said else "")
 
     def _job_answer(self, text):
@@ -126,11 +130,15 @@ class Interview:
             return self._finish([])
         if result["points"].get("job", 0) >= brain.COVERED:
             self.job = brain.name_job(text)
+            self.wants = self.job if advert else text[:300]
         if self.job:
-            swaps = {"problem-at-work": "on-the-job"} | ({"proud-of": "job-skill"} if advert else {})
+            swaps = {"on-the-job": 5} | ({"job-skill": 3} if advert else {})  # which question, and the place it takes
+            if ready := brain.ready_situations(self.job):
+                self.order[swaps.pop("on-the-job") - 1] = chosen = random.choice(ready)
+                self.answers[chosen], self.points[chosen] = "", {}
             self.coming = {
-                old: (new, background.submit(brain.write_job_question, new, self.job, self.language, self.easy, advert))
-                for old, new in swaps.items()
+                self.order[place - 1]: (new, background.submit(brain.write_job_question, new, self.job, self.language, self.easy, advert))
+                for new, place in swaps.items()
             }
         thanks = self._fixed("job_known" if self.job else "job_open")
         self.asking_job = False
@@ -177,7 +185,7 @@ class Interview:
         if self.asking_job:
             return self._job_answer(text)
         q = self.question
-        asked = self.pushed.get(q) or self.own.get(q, q)
+        asked = self.own.get(q, q)
         so_far = f"{self.answers[q]} {text}".strip()
         result = brain.check(asked, text, self.answers[q])
         if pause := self._pause(result):
@@ -194,19 +202,9 @@ class Interview:
         if doing == "enough" and self.answers[q]:
             return self._move_on([])  # no more pushing
         missing = brain.next_missing(result["points"])
-        # in hard-moment practice, the interviewer does not simply accept a request: holding on to it is the part to practise
-        push = self.practice == "hard" and q not in self.pushed and result.get("push")
-        if push and (not missing or self.follow_ups):
-            self.answers[q], self.points[q] = so_far, result["points"]
-            self.pushed[q] = brain.after_push(q)
-            self.follow_ups.append(brain.in_language(brain.QUESTIONS[q]["push"], self.language, self.easy))
-            return [self.say(self.follow_ups[-1])]
-        if q in self.pushed or len(self.follow_ups) >= brain.MAX_FOLLOW_UPS:
+        if len(self.follow_ups) >= brain.MAX_FOLLOW_UPS:
             missing = None
-        if q in self.pushed and result["points"].get("holds", 1) < brain.COVERED:
-            words = self._fixed("gave_in")  # never sound pleased that someone gave up what they need
-        else:
-            words = brain.react(asked, so_far, missing, self.language, self.easy, self.follow_ups, self._known(bool(missing)), self.reactions[-3:])
+        words = brain.react(asked, so_far, missing, self.language, self.easy, self.follow_ups, self._known(bool(missing)), self.reactions[-3:])
         if words:
             self.reactions.append(words)
         # kept only now, so that sending again after a failure does not save the answer twice
@@ -233,7 +231,7 @@ class Interview:
         self.trying = None
         done = [(q, self.answers[q], self.points[q]) for q in self.order[: self.at + 1]]
         new = [x for x in done if self.written.get(x[0], {}).get("answer") != x[1] or not self.written[x[0]]["note"]]
-        for item in brain.write_notes([(self.pushed.get(q) or self.own.get(q, q), a, p) for q, a, p in new], self.language, self.easy):
+        for item in brain.write_notes([(self.own.get(q, q), a, p) for q, a, p in new], self.language, self.easy):
             self.written[item["id"]] = item
         for q, (text, points) in self.tries.items():
             again = self.written[q].get("again")
