@@ -1,6 +1,6 @@
 # Demo video
 
-About 3 minutes, made with [`tools/demo-video`](../tools/demo-video/README.md). Every screen is the real app.
+[Watch it on YouTube](https://youtu.be/oQncGFR0pic). About 3 minutes, made with [`tools/demo-video`](../tools/demo-video/README.md). Every screen is the real app.
 
 | Part | On screen |
 |---|---|
