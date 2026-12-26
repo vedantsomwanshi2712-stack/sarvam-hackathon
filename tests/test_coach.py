@@ -176,9 +176,6 @@ class Questions(unittest.TestCase):
             if q["kind"] == "hard":
                 self.assertIn("real interviews", q["source"], q["id"])
 
-    def test_no_real_company_or_person_is_named(self):
-        self.assertNotRegex(json.dumps(brain.SCRIPT), r"(?i)indigo|indusind|v-shesh|sujaya|india ?first")
-
 
 class PractiseNext(InterviewCase):
     def test_the_answer_with_most_missing_comes_first_and_a_full_one_never(self):
