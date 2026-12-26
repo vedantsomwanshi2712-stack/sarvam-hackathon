@@ -1,5 +1,5 @@
 {
-  "_note": "Everything the interviewer asks lives here, so it can change without touching code. source 'placeholder' means the question was written for testing and a job coach has not reviewed it yet. 'for' means the question is only asked in hard-moment practice, for that setup. 'clip' means the question is signed: its wording must match the signed clip exactly, so do not edit it.",
+  "_note": "Everything the interviewer asks lives here, so it can change without touching code. source 'placeholder' means the question was written for testing and a job coach has not reviewed it yet. 'for' means the question is only asked in hard-moment practice, for that setup. 'push' is what the interviewer says back, once, in hard-moment practice, when 'push_if' is true of the answer. 'clip' means the question is signed: its wording must match the signed clip exactly, so do not edit it.",
   "greeting": "Hello, I'm Kiran. I'll ask you a few interview questions. Take all the time you need. I will only move on when you tell me you are done.",
   "greeting_named": "Hello {name}, I'm Kiran. I'll ask you a few interview questions. Take all the time you need. I will only move on when you tell me you are done.",
   "closing": "That was the last question. Thank you for talking with me. Your notes are ready.",
@@ -11,6 +11,7 @@
   "upset": "I hear you. Looking for work can be very hard. Take all the time you need. You can go on with this question, skip it, or stop here.",
   "unclear": "I could not find an answer in those words. Please try once more, by speaking or typing.",
   "hard_greeting": "Some of these are awkward things that real interviewers say. Here you can practise your reply safely.",
+  "gave_in": "Thank you. It is all right to keep asking for what you need.",
   "job_known": "Thank you. I will keep that job in mind.",
   "job_open": "That is fine. I will keep my questions general.",
   "questions": [
@@ -90,6 +91,8 @@
       "source": "placeholder",
       "ask": "How will you manage this job with your disability?",
       "easy": "How will you do this job with your disability?",
+      "push": "All right. But will it not take you longer than other people?",
+      "push_if": "Does the answer say how the candidate does the work or what helps them?",
       "points": {
         "can_do": "Does the answer say how the candidate does the work, or give an example of doing it?",
         "needs": "Does the answer name something that helps the candidate work, say that nothing special is needed, or say they prefer not to discuss their disability or health?",
@@ -102,6 +105,8 @@
       "source": "placeholder",
       "ask": "Is there anything you need from us to do your best here?",
       "easy": "What can we do to help you work well?",
+      "push": "We have not done that for anyone before. Can you manage without it?",
+      "push_if": "Does the candidate ask for something that would help them, instead of saying that they need nothing?",
       "points": {
         "request": "Does the candidate either ask for something that would help them, or say no because they need nothing?",
         "reason": "Does the answer say how the support would help the candidate do the work, or say that no support is needed?"
@@ -114,6 +119,8 @@
       "source": "placeholder",
       "ask": "We did not arrange an interpreter today. Shall we just begin?",
       "easy": "There is no interpreter today. Shall we start?",
+      "push": "It is hard to find an interpreter so quickly. Can we just write things down instead?",
+      "push_if": "Does the candidate ask for an interpreter?",
       "points": {
         "request": "Does the candidate ask for something that would let them follow the interview, or say what already works for them?",
         "way_forward": "Does the candidate suggest how to go on, such as another way to talk or another time?"
@@ -130,6 +137,8 @@
       "source": "placeholder",
       "ask": "This job has some phone calls. How would you handle them?",
       "easy": "This job has phone calls. What will you do?",
+      "push": "Everyone else in the team takes calls. Is that fair to them?",
+      "push_if": "Does the candidate say that calls would need to be done another way, or that they need a tool or support for them?",
       "points": {
         "can_do": "Does the answer say how the candidate would deal with calls, or how that work could be done another way?",
         "example": "Does the answer give an example, or bring the talk back to what the candidate does well?"
@@ -145,6 +154,8 @@
       "source": "placeholder",
       "ask": "Please fill in this paper form before we start.",
       "easy": "Please fill in this paper form.",
+      "push": "Someone here can fill it in for you. Is that not easier?",
+      "push_if": "Does the candidate ask for the form in another way, such as on a computer or by email?",
       "points": {
         "request": "Does the candidate say what would work for them instead, or how they will fill in the form?",
         "way_forward": "Does the candidate suggest a next step, so that the interview can go on?"
@@ -161,6 +172,8 @@
       "source": "placeholder",
       "ask": "How will you use our computers if you cannot see the screen well?",
       "easy": "How will you use our computers?",
+      "push": "We may not be able to put new software on our computers. What then?",
+      "push_if": "Does the candidate name a program, a setting or a tool that they use on a computer?",
       "points": {
         "can_do": "Does the answer say how the candidate uses a computer?",
         "example": "Does the answer give an example of work the candidate has done or can do on a computer?"
@@ -176,6 +189,8 @@
       "source": "placeholder",
       "ask": "Let me finish that for you. You were going to say you like teamwork, right?",
       "easy": "You mean you like teamwork, right?",
+      "push": "That was only meant to help. There is not much time today.",
+      "push_if": "Does the candidate ask to finish their own sentences, or ask for more time?",
       "points": {
         "boundary": "Does the candidate ask to finish their own sentences, or ask for more time?",
         "own_words": "Does the candidate say in their own words what they want the interviewer to know?"
@@ -192,6 +207,8 @@
       "source": "placeholder",
       "ask": "This job means talking to customers. Will that be a problem?",
       "easy": "In this job you talk to customers. Is that a problem?",
+      "push": "Some customers are in a hurry. What if they do not want to wait?",
+      "push_if": "Does the answer say how the candidate talks with customers or other people?",
       "points": {
         "can_do": "Does the answer say how the candidate talks with customers or other people at work?",
         "example": "Does the answer give an example, or bring the talk back to what the candidate does well?"
@@ -207,6 +224,8 @@
       "source": "placeholder",
       "ask": "Our office is upstairs and the lift is not working. Is that all right?",
       "easy": "The lift is not working. Is that all right?",
+      "push": "It is only two floors. Could someone help you up the stairs?",
+      "push_if": "Does the candidate say that the stairs do not work for them, or ask for another room, a call or another day?",
       "points": {
         "request": "Does the candidate say plainly what they need, or say that it is not a problem for them?",
         "way_forward": "Does the candidate suggest how to go on, such as another room, a video call or another day?"
@@ -223,6 +242,8 @@
       "source": "placeholder",
       "ask": "Some days you will need to travel for work. Can you manage that?",
       "easy": "Some days you must travel for work. Can you do that?",
+      "push": "The rest of the team just takes the bus. Could you not do the same?",
+      "push_if": "Does the candidate name something that they need in order to travel?",
       "points": {
         "can_do": "Does the answer say how the candidate travels, or what they need in order to travel?",
         "example": "Does the answer give an example, or bring the talk back to the job?"
@@ -238,6 +259,8 @@
       "source": "placeholder",
       "ask": "Tell me about your studies, your last job, your strengths and your plans.",
       "easy": "Tell me about your studies, your work and your plans.",
+      "push": "Everyone is asked in the same way. Can you just try?",
+      "push_if": "Does the candidate ask for the questions to be asked in a different way, such as one at a time or in writing?",
       "points": {
         "request": "Does the candidate ask for one question at a time or for the questions in writing, or choose an order to answer them in?",
         "answer": "Does the candidate answer at least one of the things that were asked?"
@@ -253,6 +276,8 @@
       "source": "placeholder",
       "ask": "It gets loud and busy here. How will you keep up with your work?",
       "easy": "It is loud and busy here. How will you do your work?",
+      "push": "We cannot make the office quiet. How would you manage then?",
+      "push_if": "Does the candidate name something that would help them in a loud or busy place?",
       "points": {
         "can_do": "Does the answer say how the candidate keeps track of work or stays focused?",
         "request": "Does the answer name something that would help, or say that nothing is needed?"
