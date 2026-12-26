@@ -31,13 +31,15 @@ Use the check page (`web/signing/check.html`, or the link Vedant sends you). It 
 ## Clips
 
 1. Tell me about yourself
-2. Why do you want a job? *(Can you see the sign for "job"? Is it the right sign?)*
-3. Why do you want to work in this company? *(Can you see the signs for "work" and "company"? "Work" is from the government dictionary, the rest from a video. Do they fit together?)*
-4. Are you ready to work in shifts? *(There is an extra sign at the start. Keep it or cut it? "Work" is from the government dictionary, the rest from a video. Do they fit together?)*
+2. Why do you want a job? *("Job" is from the government dictionary (ISLRTC), the rest from a video. Do they fit together?)*
+3. Why do you want to work in this company? *("Company" and "work" are from the government dictionary (ISLRTC), the rest from a video. Do they fit together?)*
+4. Are you ready to work in shifts? *(There is an extra sign at the start. Keep it or cut it? "Work" is from the government dictionary (ISLRTC), the rest from a video. Do they fit together? Which part is "ready" and which is "shift"?)*
 5. Are you ready to relocate for work? *(Look at the left hand, about 2 seconds in. The video is blurred there. Are the fingers right?)*
-6. How much salary do you want?
+6. How much salary do you want? *("Salary" is from the government dictionary (ISLRTC), the rest from a video. Do they fit together?)*
 7. Why did you leave your last job? *(We cut this from a longer video. Is anything missing?)*
 8. What did you do after you left your last job? *(We cut this from a longer video. Is anything missing? Look at the left hand in the first second. Is it turned the right way?)*
+
+The full list of changed signs is in [islrtc-changes.md](islrtc-changes.md).
 
 ## Your name
 

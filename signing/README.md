@@ -37,15 +37,15 @@ For example, `"right": [[37, 50, "tpfff"]]` says that from picture 37 to 50 the 
 
 The notes describe what the signer in the video does. **Never use them to change a sign.** If a sign is wrong, film a signer instead.
 
-## Swapping one sign
+## Swapping a sign for the dictionary's
 
-The EnAble India signer signs "work" fist on fist. A reviewer said that looks American, so Vedant chose the government dictionary's sign: one raised hand. `swap.py` puts that sign in, using the places written in `swaps.json`. The arms come from the dictionary's signer, and the head and face stay the question's own. Run it after `solve.py`:
+A reviewer could not read "job" and "company", and said "work" looks American. So Vedant asked for ISLRTC's signs, from the government dictionary. `swap.py` puts them into the questions, at the places written in `swaps.json`. The arms come from the dictionary's signer. The word order, head and face stay the question's own. Run it after `solve.py`:
 
 ```
 python signing/swap.py web/signing/clips/shifts.json tracked.json
 ```
 
-This changes one sign that a person has chosen. **Never use it to build a sentence.**
+What was changed, kept and not found is in [islrtc-changes.md](../docs/sign-language/islrtc-changes.md). **Never use this to build a new sentence.**
 
 ## What the program corrects
 
@@ -68,7 +68,7 @@ This changes one sign that a person has chosen. **Never use it to build a senten
 
 ## Known weak spots
 
-- "Work" in "Why do you want to work in this company?" and "Are you ready to work in shifts?" was swapped for the government dictionary's sign. A signer should say whether it fits, and whether the hands that circle right after it in "shifts" are the sign for "change", as we read them.
+- "Job", "company", "work" and "salary" come from other signers than the rest of their question. A signer should say whether they fit, and whether the hands that circle after "work" in "shifts" are the sign for "change", as we read them.
 - Fast, blurred fingers are a best guess.
 - "Tell me about yourself" comes from an interpreter who is small in the picture and sits at an angle, so it is the least exact.
 - "Are you ready to work in shifts?" begins with an extra sign before the question. A signer should say whether to keep it.

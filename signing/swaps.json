@@ -1,10 +1,14 @@
 {
+  "why-want-job": {
+    "after": 36, "before": 51, "words": [{"word": "job", "take": [45, 78]}]
+  },
   "why-this-company": {
-    "word": "work", "take": [23, 42], "after": 51, "before": 63,
-    "why": "Vedant chose the government dictionary's sign for work, after a reviewer said the fist-on-fist one looked American."
+    "after": 28, "before": 63, "words": [{"word": "company", "take": [42, 79]}, {"word": "work", "take": [23, 42]}]
   },
   "shifts": {
-    "word": "work", "take": [23, 42], "after": 74, "before": 80,
-    "why": "Same choice. The hands that circle straight after this are left alone, because they look like the sign for change."
+    "after": 74, "before": 80, "words": [{"word": "work", "take": [23, 42]}]
+  },
+  "salary": {
+    "after": 34, "before": 51, "words": [{"word": "salary", "take": [21, 72]}]
   }
 }

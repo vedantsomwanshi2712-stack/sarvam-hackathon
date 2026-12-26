@@ -1,6 +1,6 @@
 # Indian Sign Language: real data found (checked 25 December 2026)
 
-Rule for this work: every sign comes from a real signer. Nothing is made up, and full questions are never built by joining single words.
+Rule for this work: every sign comes from a real signer. Nothing is made up, and full questions are never built by joining single words. Since 26 December, four signs inside the questions come from the ISL Dictionary instead: see [islrtc-changes.md](islrtc-changes.md).
 
 ## Closest match: EnAble India interview videos
 
