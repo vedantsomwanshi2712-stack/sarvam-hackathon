@@ -2,11 +2,26 @@
   "n_open": {
     "say": "This is Kiran, an interview coach for job seekers with disabilities in India. You are watching the real app."
   },
-  "n_try": {
-    "say": "One question changes to suit each person. If you are deaf, you read it, and type your answer. With a physical disability, you can answer without using your hands. Kiran listens until you say you are done."
+  "n_bowl": {
+    "say": "If you feel nervous, there is a bowl of water on the desk to fiddle with."
   },
-  "n_language": {
-    "say": "It speaks eleven languages. Let's choose Hindi."
+  "n_try": {
+    "say": "Pick a setup, and the same question changes. If you are deaf, you read it and type."
+  },
+  "n_blind": {
+    "say": "If you are blind, everything is spoken, and a sound tells you when it is your turn."
+  },
+  "n_speech": {
+    "say": "With a speech disability, there is no time limit."
+  },
+  "n_physical": {
+    "say": "With a physical disability, you can answer without using your hands."
+  },
+  "n_focus": {
+    "say": "For ADHD, autism or a learning disability, the questions are shorter and plainer."
+  },
+  "n_page": {
+    "say": "Everything stays free, with no account. And Kiran speaks eleven languages."
   },
   "n_help": {
     "say": "Next, you say what would help you. With a speech disability, there is no time limit, and you can check your words before they are sent."
@@ -17,14 +32,29 @@
   "n_job": {
     "say": "Kiran wrote that question for the job we typed: data entry in a hospital."
   },
+  "n_stuck": {
+    "say": "When you are stuck, press Help me answer. Kiran offers ways to start, and the rest is yours."
+  },
   "n_notes": {
     "say": "At the end, you get notes on what you said, never on how you said it."
   },
   "n_again": {
     "say": "Try it again, and see what your new answer adds."
   },
+  "n_english": {
+    "say": "Many interviews in India are in English. So you can hear your answer in English too."
+  },
+  "n_keep": {
+    "say": "You can keep the notes on your own device, or print them."
+  },
+  "n_advert": {
+    "say": "You can also paste a job advert. Kiran asks about the skills in it."
+  },
+  "n_also": {
+    "say": "And with Sarvam Translate, each question can also appear in a second language."
+  },
   "n_deaf": {
-    "say": "Now in English, with the settings for a deaf person. Everything is written on screen, and you type."
+    "say": "Now with the settings for a deaf person. Everything is written on screen, and you type."
   },
   "n_support": {
     "say": "You can also practise the questions about disability and support."
@@ -40,8 +70,8 @@
     "english": "I have a B.Com, and for two years I have kept the accounts of a medical store."
   },
   "c_story2": {
-    "say": "पिछले साल, सारे पुराने बिल मैंने ही कंप्यूटर पर चढ़ाए।",
-    "english": "Last year, I was the one who put all the old bills on the computer."
+    "say": "वहाँ मैं रोज़ के बिल कंप्यूटर पर चढ़ाता हूँ।",
+    "english": "There, I enter the daily bills on the computer."
   },
   "c_phrase": {
     "say": "मेरा जवाब पूरा हुआ।",
@@ -50,5 +80,13 @@
   "c_detail": {
     "say": "मैं हर एंट्री ध्यान से जाँचता हूँ, इसलिए गलतियाँ जल्दी पकड़ लेता हूँ।",
     "english": "I check every entry with care, so I catch mistakes quickly."
+  },
+  "e_skill": {
+    "say": "In my last job, I typed the bills of a medical store into Excel. Every evening, I checked each entry against the paper bill, and fixed the mistakes.",
+    "english": "In my last job, I typed the bills of a medical store into Excel. Every evening, I checked each entry against the paper bill, and fixed the mistakes."
+  },
+  "e_phrase": {
+    "say": "That is my answer.",
+    "english": "That is my answer."
   }
 }

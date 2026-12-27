@@ -72,6 +72,12 @@
   // Microphone: the person's recording arrives in the same 50 ms pieces as from a real one, with faint room noise.
   navigator.mediaDevices.getUserMedia = async () => ({ getTracks: () => [] });
   window.AudioWorkletNode = class { constructor() { this.port = {}; clock.node = this; } disconnect() { clock.node = null; } };
+  clock.said = () => { // the words that belong to the voice that has just started
+    const find = (...all) => all.map((q) => [...document.querySelectorAll(q)].at(-1)).find((e) => e?.textContent && e.offsetParent)?.textContent;
+    const screen = document.body.dataset.screen;
+    if (screen === 'home') return find('#wall-words', '#hello-words');
+    return screen === 'notes' ? find('#notes-list .english p') : document.querySelector('#hints').hidden ? find('#captions p') : 'help';
+  };
   clock.say = (samples16k) => { clock.mic = Array.from(samples16k); };
 
   // Two small steps for each film frame: at 30 a second, the app would think the computer is slow and soften the picture.
@@ -99,6 +105,7 @@
     const frames = clock.frames; clock.frames = [];
     for (const [, f] of frames) f(clock.t);
     for (const a of document.getAnimations()) {
+      if (!(a.timeline instanceof DocumentTimeline)) continue; // it follows the scrolling, not the clock
       if (a.playState === 'running') a.pause();
       const end = a.effect.getComputedTiming().endTime, at = (a.currentTime ?? 0) + ms;
       if (at >= end) a.finish(); else a.currentTime = at;

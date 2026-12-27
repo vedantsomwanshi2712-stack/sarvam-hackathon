@@ -13,10 +13,11 @@ HERE = Path(__file__).parent
 BUILD, RATE, FPS = HERE / "build", 48000, 30
 ENGLISH = json.loads((HERE / "english.json").read_text())
 SCRIPT = json.loads((HERE / "script.json").read_text())
-OVERALL = "What went well: you put the old bills on the computer, you check every entry, and you would tell your senior. To work on: how you would stop a mistake like this from happening again."
-NOTE = "Practise this next: if a patient's name is wrong in the data entry, what will you do? One thing to add: what you would do to stop it from happening again."
-AGAIN = "New this time: you check ten records again every week, so that the mistake does not happen again. Your first answer was only about checking the record and telling your senior."
-TAKES = ("start", "hindi", "ways", "deaf")
+OVERALL = "What went well: your B.Com, two years of accounts, and checking every entry. To work on: whom you would tell about wrong data, and how you would stop it happening again."
+NOTE = "Practise this next: if a patient's data is wrong in the record, what will you do? One thing to add: whom you would tell about it."
+AGAIN = "New this time: you say that you would tell your senior, and that you would check records again every week to stop such mistakes."
+TAKES = ("start", "hindi", "advert", "ways", "deaf")
+N = len(TAKES)
 END = 6.5  # seconds
 
 
@@ -48,6 +49,9 @@ for name in TAKES:
                 talking["x"][-n:] *= np.linspace(1, 0, n)
         if e["kind"] == "sound":
             v = {"at": at, "x": sound(e["file"]), "of": e["of"]}
+            before = [w["at"] + len(w["x"]) / RATE for w in voices if w["of"] == "narrator"]
+            if e["of"] == "narrator" and before and 0 < before[-1] + 0.1 - at < 0.6:
+                v["at"] = before[-1] + 0.1  # two lines of narration never touch
             voices.append(v)
             if e["of"] == "kiran":
                 talking = v
@@ -100,9 +104,9 @@ subprocess.run([
     "ffmpeg", "-y", "-v", "error", *sum((["-i", f"{t}.mp4"] for t in TAKES), []), "-loop", "1", "-r", str(FPS), "-t", str(END), "-i", "end.png",
     "-f", "concat", "-safe", "0", "-i", "captions.txt", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "sound.f32",
     "-filter_complex",
-    "[0:v][1:v][2:v][3:v]concat=n=4:v=1,setsar=1,pad=1920:1080:0:0[app];"
-    f"[5:v]fps={FPS},format=yuv420p,setsar=1[bar];[app][bar]overlay=0:960:eof_action=repeat:shortest=1,trim=end={start:.4f},setpts=PTS-STARTPTS,format=yuv420p,setsar=1[film];"
-    "[4:v]format=yuv420p,setsar=1,fade=in:0:10[end];[film][end]concat=n=2:v=1[v];[6:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[s]",
+    "".join(f"[{i}:v]" for i in range(N)) + f"concat=n={N}:v=1,setsar=1,pad=1920:1080:0:0[app];"
+    f"[{N + 1}:v]fps={FPS},format=yuv420p,setsar=1[bar];[app][bar]overlay=0:960:eof_action=repeat:shortest=1,trim=end={start:.4f},setpts=PTS-STARTPTS,format=yuv420p,setsar=1[film];"
+    f"[{N}:v]format=yuv420p,setsar=1,fade=in:0:10[end];[film][end]concat=n=2:v=1[v];[{N + 2}:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[s]",
     "-map", "[v]", "-map", "[s]", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "demo-video.mp4",
 ], cwd=BUILD, check=True)
 print(f"{total:.1f} s")

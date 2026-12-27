@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const { execFileSync, spawn } = require('child_process');
 const fs = require('fs');
 const [, , mode = 'record', only, worker] = process.argv;
-const WORKERS = 4, PIECE = 120; // filming is shared out: every worker plays the whole take, and draws one piece in four
+const WORKERS = Number(process.env.WORKERS || 4), PIECE = 120; // filming is shared out: every worker plays the whole take, and draws one piece in four
 const HERE = process.env.TAKES ? require('path').resolve(process.env.TAKES) : __dirname, BUILD = `${HERE}/build`, FPS = 30, W = process.env.TAKES ? 1440 : 1600, H = W / 2; // tools/pause-test films at its own size
 const script = JSON.parse(fs.readFileSync(`${HERE}/script.json`));
 const sleepless = (p) => new Promise((r) => setTimeout(r, p));
@@ -24,7 +24,7 @@ class Take {
     await p.addInitScript({ path: `${__dirname}/clock.js` });
     await p.route('**/api/**', (r) => this.reply(r));
     if (mode === 'record') await p.route('**/face.js', (r) => r.abort());
-    await p.goto('http://127.0.0.1:8000/', { waitUntil: 'load' });
+    await p.goto(process.env.APP || 'http://127.0.0.1:8000/', { waitUntil: 'load' });
     await this.ready(() => document.querySelector('#languages label'));
     if (mode === 'film') {
       await this.ready(() => document.querySelector('#stage.ready') && window.demo.frames.length);
@@ -38,7 +38,7 @@ class Take {
       document.body.append(e);
     });
     await this.point(this.x, this.y);
-    await this.run(1);
+    await this.run(0.1);
   }
 
   /** Every reply is real. It is kept on disk with the time Sarvam took, so that filming can use it again. */
@@ -65,16 +65,13 @@ class Take {
 
   async step() {
     const mine = mode === 'film' && this.filming && Math.floor(this.frames / PIECE) % WORKERS === Number(worker) && !this.kept(Math.floor(this.frames / PIECE));
-    const log = await this.page.evaluate(([ms, mine]) => {
-      const hidden = document.body.dataset.screen === 'home' && scrollY > innerHeight * 1.3; // the home page covers Kiran further down
-      return window.demo.step(ms, mine && !hidden);
-    }, [this.filming ? 1000 / FPS : 100, mine]);
+    const log = await this.page.evaluate(([ms, mine]) => window.demo.step(ms, mine), [this.filming ? 1000 / FPS : 100, mine]);
     for (const { kind, mp3, ...x } of log) {
       if (kind === 'kiran') {
         const file = `${this.name}_kiran${++this.sounds}.mp3`;
         fs.writeFileSync(`${BUILD}/${file}`, Buffer.from(mp3, 'base64'));
         this.event('sound', { file, ...x, of: 'kiran' });
-        const said = await this.page.evaluate(() => [...document.querySelectorAll('#captions p, body[data-screen=home] #hello-words')].at(-1)?.textContent);
+        const said = await this.page.evaluate(() => window.demo.said());
         this.last = { file, ...x, of: 'kiran', text: said };
         this.event('kiran', this.last);
       } else this.event(kind, x);
@@ -109,6 +106,8 @@ class Take {
   cut() { this.event('cut'); this.filming = false; }
   /** Start filming at the moment Kiran says the line that is on screen now. */
   async cutTo(test, who) { await this.until(test); this.filming = true; if (this.last) { this.event('sound', this.last); this.event('kiran', { ...this.last, who }); } }
+  /** The film's clock runs faster than the real one while recording. Give work in the background its real time. */
+  async asLongAsReal(s = 40) { if (mode === 'record' && !fs.existsSync(`${BUILD}/${this.name}.json`)) await sleepless(s * 1000); }
   async run(s) { for (let i = 0; i < Math.round(s * FPS); i++) await this.step(); }
   async until(test, limit = 3600, arg) {
     for (let i = 0; i < limit; i++) { if (await this.page.evaluate(test, arg)) return; await this.step(); }
@@ -119,8 +118,12 @@ class Take {
   yourTurn() { return this.until(() => !document.querySelector('#notes').hidden || document.querySelector('#done').ariaDisabled !== 'true'); }
 
   // ---- hands
-  async point(x, y) { await this.page.evaluate(([x, y]) => { document.querySelector('#demo-pointer').style.transform = `translate(${x}px,${y}px)`; }, [x, y]); }
+  async point(x, y) { if (this.filming) await this.page.mouse.move(x, y); await this.page.evaluate(([x, y]) => { document.querySelector('#demo-pointer').style.transform = `translate(${x}px,${y}px)`; }, [x, y]); }
   async click(selector, { wait = 0.35, at = [0.82, 0.85] } = {}) { // near the corner, so the pointer does not hide the words
+    if (!this.filming) await this.page.evaluate((s) => { // a part that is left out may scroll as it likes
+      const y = document.querySelector(s).getBoundingClientRect().bottom;
+      scrollTo({ top: y + scrollY > innerHeight - 20 ? y + scrollY - innerHeight + 20 : 0, behavior: 'instant' });
+    }, selector);
     const box = await this.page.evaluate(([s, [fx, fy]]) => { const e = document.querySelector(s); const b = (e.closest('label') ?? e).getBoundingClientRect(); return [b.x + b.width * fx, b.y + b.height * fy]; }, [selector, at]);
     if (this.filming) {
       const from = [this.x, this.y], n = Math.round(0.6 * FPS);
@@ -131,6 +134,19 @@ class Take {
     await this.page.mouse.click(...box);
     await this.run(wait);
   }
+  /** Pick something in a list. The list itself is drawn by the browser, so it is not in the picture. */
+  async choose(selector, value) {
+    const box = await this.page.evaluate((s) => { const b = document.querySelector(s).getBoundingClientRect(); return [b.x + b.width * 0.8, b.y + b.height * 0.8]; }, selector);
+    await this.rest(...box);
+    await this.page.selectOption(selector, value);
+    await this.run(0.2);
+  }
+  /** Kiran has said the first lines of the interview, and the turn is the person's. */
+  async begun(lines) { await this.until((n) => document.querySelectorAll('#captions p').length >= n, 3600, lines); await this.yourTurn(); }
+  /** Kiran's words are over, and the app is listening. */
+  listening() { return this.until(() => document.querySelector('#mic').getAttribute('aria-pressed') === 'true'); }
+  /** Wait for Kiran to start and to stop talking. */
+  async heard() { await this.until(() => window.demo.playing); await this.until(() => !window.demo.playing); }
   /** Move the pointer out of the way. */
   async rest(x = 1560, y = 760) {
     const from = [this.x, this.y], n = Math.round(0.5 * FPS);
@@ -139,13 +155,13 @@ class Take {
     await this.page.mouse.move(x, y);
   }
   async type(text, perSecond = 22, box = '#answer') {
-    const n = Math.max(1, Math.round((text.length / perSecond) * FPS));
+    const n = Math.max(1, Math.round((text.length / perSecond) * FPS)), before = await this.page.evaluate((b) => document.querySelector(b).value, box);
     for (let i = 1; i <= n; i++) {
       await this.page.evaluate(([v, box]) => {
         const a = document.querySelector(box);
         if (a.value !== v) { a.value = v; a.dispatchEvent(new Event('input', { bubbles: true })); }
         a.scrollTop = a.scrollHeight;
-      }, [text.slice(0, Math.round((text.length * i) / n)), box]);
+      }, [before + text.slice(0, Math.round((text.length * i) / n)), box]);
       await this.step();
     }
   }

@@ -1,6 +1,6 @@
 """Records the narrator and the candidate with Bulbul, into build/voices. Needs a Sarvam key.
 
-The candidate is a computer voice for now. To use a real person, put their recording at build/voices/<name>.wav
+The candidates are computer voices for now (c_ in Hindi, e_ in English). To use a real person, put their recording at build/voices/<name>.wav
 and film again (node film.js record, then node film.js film).
     python voices.py [name ...]
 """
@@ -14,7 +14,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parents[1]))
 from sarvam_client import RETRY, client  # noqa: E402
 
-SPEAKERS = {"n": ("shubh_en_narration", "en-IN"), "c": ("kabir_hi_conversational", "hi-IN")}
+SPEAKERS = {"n": ("shubh_en_narration", "en-IN"), "c": ("kabir_hi_conversational", "hi-IN"), "e": ("zarina_en_conversation", "en-IN")}
 
 
 def record(item):
