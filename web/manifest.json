@@ -1,0 +1,14 @@
+{
+  "name": "Kiran, interview practice coach",
+  "short_name": "Kiran",
+  "description": "Practise job interviews in your language, at your pace. It never cuts you off.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#cfe0d5",
+  "theme_color": "#cfe0d5",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

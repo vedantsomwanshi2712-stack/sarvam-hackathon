@@ -10,7 +10,7 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 ## How it works
 
-1. Kiran says hello and asks four short things, one at a time: your language, your name if you want to give it, what would help you, and what to practise.
+1. The home page shows what a practice is like. You can play an example, hear Kiran say hello, and choose one of 11 languages. Then Kiran asks three short things, one at a time: your name if you want to give it, what would help you, and what to practise. A short practice is two questions.
 2. Kiran, a cartoon interviewer, asks which job you want. Then one of the questions is about that job. For data entry, it might be: "If a record has wrong info, what will you do?" You can also paste a job advert, and Kiran asks two questions from it: one about a skill it asks for, and one about a problem in that job. Demands about age, gender or health are kept out of the questions. Questions are spoken, with captions.
 3. You speak or type. If something is missing, Kiran asks one short question about it, and never asks for something you already said.
 4. At the end you get feedback on the whole interview: what went well and what to work on. Then there is a note on each answer, with your own words that worked and one thing to add if something was missing. One question is picked to practise next.
@@ -31,9 +31,9 @@ You can also practise only the questions about disability and support, such as "
 
 **Example.** You say "I'd rather keep the details private, but captions and written instructions work well for me." Kiran thanks you, and your notes help you add how you work.
 
-| The first step of the welcome | The notes at the end |
+| The home page | The notes at the end |
 |---|---|
-| ![Kiran says hello, and a list of 11 languages to choose from](docs/images/welcome.jpg) | ![Notes on the whole interview: what went well, what to work on, and one question to practise next. The light in the room is now evening light.](docs/images/notes.jpg) |
+| ![The home page: Practise your job interview before the real one. Kiran sits at a desk, beside a list of 11 languages](docs/images/welcome.jpg) | ![Notes on the whole interview: what went well, what to work on, and one question to practise next. The light in the room is now evening light.](docs/images/notes.jpg) |
 
 ## If someone is in distress
 
@@ -121,6 +121,7 @@ Run the tests, which need no key: `python -m unittest discover tests`. To check 
 | `content/words/` | Every line on screen in each language. `python tools/translate_words.py` fills in missing lines, and leaves a language alone once a native speaker has checked it. |
 | `coach/` | The interviewer's thinking and the web server |
 | `web/` | The screens and the microphone |
+| `web/hello/`, `web/sample/` | Kiran's hello and the example on the home page, in 11 languages. Computer voices, made by `python tools/home_voices.py`. |
 | `web/character/` | [Kiran, the shared 3D character](web/character/README.md) |
 | `sarvam_client.py` | The only file that talks to Sarvam |
 
@@ -133,7 +134,7 @@ Run the tests, which need no key: `python -m unittest discover tests`. To check 
 
 ## Privacy
 
-Voice and answers go to Sarvam AI to be turned into text and answered. This app keeps an interview in memory only, and forgets it an hour after its last use.
+Voice and answers go to Sarvam AI to be turned into text and answered. This app keeps an interview in memory only, and forgets it an hour after its last use. Nothing is remembered between visits, because a shared computer could give away someone's disability. The one exception is your choice: "Keep these notes on this device" at the end saves the notes in that browser only, and "Delete" removes them.
 
 ## Demo
 

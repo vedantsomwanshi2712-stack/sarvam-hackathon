@@ -9,6 +9,7 @@ from threading import Lock
 from . import brain
 
 
+SHORT = ["introduce-yourself", "strengths"]  # a short practice: two questions that suit everyone, for any job
 background = ThreadPoolExecutor(8)  # writes the situation while the first questions go on
 
 
@@ -55,6 +56,8 @@ class Interview:
             return [q["id"] for q in questions if q.get("clip") in brain.signed_clips()]
         if self.practice == "hard":
             return [q["id"] for q in questions if q["kind"] == "hard"]
+        if self.practice == "short":
+            return list(SHORT)
         makes_sense = {None, "job" if self.job else "no job", *self.facts}
         left_out = "usual" if self.easy else "easy"
         fitting = [q for q in questions if "place" in q and q.get("only") != left_out and q.get("needs") in makes_sense]
