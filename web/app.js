@@ -1,6 +1,7 @@
 import { Ears } from './ears.js';
 import { VoiceLine } from './voice-line.js';
 import { Sample } from './sample.js';
+import { Try } from './try.js';
 
 const $ = (id) => document.getElementById(id);
 const PACES = { slower: 'Very slow', slow: 'Slow', normal: 'Normal', fast: 'Fast' };
@@ -37,9 +38,9 @@ async function speakLanguage(code) {
     e.textContent = t(e.dataset.t);
   }
   document.title = `Kiran · ${t('Interview practice coach')}`;
-  showWays();
   markWall();
   sample.use(code).catch(() => {});
+  trial.use(code);
   showKept();
   showSetups();
   showSettings();
@@ -107,16 +108,6 @@ function showSetups() {
     element('input', { type: 'radio', name: 'setup', value: s.id, checked: s === chosen, onchange: () => pick(s) }),
     element('span', {}, element('b', { textContent: t(s.name) }), element('span', { textContent: t(s.about) })))));
   options.setups.forEach((s, i) => { $('setups').children[i].dataset.setup = s.id; });
-}
-
-/** The setups on the home page: each one starts with its settings already chosen. */
-function showWays() {
-  $('ways').replaceChildren(...options.setups.slice(1).map((s) => {
-    const button = element('button', { type: 'button', onclick: () => { pick(s); showSetups(); goTo(0); } },
-      element('span', {}, element('b', { textContent: t(s.name) }), element('span', { textContent: t(s.about) })));
-    button.dataset.setup = s.id;
-    return button;
-  }));
 }
 
 function fillPaces() {
@@ -332,6 +323,15 @@ const sample = new Sample({ canvas: $('sample-line'), list: $('sample-words'), b
   $('sample-play').textContent = t($('sample-play').dataset.t = on ? 'Stop' : 'Listen to a practice');
 } });
 
+const trial = new Try({
+  t, hush, beep: tone,
+  sound(loud) { if (loud) { sound ??= new AudioContext(); sound.resume(); } return sound; },
+  still: () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches,
+  phrase: () => language.done,
+  setups: () => options.setups.slice(1),
+  start(id) { hush(); pick(options.setups.find((s) => s.id === id)); showSetups(); goTo(0); },
+});
+
 $('setup').onsubmit = async (event) => {
   event.preventDefault();
   if (at < steps.length - 1) { face?.nod(); return goTo(at + 1); }
@@ -378,8 +378,9 @@ const status = (text) => {
   $('status').textContent = t(text, { done: t("I'm done"), speak: t('Speak') });
 };
 
-function beep(high) {
-  if (!settings.voice) return;
+const beep = (high) => { if (settings.voice) tone(high); };
+
+function tone(high) {
   const o = sound.createOscillator(), g = sound.createGain(), t = sound.currentTime;
   o.frequency.value = high ? 780 : 520;
   g.gain.setValueAtTime(0, t);
@@ -396,7 +397,7 @@ const fetchVoice = (line) => call(`api/interviews/${talk.id}/voice/${line}?pace=
 setInterval(() => { if (talk && !talk.gone) call(`api/interviews/${talk.id}/still-here`).catch(() => {}); }, 4 * 60 * 1000);
 
 function quiet() { face?.stopSigning(); try { playing?.stop(); } catch { /* already over */ } }
-function hush() { quiet(); sample.stop(); }
+function hush() { quiet(); sample.stop(); trial.stop(); }
 
 const voiceLine = new VoiceLine($('voice-line')); // Kiran's voice, then the person's
 
