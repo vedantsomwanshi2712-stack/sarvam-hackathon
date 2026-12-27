@@ -244,6 +244,13 @@ class PractiseNext(InterviewCase):
 
 
 class SignedQuestions(unittest.TestCase):
+    def test_a_short_practice_asks_two_questions_and_not_the_job(self):
+        for easy in (False, True):
+            interview = Interview("en-IN", easy, practice="short")
+            self.assertFalse(interview.asking_job)
+            self.assertEqual(interview.order, ["introduce-yourself", "strengths"])
+            self.assertEqual(interview.start()[-1]["steps"], 2)
+
     def test_a_sign_nobody_checked_is_never_shown(self):
         with tempfile.TemporaryDirectory() as folder:
             clips = Path(folder) / "web" / "signing" / "clips"

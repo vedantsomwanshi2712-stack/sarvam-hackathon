@@ -14,7 +14,7 @@ const MOODS = {
 };
 
 // How close the camera sits on each screen: 1 is the whole desk, less is nearer to Kiran.
-const SHOTS = { setup: [1, 1.345], interview: [0.95, 1.34], notes: [1.04, 1.34] };
+const SHOTS = { home: [0.97, 1.4], setup: [1, 1.345], interview: [0.95, 1.34], notes: [1.04, 1.34] };
 
 /** panel: the sheet of paper beside Kiran. The room fills the stage, and Kiran sits in the space the paper leaves free. */
 export async function showFace(stage, calm, panel) {
@@ -26,12 +26,13 @@ export async function showFace(stage, calm, panel) {
   stage.append(renderer.domElement);
   const room = new Room(scene);
   let signer = null, sharp = Math.min(devicePixelRatio, 2);
-  let shot = 'setup', aim, eye;
+  let shot = document.body.dataset.screen, aim, eye;
   const fit = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
     const free = panel.getBoundingClientRect().left - stage.getBoundingClientRect().left;
-    const wide = free > 240 ? Math.min(free, w) : w;
+    let left = 0, wide = w; // the part of the picture that is free for Kiran
+    if (shot === 'home' && w > 800) { left = w * 0.5; wide = w - left; } else if (free > 240) wide = Math.min(free, w);
     camera.aspect = wide / h;
     // signing needs space: hands go from the hips to above the head and past the shoulders
     if (signer) {
@@ -45,13 +46,16 @@ export async function showFace(stage, calm, panel) {
       room.spread(strip);
       aim = strip ? { away: 2.2, high: 1.54, look: 1.35 } : { away: Math.max(2.5, 1.78 / camera.aspect) * near, high: 1.56, look };
     }
+    Object.assign(aim, { left, wide });
     if (!eye || calm || signer) eye = { ...aim, away: aim.away * (eye || calm ? 1 : 1.22) }; // the first time, the camera comes in from further back
-    if (wide < w) camera.setViewOffset(wide, h, 0, 0, w, h); else camera.clearViewOffset();
     renderer.setPixelRatio(sharp);
     renderer.setSize(w, h, false);
     look();
   };
   const look = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    camera.aspect = eye.wide / h;
+    camera.setViewOffset(eye.wide, h, -eye.left, 0, w, h);
     camera.position.set(0, eye.high, eye.away);
     camera.lookAt(0, eye.look, 0);
     camera.updateProjectionMatrix();
@@ -71,7 +75,7 @@ export async function showFace(stage, calm, panel) {
     // a computer that cannot keep up gets a softer picture instead of a jerky one
     slow = dt > 0.03 ? slow + 1 : Math.max(0, slow - 2);
     if (slow > 90 && sharp > 1) { sharp = 1; slow = 0; fit(); }
-    if (Math.abs(aim.away - eye.away) + Math.abs(aim.look - eye.look) > 0.0005) {
+    if (Math.abs(aim.away - eye.away) + Math.abs(aim.look - eye.look) > 0.0005 || Math.abs(aim.left - eye.left) + Math.abs(aim.wide - eye.wide) > 0.5) {
       const part = 1 - Math.exp(-dt * 2.6);
       for (const k in aim) eye[k] += (aim[k] - eye[k]) * part;
       look();
