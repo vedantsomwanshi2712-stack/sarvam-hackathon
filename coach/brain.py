@@ -118,11 +118,11 @@ def in_second_language(text, source, target):
         return text
     if source == "en-IN" and text in WORDS.get(target, {}):
         return WORDS[target][text]
-    if source == "en-IN":
-        # English has one "you". A polite sentence in front makes the translation use the respectful one, and is then cut off.
-        thanks, end, question = re.match(r"([^।۔.]*)([।۔.]?)(.*)", translate(f"Thank you, sir. {text}", source, target), re.S).groups()
-        if end and question.strip() and len(thanks) < 40:
-            return question.strip()
+    # A question alone often gets the casual "you". A polite sentence in front brings the respectful one, and is then cut off.
+    polite = LANGUAGES[source]["polite"]
+    thanks, end, question = re.match(r"([^।۔.]*)([।۔.]?)(.*)", translate(f"{polite} {text}", source, target), re.S).groups()
+    if end and question.strip() and len(thanks) < 40:
+        return question.strip()
     return translate(text, source, target).strip()
 
 
