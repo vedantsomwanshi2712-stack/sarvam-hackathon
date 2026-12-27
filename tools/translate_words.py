@@ -32,6 +32,23 @@ def think(*args, **options):
 
 
 HINTS = {
+    "Voice and language by Sarvam AI": "a short label, like 'Photos by Asha'",
+    "I am careful with numbers.": "a man answers an interview question about his strengths",
+    "I kept the accounts for our college festival, and I found a mistake in a bill.": "a man answers an interview question",
+    "I told our treasurer, and we paid the right amount.": "a man answers an interview question; the treasurer looks after the festival's money",
+    "What did you do when you found it?": "an interviewer asks about a mistake that the reader found in a bill",
+    "Listen to a practice": "a button: play an example of a practice interview",
+    "Stop": "a button: stop the sound",
+    "Delete": "a button: delete kept notes",
+    "Hear me in your language": "a heading; Kiran, a woman, invites the reader to hear her voice",
+    "Press a name, and I say hello.": "Kiran, a woman, says this above a list of language names",
+    "How it works": "a menu link to an explanation of this site",
+    "Practise your job interview before the real one.": "the big heading on the home page",
+    "Hear me say hello": "a button: Kiran, a woman, says hello aloud",
+    "It works the way you do": "a heading: the site can be set up to suit how the reader works",
+    "I'm ready when you are.": "Kiran, a woman, says this to the reader",
+    "Text and movement": "a menu with settings for text size and moving things on the screen",
+    "Skip to the page": "a link that jumps past the menu to the main part of the page",
     "Close this": "a button that hides a panel",
     "Call": "before a phone number: phone this number",
     "Speak": "a button: press it to answer by voice",
@@ -60,6 +77,7 @@ HINTS = {
     "One thing to add": "a heading: one thing you could add to your answer",
     "What came through": "a heading: what the interviewer understood from your answer",
     "You could say": "a heading before an example sentence",
+    "Fill the gap in brackets with your own details.": "under an example sentence that has gaps in square brackets",
     "Large": "text size", "Normal": "ordinary size or speed", "Fast": "speaking speed",
     "Kiran is talking": "a status line; Kiran is the interviewer's name",
     "Finishing your words": "a status line: the app is still turning your last words into text",
@@ -77,6 +95,8 @@ HINTS = {
     "Speech disability": "a group name to choose for yourself; use the respectful community term",
     "Physical disability": "a group name to choose for yourself; use the respectful community term",
 }
+# Tamil is written differently from how it is spoken, and 105B likes to mix the two.
+FORMAL = {"ta-IN": "Write formal written Tamil, as in a newspaper, in every line. Never use spoken forms such as செய்யுற, இருக்கு, சொல்றீங்க, நீங்க, தெரிஞ்சுக்க, எங்க or அப்போ. "}
 TERMS = json.loads((CONTENT / "words" / "terms.json").read_text(encoding="utf-8"))
 GROUPS = [s["name"] for s in SETUPS["setups"]][1:]
 
@@ -129,6 +149,7 @@ def rules(language):
         "Kiran, the interviewer, speaks as a woman. "
         f"For 'disability' always use the word {TERMS.get(language, {}).get('disability', 'that disabled people prefer')}. "
         "Keep each line about as short as the English. "
+        + FORMAL.get(language, "")
     )
 
 
