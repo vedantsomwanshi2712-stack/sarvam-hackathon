@@ -235,7 +235,8 @@ def neck_part():
 def finger_shape(p, name):
     pts = joints(name)
     ra, rb = FINGERS[name][3:]
-    radii = np.linspace(ra, rb, 4)
+    # A little fuller in the middle. Fingers lie apart there, so a closed fist looks solid and not like a claw.
+    radii = np.linspace(ra, rb, 4) * [1, 1.09, 1.10, 1.08]
     d = round_cone(p, pts[0], pts[1], radii[0], radii[1])
     for i in (1, 2):
         end = pts[i + 1] - FINGERS[name][1] * (radii[3] if i == 2 else 0)
@@ -291,9 +292,13 @@ def hand_part():
         side = np.cross(d, back)
         r = v - (WRIST + base) - np.outer(s, d)
         along = (s - (stops[3] - 0.0125)) / 0.0085
-        across = (r @ side) / (rb * 0.74)
+        across = (r @ side) / (rb * 0.80)
         oval = np.sqrt(np.abs(along) ** 3 + np.abs(across) ** 3)
         nail += mine * (1 - smoothstep(0.88, 1.06, oval)) * (r @ back > 0)
+    # The bit of arm hidden in the sleeve stays with the forearm, or it pokes through when the wrist bends.
+    hidden = 1 - smoothstep(-0.030, 0.004, v[:, 0] - WRIST[0])
+    w["leftLowerArm"] = w["leftHand"] * hidden
+    w["leftHand"] = w["leftHand"] * (1 - hidden)
     # lighter palm side, so front and back of the hand read clearly
     palm = smoothstep(0.05, 0.55, -n[:, 1]) * smoothstep(-0.005, 0.02, v[:, 0] - WRIST[0])
     c = rgb(SKIN) + palm[:, None] * (rgb(PALM) - rgb(SKIN))
@@ -491,6 +496,9 @@ class Face:
         t = np.linspace(-1, 1, 41)
         L, R = np.clip(t, 0, 1), np.clip(-t, 0, 1)  # its left is +X
         side = lambda name: self.pair(name, 1) * L + self.pair(name, -1) * R
+        # lips lift as a whole on each side, so the middle moves with both
+        half = smoothstep(-0.6, 0.6, t)
+        lips = lambda name: self.pair(name, 1) * half + self.pair(name, -1) * (1 - half)
         open_jaw = g("jawOpen") * (1 - 0.92 * g("mouthClose"))
         narrow = 1 - 0.50 * g("mouthPucker") - 0.34 * g("mouthFunnel") - 0.10 * g("jawOpen")
         wide = 1 + 0.17 * side("mouthSmile") + 0.20 * side("mouthStretch") + 0.09 * side("mouthDimple")
@@ -500,15 +508,17 @@ class Face:
         base = 1.5830 + corner * np.abs(t) ** 1.7 + 0.004 * g("mouthShrugLower")
         base = base - 0.0065 * open_jaw * np.abs(t) ** 1.7
         bow = np.sqrt(np.maximum(1 - np.abs(t) ** 2.2, 0))
-        up = 0.0035 * open_jaw + 0.0085 * g("mouthFunnel") + 0.0035 * g("mouthPucker") + 0.0080 * side("mouthUpperUp") + 0.003 * g("mouthShrugUpper")
-        dn = 0.0235 * open_jaw + 0.0085 * g("mouthFunnel") + 0.0030 * g("mouthPucker") + 0.0095 * side("mouthLowerDown")
+        up = 0.0035 * open_jaw + 0.0085 * g("mouthFunnel") + 0.0035 * g("mouthPucker") + 0.0110 * lips("mouthUpperUp") + 0.003 * g("mouthShrugUpper")
+        dn = 0.0235 * open_jaw + 0.0085 * g("mouthFunnel") + 0.0030 * g("mouthPucker") + 0.0100 * lips("mouthLowerDown")
         top, low = base + up * bow, base - dn * bow
         gap = top - low
         out = 0.007 * g("mouthPucker") + 0.0055 * g("mouthFunnel")
         v = np.linspace(0, 1, 9)[None]
         X = x[:, None]
         parts.sheet("dark", "#3a1114", X, low[:, None] + gap[:, None] * v, 0.0012, self)
-        teeth = np.minimum(gap * 0.36, 0.0062)
+        # with the jaw shut, parted lips show closed teeth and not a dark mouth
+        shut = 0.0110 * lips("mouthUpperUp") + 0.0100 * lips("mouthLowerDown")
+        teeth = np.maximum(np.minimum(gap * 0.36, 0.0062), 0.92 * shut * bow)
         parts.sheet("white", "#fffaf2", X * 0.90, top[:, None] - teeth[:, None] * (1 - v), 0.0020, self)
         # tongue rests low inside, and can come out over the lip
         out_t = g("tongueOut")
@@ -591,8 +601,9 @@ MATERIALS = {
     "skin": dict(roughnessFactor=0.62),
     "cloth": dict(roughnessFactor=0.92),
     "hair": dict(roughnessFactor=0.55),
-    "white": dict(roughnessFactor=0.35),
-    "gloss": dict(roughnessFactor=0.25),
+    # The glint in the eye is painted on. Shiny eyes also catch the lamp when the head turns, which hides the pupil.
+    "white": dict(roughnessFactor=0.65),
+    "gloss": dict(roughnessFactor=0.75),
     "dark": dict(roughnessFactor=0.80),
 }
 
