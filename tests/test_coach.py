@@ -35,7 +35,7 @@ class InterviewCase(unittest.TestCase):
     def setUp(self):
         for target, value in (
             ("in_language", lambda text, *_: text),
-            ("react", lambda q, a, missing, *_: f"about {missing}" if missing else "I see."),
+            ("write_follow_up", lambda q, a, missing, *_: f"about {missing}"),
         ):
             patcher = patch.object(brain, target, value)
             patcher.start()
@@ -57,7 +57,7 @@ class TheInterview(InterviewCase):
         lines = self.reply("I study", judged(background=0.9, strength=0.1))
         self.assertEqual([x["text"] for x in lines], ["about strength"])
         lines = self.reply("I like maths and want an accounts job", judged(background=0.9, strength=0.9, goal=0.9))
-        self.assertEqual(lines[-1]["question"], "why-work-with-us")
+        self.assertEqual(lines[-1]["question"], "work-you-would-like")
 
     def test_words_of_despair_bring_up_the_help_card_and_are_not_kept(self):
         lines = self.reply("I don't want to live", judged() | {"in_danger": True})
@@ -70,22 +70,22 @@ class TheInterview(InterviewCase):
         self.assertEqual(self.interview.question, "introduce-yourself")
 
     def test_sending_again_after_a_failure_does_not_double_the_answer(self):
-        with patch.object(brain, "react", side_effect=RuntimeError), self.assertRaises(RuntimeError):
+        with patch.object(brain, "write_follow_up", side_effect=RuntimeError), self.assertRaises(RuntimeError):
             self.reply("I study", judged(background=0.9, strength=0.1))
         self.reply("I study", judged(background=0.9, strength=0.1))
         self.assertEqual(self.interview.answers["introduce-yourself"], "I study")
 
-    def test_it_never_asks_more_than_two_follow_ups(self):
+    def test_it_never_asks_more_follow_ups_than_allowed(self):
         for _ in range(brain.MAX_FOLLOW_UPS):
             self.assertEqual(self.interview.question, "introduce-yourself")
             self.reply("Hm", judged(background=0.1))
         self.reply("Hm", judged(background=0.1))
-        self.assertEqual(self.interview.question, "why-work-with-us")
+        self.assertEqual(self.interview.question, "work-you-would-like")
 
     def test_saying_no_more_is_respected(self):
         self.reply("I study", judged(background=0.9, goal=0.1))
         self.reply("That is all I want to say", judged("enough", background=0.9, goal=0.1))
-        self.assertEqual(self.interview.question, "why-work-with-us")
+        self.assertEqual(self.interview.question, "work-you-would-like")
         self.assertEqual(self.interview.answers["introduce-yourself"], "I study")
 
     def test_asking_again_keeps_the_question_and_makes_it_simpler(self):
@@ -177,16 +177,62 @@ class Questions(unittest.TestCase):
                 self.assertIn("real interviews", q["source"], q["id"])
 
 
+class TheWholeInterview(unittest.TestCase):
+    ANSWERS = [("strengths", "I type fast", {"strength": 0.9, "example": 0.1}), ("why-this-job", "I like computers", {"reason": 0.9})]
+    MADE = 'Here it is: {"summary": "You type fast.", "went_well": ["You like computers."], "work_on": ["Add an example."]}'
+
+    def write(self, answers, good=True):
+        with patch.object(brain, "think", return_value=self.MADE), patch.object(brain, "feedback_is_good", return_value=good):
+            return brain.write_overall(answers, "data entry", "en-IN", False)
+
+    def test_it_says_what_went_well_and_what_to_work_on(self):
+        self.assertEqual(self.write(self.ANSWERS), {"summary": "You type fast.", "went_well": ["You like computers."], "work_on": ["Add an example."]})
+
+    def test_nothing_to_work_on_when_nothing_was_missing(self):
+        full = [(q, a, {k: 0.9 for k in p}) for q, a, p in self.ANSWERS]
+        self.assertEqual(self.write(full)["work_on"], [])
+
+    def test_one_answer_or_unfair_feedback_gives_none(self):
+        self.assertIsNone(self.write(self.ANSWERS[:1]))
+        self.assertIsNone(self.write(self.ANSWERS, good=False))
+
+
+class QuestionsThatMakeSense(unittest.TestCase):
+    def ids(self, easy=False, job="", facts=()):
+        found = set()
+        for _ in range(60):
+            interview = Interview("en-IN", easy)
+            interview.job, interview.facts = job, set(facts)
+            found |= set(interview._choose())
+        return found
+
+    def test_the_company_and_customers_come_up_only_when_the_job_has_them(self):
+        self.assertFalse(self.ids(job="data entry") & {"know-our-company", "why-work-with-us", "customer-facing", "work-you-would-like"})
+        self.assertLessEqual({"know-our-company", "customer-facing"}, self.ids(job="bank clerk", facts=("company", "customers")))
+
+    def test_the_simple_wording_leaves_out_hard_questions_and_situations(self):
+        found = self.ids(easy=True, job="data entry")
+        self.assertFalse(found & {"handle-a-problem", "find-challenging", "challenges-overcome", "understand-the-job"})
+        interview = Interview("en-IN", True)
+        with patch.object(brain, "check", return_value=judged(job=0.9)), patch.object(brain, "name_job", return_value="airport staff"):
+            interview.answer("Airport job")
+        self.assertEqual(interview.coming, {})
+        self.assertTrue(all(brain.QUESTIONS[q]["kind"] != "job" for q in interview.order))
+
+    def test_nobody_is_asked_about_salary(self):
+        self.assertNotIn("salary-expectation", brain.QUESTIONS)
+
+
 class PractiseNext(InterviewCase):
     def test_the_answer_with_most_missing_comes_first_and_a_full_one_never(self):
         i = self.interview
         i.at = 5
-        for q, points in (("introduce-yourself", {"a": 0.9, "b": 0.9}), ("why-work-with-us", {"a": 0.1, "b": 0.9}), ("ask-for-support", {"a": 0.9, "b": 0.1})):
+        for q, points in (("introduce-yourself", {"a": 0.9, "b": 0.9}), ("work-you-would-like", {"a": 0.1, "b": 0.9}), ("ask-for-support", {"a": 0.9, "b": 0.1})):
             i.answers[q], i.points[q], i.written[q] = "words", points, {"note": {"add_next": "x"}}
         self.assertEqual(i.practise_next(), "ask-for-support")
         i.tries["ask-for-support"] = ("better", {"a": 0.9, "b": 0.9})
-        self.assertEqual(i.practise_next(), "why-work-with-us")
-        i.points["why-work-with-us"] = {"a": 0.9}
+        self.assertEqual(i.practise_next(), "work-you-would-like")
+        i.points["work-you-would-like"] = {"a": 0.9}
         self.assertIsNone(i.practise_next())
 
 
@@ -267,8 +313,8 @@ class TheWordsOnScreen(unittest.TestCase):
 class TheNotes(unittest.TestCase):
     NOTE = '{"came_through": "You trained people.", "quote": "%s", "add_next": "Say the result.", "try_saying": ""}'
 
-    def write(self, quote, manner=(False,)):
-        with patch.object(brain, "think", return_value=self.NOTE % quote), patch.object(brain, "about_manner", side_effect=manner):
+    def write(self, quote, good=True):
+        with patch.object(brain, "think", return_value=self.NOTE % quote), patch.object(brain, "feedback_is_good", return_value=good):
             return brain.write_note("strengths", "I trained twenty people", {"example": 0.1}, "en-IN", False)
 
     def test_a_made_up_quote_is_removed(self):
@@ -276,7 +322,7 @@ class TheNotes(unittest.TestCase):
         self.assertEqual(self.write("I led the whole company")["quote"], "")
 
     def test_a_note_about_how_someone_speaks_is_never_shown(self):
-        self.assertIsNone(self.write("trained", manner=(True, True)))
+        self.assertIsNone(self.write("trained", good=False))
 
 
 if __name__ == "__main__":

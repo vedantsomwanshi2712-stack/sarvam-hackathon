@@ -1,0 +1,101 @@
+"""Puts the film together: the two takes, a caption bar in English under the app, the sound and a last card.
+
+    python edit.py            writes build/demo-video.mp4
+Needs ffmpeg, numpy, node and Playwright.
+"""
+import json
+import subprocess
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).parent
+BUILD, RATE, FPS = HERE / "build", 48000, 30
+ENGLISH = json.loads((HERE / "english.json").read_text())
+SCRIPT = json.loads((HERE / "script.json").read_text())
+NOTE = "What came through: you have a B.Com, and practical experience of entering a medical store's bills. One thing to add: a small example, such as how many bills you processed each day."
+AGAIN = "New this time: the exact figure, 3,000 old bills, and that you are quick to spot mistakes."
+END = 6.5  # seconds
+
+
+def sound(file):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(BUILD / file), "-ar", str(RATE), "-ac", "1", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).copy()
+    loud = np.sqrt(np.mean(x[np.abs(x) > 0.01] ** 2))
+    return x * (0.12 / loud)  # every voice equally loud
+
+
+def beep(hz):
+    t = np.arange(int(0.2 * RATE)) / RATE
+    return np.sin(2 * np.pi * hz * t) * np.interp(t, [0, 0.02, 0.18, 0.2], [0, 0.09, 0, 0])
+
+
+captions, voices, start = [], [], 0.0  # captions: [from, who, text, pause seconds so far, pause length]
+for name in ("hindi", "deaf"):
+    take = json.loads((BUILD / f"{name}.json").read_text())
+    talking = None
+    for e in take["events"]:
+        at = start + e["at"]
+        if e["kind"] in ("cut", "hush") and talking and talking["at"] + len(talking["x"]) / RATE > at:
+            talking["x"] = talking["x"][: max(0, int((at - talking["at"]) * RATE))]
+            n = min(len(talking["x"]), RATE // 50)
+            if n:
+                talking["x"][-n:] *= np.linspace(1, 0, n)
+        if e["kind"] == "sound":
+            v = {"at": at, "x": sound(e["file"]), "of": e["of"]}
+            voices.append(v)
+            if e["of"] == "kiran":
+                talking = v
+        elif e["kind"] == "beep":
+            voices.append({"at": at, "x": beep(e["hz"]), "of": "beep"})
+        elif e["kind"] == "kiran":
+            captions.append([at, e.get("who") or "Kiran", ENGLISH[e["text"]], 0, 0])
+        elif e["kind"] == "caption":
+            captions.append([at, e["who"], e["text"], 0, 0])
+        elif e["kind"] == "note":
+            captions.append([at, "The note, in English", NOTE, 0, 0])
+        elif e["kind"] == "again":
+            captions.append([at, "The green box, in English", AGAIN, 0, 0])
+        elif e["kind"] == "pause":
+            captions += [[at + i / 10, "Candidate pauses", "", i / 10, e["seconds"]] for i in range(e["seconds"] * 10)]
+        elif e["kind"] == "cut":
+            captions.append([at, "", "", 0, 0])
+    start += take["seconds"]
+captions.append([start, "", "", 0, 0])
+voices.append({"at": start + 0.8, "x": sound("voices/n_end.wav"), "of": "narrator"})
+total = start + END
+for c in captions:
+    if c[1] == "Candidate":
+        c[1] = "Candidate (computer voice)"
+
+# captions as pictures, each shown until the next one
+frames = [round(c[0] * FPS) for c in captions]
+shown = [([0, "", "", 0, 0], 0, frames[0])] + [(c, a, b) for c, a, b in zip(captions, frames, frames[1:] + [round(total * FPS)]) if b > a]
+(BUILD / "captions.json").write_text(json.dumps([c[1:] for c, _, _ in shown], ensure_ascii=False))
+subprocess.run(["node", "captions.js"], cwd=HERE, check=True)
+with open(BUILD / "captions.txt", "w") as f:
+    for i, (_, a, b) in enumerate(shown):
+        f.write(f"file 'bar/{i:03d}.png'\nduration {(b - a) / FPS:.6f}\n")
+    f.write(f"file 'bar/{len(shown) - 1:03d}.png'\n")
+
+mix = np.zeros(int(total * RATE) + RATE)
+for v in voices:
+    i = int(v["at"] * RATE)
+    n = min(len(v["x"]), len(mix) - i)
+    mix[i:i + n] += v["x"][:n]
+overlaps = sorted((v["at"], v["at"] + len(v["x"]) / RATE, v["of"]) for v in voices if v["of"] != "beep" and len(v["x"]))
+for a, b in zip(overlaps, overlaps[1:]):
+    if b[0] < a[1] - 0.05:
+        print("two voices at once:", a, b)
+(BUILD / "sound.f32").write_bytes(mix[: int(total * RATE)].astype(np.float32).tobytes())
+
+subprocess.run([
+    "ffmpeg", "-y", "-v", "error", "-i", "hindi.mp4", "-i", "deaf.mp4", "-loop", "1", "-r", str(FPS), "-t", str(END), "-i", "end.png",
+    "-f", "concat", "-safe", "0", "-i", "captions.txt", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "sound.f32",
+    "-filter_complex",
+    "[0:v]setsar=1[a];[1:v]setsar=1[b];[a][b]concat=n=2:v=1,pad=1920:1080:0:0[app];"
+    f"[3:v]fps={FPS},format=yuv420p,setsar=1[bar];[app][bar]overlay=0:960:eof_action=repeat:shortest=1,trim=end={start:.4f},setpts=PTS-STARTPTS,format=yuv420p,setsar=1[film];"
+    "[2:v]format=yuv420p,setsar=1,fade=in:0:10[end];[film][end]concat=n=2:v=1[v];[4:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[s]",
+    "-map", "[v]", "-map", "[s]", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "demo-video.mp4",
+], cwd=BUILD, check=True)
+print(f"{total:.1f} s")

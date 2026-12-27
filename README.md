@@ -1,17 +1,19 @@
 # Interview practice coach
 
-Interview practice for job seekers with disabilities, in 11 Indian languages including English. It never cuts you off, and it never grades how you speak.
+Interview practice for job seekers with disabilities, in 11 languages: Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Odia, Punjabi and English. It never cuts you off, and it never grades how you speak.
 
 Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Learn a New Skill track. Work in progress.
+
+**[Try it live](https://interview-practice-coach-7k6p.onrender.com)** or **[watch the demo video](https://youtu.be/oQncGFR0pic)** (3 minutes). The live site runs on a free plan, so the first visit after a quiet spell can take about a minute to open.
 
 ![Kiran, a cartoon interviewer, asks what you find difficult or challenging. The answer can be typed.](docs/images/interview.jpg)
 
 ## How it works
 
 1. Kiran says hello and asks four short things, one at a time: your language, your name if you want to give it, what would help you, and what to practise.
-2. Kiran, a cartoon interviewer, asks which job you want. Then one of the questions is about that job. For data entry, it might be: "One morning, you notice the customer list has 50 extra blank rows at the top. What would you do?" You can also paste a job advert, and Kiran asks two questions from it: one about a skill it asks for, and one about a problem in that job. Demands about age, gender or health are kept out of the questions. Questions are spoken, with captions.
-3. You speak or type. Kiran picks up on what you said, asks about what is missing, and sometimes links it to something you said earlier.
-4. At the end you get notes: what came through, your own words that worked, and one thing to add. The first note picks one question to practise next.
+2. Kiran, a cartoon interviewer, asks which job you want. Then one of the questions is about that job. For data entry, it might be: "If a record has wrong info, what will you do?" You can also paste a job advert, and Kiran asks two questions from it: one about a skill it asks for, and one about a problem in that job. Demands about age, gender or health are kept out of the questions. Questions are spoken, with captions.
+3. You speak or type. If something is missing, Kiran asks one short question about it, and never asks for something you already said.
+4. At the end you get feedback on the whole interview: what went well and what to work on. Then there is a note on each answer, with your own words that worked and one thing to add if something was missing. One question is picked to practise next.
 5. You can try a question again. The notes then show what your new answer says that the first did not.
 6. If you asked for support, Kiran turns it into a short message for a real employer. It asks only for what you asked for, such as an interpreter or extra time. It is written not to name your disability, because telling an employer that is your choice.
 
@@ -19,9 +21,11 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 ## Where the questions come from
 
-The fixed questions come from real interviews and a job coach's own lists. No person or company is named. A whole interview has six questions. Several can take the same place, such as "What are your strengths?" or "What did you learn in your course?", so practising again brings different ones. Kiran writes one question about your job, unless there is a real one for it, and everyone gets the last one: "What support or help do you need in the workplace?"
+The fixed questions come from real interviews and a job coach's own lists. No person or company is named. A whole interview has six questions. Several can take the same place, such as "What are your strengths?" or "What did you learn in school or college?", so practising again brings different ones. Kiran writes one question about your job, unless there is a real one for it, and everyone gets the last one: "What support or help do you need in the workplace?"
 
 ## Practising the hard moments
+
+If you choose the setup for ADHD, autism or learning disability, the questions are shorter and there are no imagined situations: "What work is easy for you?" instead of "How do you handle a problem?" Kiran asks at most one follow-up for each question, and does not repeat your answer back to you.
 
 You can also practise only the questions about disability and support, such as "Do you use any assistive devices?" You never have to share anything private, and saying so politely counts as a good answer.
 
@@ -47,8 +51,28 @@ The notes follow the same idea. They are only about what you said. Prism checks 
 |---|---|---|
 | Saaras | `saaras:v4` | Turning spoken answers into text |
 | Prism | `sarvam-prism` | Checking what an answer covered, whether the person wants to repeat, skip or stop, and whether what Kiran says and writes is fair |
-| Sarvam 105B | `sarvam-105b` | Reacting, asking follow-ups, writing notes and translating the screens |
+| Sarvam 105B | `sarvam-105b` | Asking follow-ups, writing the job question, the notes and the overall feedback (with reasoning turned on), and translating the screens |
 | Bulbul | `bulbul:v4-flash` | The interviewer's voice |
+
+## Languages
+
+The whole interview works in each of these: the screens, Kiran's voice, listening, follow-ups and feedback.
+
+| Language | On screen | Say this to end your turn |
+|---|---|---|
+| Hindi | हिन्दी | मेरा जवाब पूरा हुआ |
+| Bengali | বাংলা | আমার উত্তর শেষ |
+| Marathi | मराठी | माझं उत्तर पूर्ण झालं |
+| Telugu | తెలుగు | నా సమాధానం పూర్తయింది |
+| Tamil | தமிழ் | என் பதில் முடிந்தது |
+| Gujarati | ગુજરાતી | મારો જવાબ પૂરો થયો |
+| Kannada | ಕನ್ನಡ | ನನ್ನ ಉತ್ತರ ಮುಗಿಯಿತು |
+| Malayalam | മലയാളം | എന്റെ ഉത്തരം കഴിഞ്ഞു |
+| Odia | ଓଡ଼ିଆ | ମୋର ଉତ୍ତର ସରିଲା |
+| Punjabi | ਪੰਜਾਬੀ | ਮੇਰਾ ਜਵਾਬ ਪੂਰਾ ਹੋਇਆ |
+| English | English | that is my answer |
+
+We checked all 11 on 27 December 2026 with `python -m tests.check_languages`. In each language, Bulbul read out a sample answer, Saaras wrote it down, Sarvam 105B asked a follow-up and wrote a note, and Prism checked both. That was a computer voice, which is easier to understand than a person. Native speakers have not checked the wording yet.
 
 ## Setup
 
@@ -83,11 +107,11 @@ Open http://localhost:8000 in Chrome. Leave the terminal open while you use it, 
 
 Next time, only `cd sarvam-hackathon`, `source .venv/bin/activate` and the last command are needed.
 
-Run the tests, which need no key: `python -m unittest discover tests`. To check how Prism sorts sample replies and catches unfair lines, run `python -m tests.check_prism` (needs a key).
+Run the tests, which need no key: `python -m unittest discover tests`. To check how Prism sorts sample replies and catches unfair lines, run `python -m tests.check_prism` (needs a key). To try every language, run `python -m tests.check_languages` (needs a key).
 
 ## Put it online for free
 
-`render.yaml` sets up [Render](https://render.com)'s free plan: choose New, then Blueprint, pick this repo and paste your Sarvam key when asked. The site stops for the day after spending `DAILY_RUPEES`, and one interview can spend at most `INTERVIEW_RUPEES`, so strangers cannot use up the credits. Anyone already in an interview can still finish it. The count starts again at midnight in India, and also when the site restarts, so it is a guard and not an exact bill. The free plan sleeps after 15 idle minutes, takes about a minute to wake, and forgets running interviews when it sleeps.
+`render.yaml` sets up [Render](https://render.com)'s free plan: choose New, then Blueprint, pick this repo and paste your Sarvam key when asked. If you give Render the public address of the repo instead of connecting GitHub, new commits do not go live by themselves: press Manual Deploy. The site stops for the day after spending `DAILY_RUPEES`, and one interview can spend at most `INTERVIEW_RUPEES`, so strangers cannot use up the credits. Anyone already in an interview can still finish it. The count starts again at midnight in India, and also when the site restarts, so it is a guard and not an exact bill. The free plan sleeps after 15 idle minutes, takes about a minute to wake, and forgets running interviews when it sleeps.
 
 ## Where things are
 
@@ -102,7 +126,7 @@ Run the tests, which need no key: `python -m unittest discover tests`. To check 
 
 ## Not finished yet
 
-- The interview questions are placeholders until a job coach has reviewed them.
+- A job coach has not reviewed the questions yet.
 - Translations of the screens, the words used for disabilities (`content/words/terms.json`) and the "I'm done" phrases still need a check by native speakers.
 - No disabled person has tested it yet.
 - The signed interview stays hidden until a deaf person or a signer has checked the clips. To try it while testing, start the app with `SHOW_UNCHECKED_SIGNS=1`.
@@ -113,4 +137,4 @@ Voice and answers go to Sarvam AI to be turned into text and answered. This app 
 
 ## Demo
 
-_Live link and demo video go here._
+[Live link](https://interview-practice-coach-7k6p.onrender.com). [Demo video](https://youtu.be/oQncGFR0pic), 3 minutes, with English captions. The answers in it are made up, and the voices are computer voices. [How it was filmed](tools/demo-video/README.md).

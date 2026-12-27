@@ -1,10 +1,12 @@
 {
-  "_note": "Everything the interviewer asks lives here, so it can change without touching code. 'source' says where a question comes from. Nothing here is made up to be hard: questions about disability come only from real interviews. 'place' is where a question comes in a whole interview; when several share a place, one is picked by chance, so practising again brings new ones. 'jobs' means the question is asked only for that kind of job: 'air' is airlines and airports. 'clip' means the question is signed: its wording must match the signed clip exactly, so do not edit it.",
+  "_note": "Everything the interviewer asks lives here, so it can change without touching code. 'source' says where a question comes from. Nothing here is made up to be hard: questions about disability come only from real interviews. 'place' is where a question comes in a whole interview; when several share a place, one is picked by chance, so practising again brings new ones. 'needs' says when a question makes sense, for example only when they named a company. 'only' is 'easy' for questions asked just in the simple wording, and 'usual' for questions that are left out there. 'jobs' means the question is asked only for that kind of job: 'air' is airlines and airports. 'clip' means the question is signed: its wording must match the signed clip exactly, so do not edit it.",
   "greeting": "Hello, I'm Kiran. I'll ask you a few interview questions. Take all the time you need. I will only move on when you tell me you are done.",
   "greeting_named": "Hello {name}, I'm Kiran. I'll ask you a few interview questions. Take all the time you need. I will only move on when you tell me you are done.",
   "closing": "That was the last question. Thank you for talking with me. Your notes are ready.",
   "skip": "That's fine, we can leave that one.",
   "thanks": "Thank you for telling me.",
+  "thanks_2": "Okay, thank you.",
+  "thanks_3": "Thank you. I understand.",
   "tried": "Thank you. Let's look at your notes again.",
   "care": "Let us leave the interview for now. What you just said matters much more. You do not have to face this alone. Please talk to someone now. The numbers are on your screen, and it is free at any time, day or night.",
   "question": "I am an AI interviewer made for practice, so I do not have details of a real job. When you are ready, please go on with your answer.",
@@ -21,7 +23,9 @@
       "ask": "First, which job are you preparing for? If you know the company, tell me that too. You can also paste a job advert.",
       "easy": "What job do you want? You can also paste a job advert.",
       "points": {
-        "job": "Does the answer name a kind of job or work that the candidate would like?"
+        "job": "Does the answer name a kind of job or work that the candidate would like?",
+        "company": "Does the answer name a company or employer that the candidate is applying to?",
+        "customers": "Would this kind of job normally mean talking with customers, visitors or passengers?"
       }
     },
     {
@@ -30,46 +34,99 @@
       "place": 1,
       "source": "real interviews, collected by a job coach",
       "ask": "Tell me about yourself.",
-      "easy": "Tell me about yourself. What did you study? What work have you done?",
+      "easy": "Tell me about yourself. You can say what you studied, or what you like to do.",
       "points": {
         "background": "Does the answer say what the candidate has studied, or what work they do or have done?",
         "strength": "Does the answer name a skill, a strength or something the candidate enjoys doing?"
+      },
+      "ask_about": {
+        "background": "What they have studied, or what work they have done.",
+        "strength": "Something they are good at or enjoy."
+      }
+    },
+    {
+      "id": "why-this-job",
+      "kind": "standard",
+      "place": 2,
+      "source": "real interviews, collected by a job coach",
+      "needs": "job",
+      "ask": "Why do you want this job?",
+      "easy": "Why do you want this job?",
+      "points": {
+        "reason": "Does the answer give a reason for wanting this kind of work?"
+      },
+      "ask_about": {
+        "reason": "What they like about this kind of work."
+      }
+    },
+    {
+      "id": "work-you-would-like",
+      "kind": "standard",
+      "place": 2,
+      "source": "real interviews, collected by a job coach",
+      "needs": "no job",
+      "ask": "What work would you like to do?",
+      "easy": "What work do you like to do?",
+      "points": {
+        "work": "Does the answer name a kind of work or task that the candidate would like?",
+        "reason": "Does the answer say why they would like it?"
+      },
+      "ask_about": {
+        "work": "One kind of work or task they would like.",
+        "reason": "What they like about that work."
       }
     },
     {
       "id": "why-work-with-us",
       "kind": "standard",
       "place": 2,
+      "needs": "company",
       "source": "real interviews, collected by a job coach",
       "ask": "Why do you want to work with us?",
-      "easy": "Why do you want this job?",
+      "easy": "Why do you want to work with us?",
       "points": {
         "reason": "Does the answer give a reason for wanting this company or this kind of work?",
         "offer": "Does the answer say what the candidate would bring, learn or do there?"
+      },
+      "ask_about": {
+        "reason": "What they like about this company or this work.",
+        "offer": "What they would like to do or learn there."
       }
     },
     {
       "id": "know-our-company",
       "kind": "standard",
       "place": 2,
+      "needs": "company",
+      "only": "usual",
       "source": "real interviews, collected by a job coach",
       "ask": "What do you know about our company?",
       "easy": "What do you know about our company?",
       "points": {
         "fact": "Does the answer say something about the company or its work, or say honestly how the candidate would find out?",
         "link": "Does the answer say what the candidate likes about it, or why it matters to them?"
+      },
+      "ask_about": {
+        "fact": "One thing they know about the company, or how they would find out.",
+        "link": "What they like about the company."
       }
     },
     {
       "id": "understand-the-job",
       "kind": "standard",
       "place": 2,
+      "needs": "job",
+      "only": "usual",
       "source": "real interviews, collected by a job coach",
       "ask": "What is your understanding of this job?",
       "easy": "What work will you do in this job?",
       "points": {
         "tasks": "Does the answer name at least one task or duty of the job?",
         "fit": "Does the answer say how the candidate would do it, or why it suits them?"
+      },
+      "ask_about": {
+        "tasks": "One task in this job.",
+        "fit": "Which part of the job suits them."
       }
     },
     {
@@ -82,19 +139,24 @@
       "points": {
         "strength": "Does the answer name something the candidate is good at?",
         "example": "Does the answer give an example of using it?"
+      },
+      "ask_about": {
+        "strength": "One thing they are good at.",
+        "example": "One time when they used it."
       }
     },
     {
       "id": "challenges-overcome",
       "kind": "standard",
       "place": 3,
+      "only": "usual",
       "source": "real interviews, collected by a job coach",
       "ask_about": {
         "challenge": "Something from school or college that took effort, only as much as they want to share.",
         "own_part": "What they did about it, or what helped."
       },
       "ask": "What are some challenges you faced in school and college? How did you overcome them?",
-      "easy": "What was hard in school or college? What did you do about it?",
+      "easy": "What was hard in school or college? What helped you?",
       "points": {
         "challenge": "Does the answer name a challenge, or politely keep it private?",
         "own_part": "Does the answer say what the candidate did about it, or what helped?"
@@ -104,6 +166,7 @@
       "id": "find-challenging",
       "kind": "standard",
       "place": 3,
+      "only": "usual",
       "source": "real interviews, collected by a job coach",
       "ask_about": {
         "honest": "One kind of work that takes them more effort, only if they want to share it.",
@@ -121,11 +184,15 @@
       "kind": "standard",
       "place": 3,
       "source": "real interviews, collected by a job coach",
-      "ask": "What did you learn in your course?",
+      "ask": "What did you learn in school or college?",
       "easy": "What did you learn in school or college?",
       "points": {
         "learnt": "Does the answer name something the candidate learnt?",
         "use": "Does the answer say how they used it, or how it would help at work?"
+      },
+      "ask_about": {
+        "learnt": "One thing they learnt.",
+        "use": "Where they have used it, or could use it at work."
       }
     },
     {
@@ -138,54 +205,91 @@
       "points": {
         "answer": "Does the answer say whether the candidate can work in shifts?",
         "conditions": "Does the answer give a reason, or say which hours or arrangements suit them, or that any hours are fine?"
+      },
+      "ask_about": {
+        "answer": "Whether they can work in shifts.",
+        "conditions": "Which hours suit them."
       }
     },
     {
       "id": "work-overtime",
       "kind": "standard",
       "place": 4,
+      "only": "usual",
       "source": "real interviews, collected by a job coach",
       "ask": "If there is a lot of work, are you willing to work overtime?",
       "easy": "Can you work extra hours when there is a lot of work?",
       "points": {
         "answer": "Does the answer say whether the candidate can work overtime?",
         "conditions": "Does the answer give a reason, or say when or how much overtime works for them, or that any amount is fine?"
-      }
-    },
-    {
-      "id": "salary-expectation",
-      "kind": "standard",
-      "place": 4,
-      "source": "real interviews, collected by a job coach",
-      "ask": "What is your salary expectation?",
-      "easy": "How much salary do you want?",
-      "points": {
-        "amount": "Does the answer give an amount, a range, or a polite way of leaving it open?",
-        "reason": "Does the answer give a reason, such as experience, skills or the usual pay for the work?"
+      },
+      "ask_about": {
+        "answer": "Whether they can work extra hours.",
+        "conditions": "How many extra hours, or which days, suit them."
       }
     },
     {
       "id": "customer-facing",
       "kind": "standard",
       "place": 4,
+      "needs": "customers",
       "source": "real interviews, collected by a job coach",
       "ask": "Are you comfortable working in a customer-facing role?",
       "easy": "Are you comfortable talking to customers?",
       "points": {
         "answer": "Does the answer say how the candidate feels about working with customers?",
         "example": "Does the answer give an example, a reason, or say how they like to talk with customers?"
+      },
+      "ask_about": {
+        "answer": "How they feel about working with customers.",
+        "example": "How they like to talk with customers."
       }
     },
     {
       "id": "handle-a-problem",
       "kind": "standard",
       "place": 5,
+      "only": "usual",
       "source": "real interviews, collected by a job coach",
       "ask": "How do you handle a problem?",
       "easy": "There is a problem at work. What do you do?",
       "points": {
         "first_step": "Does the answer say what the candidate does first?",
         "example": "Does the answer give an example, or say who they tell or ask?"
+      },
+      "ask_about": {
+        "first_step": "What they do first.",
+        "example": "Who they tell or ask."
+      }
+    },
+    {
+      "id": "comfortable-work",
+      "kind": "standard",
+      "place": 5,
+      "source": "real interviews, collected by a job coach",
+      "only": "easy",
+      "ask": "What kind of work will you be comfortable doing at the office?",
+      "easy": "What work is easy for you?",
+      "points": {
+        "work": "Does the answer name a kind of work or task that the candidate would be comfortable with?"
+      },
+      "ask_about": {
+        "work": "One kind of work that is easy for them."
+      }
+    },
+    {
+      "id": "free-time",
+      "kind": "standard",
+      "place": 5,
+      "source": "real interviews, collected by a job coach",
+      "only": "easy",
+      "ask": "What do you like to do in your free time?",
+      "easy": "What do you like to do in your free time?",
+      "points": {
+        "activity": "Does the answer name something that the candidate likes to do?"
+      },
+      "ask_about": {
+        "activity": "One thing they like to do."
       }
     },
     {
@@ -208,6 +312,7 @@
       "kind": "hard",
       "source": "real interviews, collected by a job coach",
       "ask_about": {
+        "answer": "What they use, only if they want to say.",
         "use": "How they use it when they work."
       },
       "ask": "Do you use any assistive devices?",
@@ -257,6 +362,10 @@
       "points": {
         "request": "Does the candidate either ask for something that would help them, or say no because they need nothing?",
         "reason": "Does the answer say how the support would help the candidate do the work, or say that no support is needed?"
+      },
+      "ask_about": {
+        "request": "What would help them at work, if anything.",
+        "reason": "How that help makes the work easier."
       }
     },
     {
@@ -270,6 +379,11 @@
         "rules": "Does the answer say that the candidate would follow the airline's baggage rules, or explain them?",
         "options": "Does the answer say what choices they would offer the customer, such as moving things to another bag or paying?",
         "calm": "Does the answer say that they would stay calm or polite?"
+      },
+      "ask_about": {
+        "rules": "What they would tell the customer about the baggage rules.",
+        "options": "What choices they would offer the customer.",
+        "calm": "How they would speak to the customer."
       }
     },
     {
@@ -283,6 +397,11 @@
         "calm": "Does the answer say that they would listen, stay calm or be polite?",
         "find_out": "Does the answer say that they would ask a senior or check for correct information?",
         "tell": "Does the answer say that they would tell the customer what they found out, or offer help?"
+      },
+      "ask_about": {
+        "calm": "How they would speak to the customer.",
+        "find_out": "How they would find out what is happening.",
+        "tell": "What they would tell the customer after that."
       }
     },
     {
@@ -296,6 +415,11 @@
         "example": "Does the answer give one particular example of using this skill or something close to it, or say how the candidate would learn it?",
         "own_part": "Does the answer say what the candidate personally did or would do?",
         "result": "Does the answer say what happened in the end, or what it would help with?"
+      },
+      "ask_about": {
+        "example": "One time when they used this skill.",
+        "own_part": "What they did themselves.",
+        "result": "What happened in the end."
       }
     },
     {
@@ -309,6 +433,11 @@
         "first_step": "Does the answer say what the candidate would do first?",
         "others": "Does the answer say who the candidate would tell, ask or work with, or say that they would solve it alone?",
         "ending": "Does the answer say how the candidate would make sure it is solved, or stop it from happening again?"
+      },
+      "ask_about": {
+        "first_step": "What they would do first.",
+        "others": "Who they would tell or ask.",
+        "ending": "How they would check that it is solved."
       }
     },
     {
@@ -322,6 +451,11 @@
         "background": "Does the answer say what the candidate does now, or what they have studied or worked on?",
         "strength": "Does the answer name something the candidate is good at or enjoys doing?",
         "goal": "Does the answer say what kind of work the candidate wants, or why?"
+      },
+      "ask_about": {
+        "background": "What they do now, or what they have studied.",
+        "strength": "Something they are good at or enjoy.",
+        "goal": "What kind of work they want."
       }
     },
     {
@@ -334,6 +468,10 @@
       "points": {
         "reason": "Does the answer give a reason for leaving, or politely decline to go into it?",
         "forward": "Does the answer say what the candidate learned or wants next?"
+      },
+      "ask_about": {
+        "reason": "Why they left, only if they want to say.",
+        "forward": "What they want next."
       }
     },
     {
@@ -346,6 +484,10 @@
       "points": {
         "activity": "Does the answer say what the candidate did in that time, such as study, work, care or rest?",
         "forward": "Does the answer connect that time to the work they want now?"
+      },
+      "ask_about": {
+        "activity": "What they did in that time, only if they want to say.",
+        "forward": "What work they want now."
       }
     },
     {
@@ -358,6 +500,10 @@
       "points": {
         "reason": "Does the answer say why the candidate wants a job?",
         "fit": "Does the answer say what kind of work the candidate wants or is good at?"
+      },
+      "ask_about": {
+        "reason": "Why they want a job.",
+        "fit": "What kind of work they want."
       }
     },
     {
@@ -370,6 +516,10 @@
       "points": {
         "reason": "Does the answer give a reason for choosing this company or this kind of company?",
         "offer": "Does the answer say what the candidate would bring to it?"
+      },
+      "ask_about": {
+        "reason": "What they like about this company.",
+        "offer": "What they would like to do there."
       }
     },
     {
@@ -382,6 +532,10 @@
       "points": {
         "amount": "Does the answer give an amount, a range, or a polite way of leaving it open?",
         "reason": "Does the answer give a reason, such as experience, skills or the usual pay for the work?"
+      },
+      "ask_about": {
+        "amount": "What pay they have in mind.",
+        "reason": "Why that amount is right for them."
       }
     },
     {
@@ -394,6 +548,10 @@
       "points": {
         "answer": "Does the answer say clearly whether the candidate can work in shifts?",
         "conditions": "Does the answer say what makes shifts possible, or which hours suit them, or that any hours are fine?"
+      },
+      "ask_about": {
+        "answer": "Whether they can work in shifts.",
+        "conditions": "Which hours suit them."
       }
     },
     {
@@ -406,6 +564,10 @@
       "points": {
         "answer": "Does the answer say clearly whether the candidate can move to another place?",
         "conditions": "Does the answer say what they would need in order to move, or why they can or cannot?"
+      },
+      "ask_about": {
+        "answer": "Whether they can move for work.",
+        "conditions": "What they would need in order to move."
       }
     }
   ]

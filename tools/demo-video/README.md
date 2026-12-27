@@ -1,0 +1,24 @@
+# Demo video
+
+Films the real app and turns it into a video of about 3 minutes.
+
+| File | What it does |
+|---|---|
+| `script.json` | What the narrator and the candidate say |
+| `takes.js` | What is clicked, typed and said, step by step |
+| `voices.py` | Records those voices with Bulbul |
+| `film.js` | Plays the takes in the real app and films them |
+| `clock.js` | Gives the page a clock that moves one picture at a time, so a slow computer still films smoothly |
+| `english.json` | Kiran's Hindi lines in English, for the caption bar |
+| `edit.py`, `captions.js` | Add the caption bar, the sound and the last card |
+
+Start the app on port 8000 first (see the main README). This also needs Node with Playwright, ffmpeg and numpy.
+
+```bash
+python voices.py
+node film.js record    # talks to Sarvam once, about one short interview
+node film.js film      # films with the same replies, and costs no credits
+python edit.py         # writes build/demo-video.mp4
+```
+
+**What is real.** The app, Kiran, and every reply, note and message come from the running app and Sarvam. Parts of the interview are left out between questions. The answers are made up, and the candidate's voice is a computer voice. To use a real person, save their recordings over `build/voices/c_*.wav`, delete `build/replies` and record again. Kiran may then reply differently, so check `english.json` and the two notes at the top of `edit.py`.
