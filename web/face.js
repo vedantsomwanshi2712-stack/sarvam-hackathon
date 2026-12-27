@@ -18,8 +18,9 @@ const MOODS = {
 // How close the camera sits on each screen: 1 is the whole desk, less is nearer to Kiran.
 const SHOTS = { home: [0.97, 1.4], evening: [1.02, 1.31], setup: [1, 1.345], interview: [0.95, 1.34], notes: [1.04, 1.34] };
 
-/** panel: the sheet of paper beside Kiran. The room fills the stage, and Kiran sits in the space the paper leaves free. */
-export async function showFace(stage, calm, panel) {
+/** panel: the sheet of paper beside Kiran. The room fills the stage, and Kiran sits in the space the paper leaves free.
+    tired: called when even the softer picture is too much for this computer. */
+export async function showFace(stage, calm, panel, tired = () => {}) {
   const scene = new THREE.Scene();
   light(scene);
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
@@ -74,6 +75,7 @@ export async function showFace(stage, calm, panel) {
   let waving = 0, looking = 0; // seconds left
   const wanted = [0, 0], turned = [0, 0], face = new THREE.Vector3();
   let slow = 0, dusk = 0, night = 0;
+  let covered = false, still = 0; // how long Kiran has been covered and not waving, in seconds
   const timer = new THREE.Timer();
   let current = 'resting', voice = null, now = null, nod = 0;
   const frame = () => {
@@ -81,7 +83,7 @@ export async function showFace(stage, calm, panel) {
     const dt = Math.min(timer.getDelta(), 0.1);
     // a computer that cannot keep up gets a softer picture instead of a jerky one
     slow = dt > 0.03 ? slow + 1 : Math.max(0, slow - 2);
-    if (slow > 90 && sharp > 1) { sharp = 1; slow = 0; fit(); }
+    if (slow > 90) { slow = 0; if (sharp > 1) { sharp = 1; fit(); } else { tired(); slow = -Infinity; } }
     if (Math.abs(aim.away - eye.away) + Math.abs(aim.look - eye.look) > 0.0005 || Math.abs(aim.left - eye.left) + Math.abs(aim.wide - eye.wide) > 0.5) {
       const part = 1 - Math.exp(-dt * 2.6);
       for (const k in aim) eye[k] += (aim[k] - eye[k]) * part;
@@ -113,6 +115,8 @@ export async function showFace(stage, calm, panel) {
     }
     if (signer) signer.update(dt); else kiran.update(dt);
     renderer.render(scene, camera);
+    still = covered && waving <= 0 ? still + dt : 0;
+    if (still > 1) renderer.setAnimationLoop(null); // the hand is down again, so Kiran can stop here
   };
   renderer.setAnimationLoop(frame);
   return {
@@ -152,7 +156,11 @@ export async function showFace(stage, calm, panel) {
     },
     evening(on) { dusk = on ? 1 : 0; },
     /** Stop drawing while the page covers the room, to save the battery and keep the page smooth. */
-    rest(on) { renderer.setAnimationLoop(on ? null : frame); },
+    rest(on) {
+      if (on === covered) return;
+      covered = on;
+      if (!on) renderer.setAnimationLoop(frame);
+    },
     async sign(name) {
       signs ??= await import('./signing/motion.js');
       const clip = await signs.loadClip(name);
