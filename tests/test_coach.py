@@ -149,6 +149,16 @@ class HelpToStart(InterviewCase):
                 self.assertEqual(set(q["start"]), set(q["points"]), q["id"])
 
 
+class InEnglish(InterviewCase):
+    def test_an_answer_without_a_note_can_still_be_said_in_english(self):
+        self.interview.answers["introduce-yourself"] = "पैकिंग का काम।"
+        self.interview.written["introduce-yourself"] = {"note": None}
+        with patch.object(brain, "example_in_english", return_value="I do packing work."):
+            made = self.interview.in_english("introduce-yourself")
+        self.assertEqual(made["text"], "I do packing work.")
+        self.assertIn(made["line"], self.interview.english_lines)  # said with the English voice
+
+
 class TheJob(InterviewCase):
     def setUp(self):
         super().setUp()
