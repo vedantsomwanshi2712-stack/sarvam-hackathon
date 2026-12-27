@@ -19,10 +19,24 @@ export class Ears {
     this.reset();
     this.heard = false;
     this.all = [];
-    if (this.node) return;
-    this.stream = await navigator.mediaDevices.getUserMedia({
+    await this.open();
+  }
+
+  /** Ask for the microphone. Nothing is heard until start(). Asking again while the browser waits for an answer is fine. */
+  open() {
+    this.opening ??= this.connect().catch((e) => { this.opening = null; throw e; });
+    return this.opening;
+  }
+
+  async connect() {
+    const stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
     });
+    if (this.released) { // the interview ended while the browser was asking
+      stream.getTracks().forEach((t) => t.stop());
+      throw new Error('released');
+    }
+    this.stream = stream;
     await this.context.audioWorklet.addModule('ears-worklet.js');
     this.node = new AudioWorkletNode(this.context, 'ears');
     this.context.createMediaStreamSource(this.stream).connect(this.node);
@@ -69,11 +83,13 @@ export class Ears {
     this.reset();
   }
 
+  /** Turn the microphone off for good. A new Ears is needed after this. */
   release() {
     this.on = false;
+    this.released = true;
     this.stream?.getTracks().forEach((t) => t.stop());
     this.node?.disconnect();
-    this.node = this.stream = null;
+    this.node = this.stream = this.opening = null;
   }
 
   send(pieces) {
