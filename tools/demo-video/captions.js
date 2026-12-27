@@ -3,13 +3,14 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const BUILD = `${__dirname}/build`, all = JSON.parse(fs.readFileSync(`${BUILD}/captions.json`));
 const font = `data:font/woff2;base64,${fs.readFileSync(`${__dirname}/../../web/fonts/anek-latin.woff2`).toString('base64')}`;
-const page = (body) => `<style>@font-face{font-family:Anek;src:url(${font});font-weight:100 800;font-stretch:75% 125%}*{box-sizing:border-box;margin:0}
-body{font-family:Anek;color:#f4f7f2;background:#14283b}
-#bar{width:1920px;height:120px;padding:0 60px;display:flex;align-items:center;gap:36px;background:#14283b}
-#who{flex:none;max-width:420px;font-size:27px;line-height:1.15;font-weight:600;color:#f6b73c}#text{font-size:35px;line-height:1.22;font-weight:450;text-wrap:balance}
-#track{flex:1;height:14px;border-radius:7px;background:#2c4459}#track i{display:block;height:100%;border-radius:7px;background:#f6b73c}#count{font-size:40px;font-weight:600;width:110px;text-align:right}
-#end{width:1920px;height:1080px;padding:150px 170px;display:flex;flex-direction:column;background:#dde8df;color:#14283b}
-h1{font-size:104px;font-weight:700;line-height:1.05;letter-spacing:-.01em}#end p{font-size:40px;line-height:1.4}</style>${body}`;
+const display = `data:font/woff2;base64,${fs.readFileSync(`${__dirname}/../../web/fonts/display-latin.woff2`).toString('base64')}`;
+const page = (body) => `<style>@font-face{font-family:Anek;src:url(${font});font-weight:100 800;font-stretch:75% 125%}@font-face{font-family:Display;src:url(${display})}*{box-sizing:border-box;margin:0}
+body{font-family:Anek;color:#f8f3e7;background:#14222c}
+#bar{width:1920px;height:120px;padding:0 60px;display:flex;align-items:center;gap:36px;background:#14222c}
+#who{flex:none;max-width:420px;font-size:27px;line-height:1.15;font-weight:600;color:#f6c445}#text{font-size:35px;line-height:1.22;font-weight:450;text-wrap:balance}
+#track{flex:1;height:14px;border-radius:7px;background:#33434f}#track i{display:block;height:100%;border-radius:7px;background:#f6c445}#count{font-size:40px;font-weight:600;width:110px;text-align:right}
+#end{width:1920px;height:1080px;padding:120px 170px;display:flex;flex-direction:column;background:#f8f3e7;color:#17232b}
+h1{font-family:Display;font-size:220px;line-height:.95;letter-spacing:-.01em}#end p{font-size:40px;line-height:1.4}</style>${body}`;
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1920, height: 120 } });
   fs.rmSync(`${BUILD}/bar`, { recursive: true, force: true });
@@ -33,10 +34,10 @@ h1{font-size:104px;font-weight:700;line-height:1.05;letter-spacing:-.01em}#end p
     await p.screenshot({ path: `${BUILD}/bar/${String(i).padStart(3, '0')}.png` });
   }
   await p.setViewportSize({ width: 1920, height: 1080 });
-  await p.setContent(page(`<div id="end"><h1>Interview practice coach</h1><p style="margin-top:26px;font-size:46px">Practise your interview, at your own pace.</p>
+  await p.setContent(page(`<div id="end"><h1>Kiran</h1><p style="margin-top:26px;font-size:46px">Interview practice for people with disabilities in India, in 11 languages.</p>
 <p style="margin-top:90px;font-weight:650;font-size:50px">interview-practice-coach-7k6p.onrender.com</p><p>github.com/vedantsomwanshi2712-stack/sarvam-hackathon</p>
 <p style="margin-top:auto">Built with Sarvam: Saaras listens, Prism checks, Sarvam 105B replies, Bulbul speaks.</p>
-<p style="font-size:30px;color:#3d5563;margin-top:14px">The answers in this video are made up, and every voice is a Bulbul computer voice.</p></div>`));
+<p style="font-size:30px;color:#4a5459;margin-top:14px">The answers in this video are made up, and every voice is a Bulbul computer voice.</p></div>`));
   await p.evaluate(() => document.fonts.load('600 30px Anek'));
   await p.screenshot({ path: `${BUILD}/end.png` });
   await b.close();

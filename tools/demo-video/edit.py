@@ -1,4 +1,4 @@
-"""Puts the film together: the two takes, a caption bar in English under the app, the sound and a last card.
+"""Puts the film together: the takes, a caption bar in English under the app, the sound and a last card.
 
     python edit.py            writes build/demo-video.mp4
 Needs ffmpeg, numpy, node and Playwright.
@@ -13,8 +13,10 @@ HERE = Path(__file__).parent
 BUILD, RATE, FPS = HERE / "build", 48000, 30
 ENGLISH = json.loads((HERE / "english.json").read_text())
 SCRIPT = json.loads((HERE / "script.json").read_text())
-NOTE = "What came through: you have a B.Com, and practical experience of entering a medical store's bills. One thing to add: a small example, such as how many bills you processed each day."
-AGAIN = "New this time: the exact figure, 3,000 old bills, and that you are quick to spot mistakes."
+OVERALL = "What went well: you put the old bills on the computer, you check every entry, and you would tell your senior. To work on: how you would stop a mistake like this from happening again."
+NOTE = "Practise this next: if a patient's name is wrong in the data entry, what will you do? One thing to add: what you would do to stop it from happening again."
+AGAIN = "New this time: you check ten records again every week, so that the mistake does not happen again. Your first answer was only about checking the record and telling your senior."
+TAKES = ("start", "hindi", "ways", "deaf")
 END = 6.5  # seconds
 
 
@@ -31,13 +33,16 @@ def beep(hz):
 
 
 captions, voices, start = [], [], 0.0  # captions: [from, who, text, pause seconds so far, pause length]
-for name in ("hindi", "deaf"):
+for name in TAKES:
     take = json.loads((BUILD / f"{name}.json").read_text())
     talking = None
     for e in take["events"]:
         at = start + e["at"]
         if e["kind"] in ("cut", "hush") and talking and talking["at"] + len(talking["x"]) / RATE > at:
             talking["x"] = talking["x"][: max(0, int((at - talking["at"]) * RATE))]
+            if len(talking["x"]) < RATE / 2:  # only the first sound of a line: leave it out, with its caption
+                talking["x"] = talking["x"][:0]
+                captions = [c for c in captions if c[0] != talking["at"]]
             n = min(len(talking["x"]), RATE // 50)
             if n:
                 talking["x"][-n:] *= np.linspace(1, 0, n)
@@ -52,6 +57,8 @@ for name in ("hindi", "deaf"):
             captions.append([at, e.get("who") or "Kiran", ENGLISH[e["text"]], 0, 0])
         elif e["kind"] == "caption":
             captions.append([at, e["who"], e["text"], 0, 0])
+        elif e["kind"] == "overall":
+            captions.append([at, "The feedback, in English", OVERALL, 0, 0])
         elif e["kind"] == "note":
             captions.append([at, "The note, in English", NOTE, 0, 0])
         elif e["kind"] == "again":
@@ -90,12 +97,12 @@ for a, b in zip(overlaps, overlaps[1:]):
 (BUILD / "sound.f32").write_bytes(mix[: int(total * RATE)].astype(np.float32).tobytes())
 
 subprocess.run([
-    "ffmpeg", "-y", "-v", "error", "-i", "hindi.mp4", "-i", "deaf.mp4", "-loop", "1", "-r", str(FPS), "-t", str(END), "-i", "end.png",
+    "ffmpeg", "-y", "-v", "error", *sum((["-i", f"{t}.mp4"] for t in TAKES), []), "-loop", "1", "-r", str(FPS), "-t", str(END), "-i", "end.png",
     "-f", "concat", "-safe", "0", "-i", "captions.txt", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "sound.f32",
     "-filter_complex",
-    "[0:v]setsar=1[a];[1:v]setsar=1[b];[a][b]concat=n=2:v=1,pad=1920:1080:0:0[app];"
-    f"[3:v]fps={FPS},format=yuv420p,setsar=1[bar];[app][bar]overlay=0:960:eof_action=repeat:shortest=1,trim=end={start:.4f},setpts=PTS-STARTPTS,format=yuv420p,setsar=1[film];"
-    "[2:v]format=yuv420p,setsar=1,fade=in:0:10[end];[film][end]concat=n=2:v=1[v];[4:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[s]",
+    "[0:v][1:v][2:v][3:v]concat=n=4:v=1,setsar=1,pad=1920:1080:0:0[app];"
+    f"[5:v]fps={FPS},format=yuv420p,setsar=1[bar];[app][bar]overlay=0:960:eof_action=repeat:shortest=1,trim=end={start:.4f},setpts=PTS-STARTPTS,format=yuv420p,setsar=1[film];"
+    "[4:v]format=yuv420p,setsar=1,fade=in:0:10[end];[film][end]concat=n=2:v=1[v];[6:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[s]",
     "-map", "[v]", "-map", "[s]", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "demo-video.mp4",
 ], cwd=BUILD, check=True)
 print(f"{total:.1f} s")

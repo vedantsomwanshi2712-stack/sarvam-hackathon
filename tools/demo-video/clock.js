@@ -36,6 +36,8 @@
     return new Response(reply.r.status === 204 ? null : reply.body, { status: reply.r.status, headers: reply.r.headers });
   };
 
+  window.OfflineAudioContext = class extends RealAudio { decodeAudioData(data) { return busy(super.decodeAudioData(data)); } };
+
   // Sound: played by nobody here, but written down with its time, so the film can be given the same sound.
   const code = (buffer) => { let s = ''; const b = new Uint8Array(buffer); for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
   window.AudioContext = class {
@@ -48,12 +50,22 @@
       return buffer;
     }
     createMediaStreamSource() { return { connect() {} }; }
+    createAnalyser() { // hands the page the sound that is playing now, so the voice line can be drawn
+      return { fftSize: 2048, source: null, connect: (x) => x, getFloatTimeDomainData(wave) {
+        wave.fill(0);
+        const { buffer, from } = this.source ?? {};
+        if (from === undefined) return;
+        const sound = buffer.getChannelData(0), end = Math.round(((clock.t - from) / 1000) * buffer.sampleRate);
+        for (let i = 0; i < wave.length; i++) wave[i] = sound[end - wave.length + i] ?? 0;
+      } };
+    }
     createGain() { return { gain: { setValueAtTime() {}, linearRampToValueAtTime() {} }, connect: (x) => x }; }
     createOscillator() { const o = { frequency: {}, connect: (g) => g, stop() {}, start: () => clock.log.push({ kind: 'beep', hz: o.frequency.value }) }; return o; }
     createBufferSource() {
       let timer;
-      const s = { connect() {}, start() { clock.log.push({ kind: 'kiran', mp3: s.buffer.mp3, seconds: s.buffer.duration }); timer = later(() => s.onended?.(), s.buffer.duration * 1000); },
-        stop() { clearTimeout(timer); clock.log.push({ kind: 'hush' }); later(() => s.onended?.(), 0); } };
+      const s = { connect(x) { x.source = s; return x; }, start() { s.from = clock.t; clock.log.push({ kind: 'kiran', mp3: s.buffer.mp3, seconds: s.buffer.duration }); clock.playing = true;
+        timer = later(() => { clock.playing = false; s.onended?.(); }, s.buffer.duration * 1000); },
+        stop() { clearTimeout(timer); clock.playing = false; clock.log.push({ kind: 'hush' }); later(() => s.onended?.(), 0); } };
       return s;
     }
   };
@@ -62,7 +74,16 @@
   window.AudioWorkletNode = class { constructor() { this.port = {}; clock.node = this; } disconnect() { clock.node = null; } };
   clock.say = (samples16k) => { clock.mic = Array.from(samples16k); };
 
-  clock.step = async (ms) => {
+  // Two small steps for each film frame: at 30 a second, the app would think the computer is slow and soften the picture.
+  clock.step = async (ms, draw) => {
+    const parts = Math.max(1, Math.round((ms * 60) / 1000)), log = [];
+    for (let i = 1; i <= parts; i++) {
+      clock.draw = draw && i === parts;
+      log.push(...await small(ms / parts));
+    }
+    return log;
+  };
+  const small = async (ms) => {
     clock.t += ms;
     for (;;) { // timers, in order
       const due = clock.timers.filter((x) => x.at <= clock.t).sort((a, b) => a.at - b.at)[0];
