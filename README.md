@@ -2,11 +2,35 @@
 
 Interview practice for job seekers with disabilities, in 11 languages: Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Odia, Punjabi and English. It never cuts you off, and it never grades how you speak.
 
-Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Learn a New Skill track. Work in progress.
+Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Learn a New Skill track.
+
+[![Tests](https://github.com/vedantsomwanshi2712-stack/sarvam-hackathon/actions/workflows/tests.yml/badge.svg)](https://github.com/vedantsomwanshi2712-stack/sarvam-hackathon/actions/workflows/tests.yml)
 
 **[Try it live](https://interview-practice-coach-7k6p.onrender.com)** or **[watch the demo video](https://youtu.be/oQncGFR0pic)** (3 minutes). The live site runs on a free plan, so the first visit after a quiet spell can take about a minute to open.
 
 ![Kiran, a cartoon interviewer, sits at a desk with a card that says Asha, and asks about the job. The answer is being typed.](docs/images/interview.jpg)
+
+## Two-minute tour
+
+**The problem.** A person who stammers, uses a speech device or needs time to find words gets cut off by most voice bots. A deaf person cannot use them at all. And few practice tools prepare anyone for "What support do you need in the workplace?"
+
+**See it for yourself** on the [live site](https://interview-practice-coach-7k6p.onrender.com). There is no sign-in.
+
+1. On the home page, pick "Deaf or hard of hearing" and then "Speech disability". The same question changes for each.
+2. Press "Start practising" and choose "A short practice". It is two questions.
+3. Stop talking for ten seconds in the middle of an answer. Kiran keeps waiting.
+4. Leave something out, for example "I am good with numbers." Kiran asks about what is missing.
+5. Read your notes, then try one question again.
+
+**What is different here**
+
+| | Where to look |
+|---|---|
+| Silence never ends your turn. Only you do. | [`web/ears.js`](web/ears.js), and `ends_turn` in [`coach/brain.py`](coach/brain.py) |
+| One Sarvam model checks another: 105B writes, and Prism refuses anything unfair, made up or about how you speak. | `write_follow_up` and `feedback_is_good` in [`coach/brain.py`](coach/brain.py) |
+| You practise asking for support, and leave with a message you can send to a real employer. | `write_request` in [`coach/brain.py`](coach/brain.py) |
+| Five setups change how the interview works, not only how it looks. | [`content/setups.json`](content/setups.json) |
+| We tested it, and wrote down what failed too. | [Test results](docs/results.md) |
 
 ## How it works
 
@@ -74,12 +98,12 @@ flowchart TB
 
 ## Sarvam products used
 
-| Product | Model | Used for |
-|---|---|---|
-| Saaras | `saaras:v4` | Turning spoken answers into text |
-| Prism | `sarvam-prism` | Checking what an answer covered, whether the person wants to repeat, skip or stop, and whether what Kiran says and writes is fair |
-| Sarvam 105B | `sarvam-105b` | Asking follow-ups, writing the job question, the notes and the overall feedback (with reasoning turned on), and translating the screens |
-| Bulbul | `bulbul:v4-flash` | The interviewer's voice |
+| Product | Model | Used for | Where in the code |
+|---|---|---|---|
+| Saaras | `saaras:v4` | Turning spoken answers into text. The `codemix` mode keeps English work words as they are: "मुझे written instructions चाहिए". | `listen_bytes` in [`sarvam_client.py`](sarvam_client.py), called by `listen` in [`coach/server.py`](coach/server.py) |
+| Prism | `sarvam-prism` | Checking what an answer covered, whether the person wants to repeat, skip or stop, and whether what Kiran says and writes is fair | `check`, `is_respectful` and `feedback_is_good` in [`coach/brain.py`](coach/brain.py) |
+| Sarvam 105B | `sarvam-105b` | Asking follow-ups, writing the job question, the notes and the overall feedback (with reasoning turned on), and translating the screens | `write_follow_up`, `write_job_question`, `write_note` and `write_overall` in [`coach/brain.py`](coach/brain.py) |
+| Bulbul | `bulbul:v4-flash` | The interviewer's voice, at four speeds | `speak_bytes` in [`sarvam_client.py`](sarvam_client.py), called by `voice` in [`coach/server.py`](coach/server.py) |
 
 ## Languages
 
@@ -134,7 +158,7 @@ Open http://localhost:8000 in Chrome. Leave the terminal open while you use it, 
 
 Next time, only `cd sarvam-hackathon`, `source .venv/bin/activate` and the last command are needed.
 
-Run the tests, which need no key: `python -m unittest discover tests`. To check how Prism sorts sample replies and catches unfair lines, run `python -m tests.check_prism` (needs a key). To try every language, run `python -m tests.check_languages` (needs a key).
+Run the tests, which need no key: `python -m unittest discover tests`. To check how Prism sorts sample replies and catches unfair lines, run `python -m tests.check_prism` (needs a key). To try every language, run `python -m tests.check_languages` (needs a key). [What each test found](docs/results.md).
 
 ## Put it online for free
 
@@ -149,6 +173,7 @@ Run the tests, which need no key: `python -m unittest discover tests`. To check 
 | `coach/` | The interviewer's thinking and the web server |
 | `web/` | The screens and the microphone |
 | `web/hello/`, `web/sample/`, `web/try/` | Kiran's hello, the example and the question to try on the home page, in 11 languages. Computer voices, made by `python tools/home_voices.py`. |
+| `docs/results.md` | [What we tested, and what happened](docs/results.md) |
 | `web/character/` | [Kiran, the shared 3D character](web/character/README.md) |
 | `sarvam_client.py` | The only file that talks to Sarvam |
 

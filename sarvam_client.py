@@ -71,12 +71,16 @@ def speak_bytes(text, language, speaker, pace=1.0):
     return base64.b64decode(reply.audios[0])
 
 
-def listen_bytes(wav, language):
-    """Saaras: WAV bytes in (30 seconds at most), text out."""
+def listen_bytes(wav, language, mode="codemix"):
+    """Saaras: WAV bytes in (30 seconds at most), text out.
+
+    codemix keeps English work words in English letters inside another language: "मुझे written instructions चाहिए".
+    With transcribe, "NVDA" came back spelled out in Hindi or Tamil letters. tests/check_listening.py compares the two.
+    """
     result = client().speech_to_text.transcribe(
         file=("answer.wav", wav, "audio/wav"),
         model="saaras:v4",
-        mode="transcribe",
+        mode=mode,
         language_code=language,
         request_options=RETRY,
     )

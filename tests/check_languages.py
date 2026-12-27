@@ -32,9 +32,10 @@ def alike(a, b):
 
 
 def in_script(text, language):
-    """Is most of it in the language's own script? English work words are allowed in between."""
-    kept = [c for c in text if unicodedata.category(c)[0] == "L"]
-    return sum(unicodedata.name(c, "").startswith(SCRIPTS[language[:2]]) for c in kept) > len(kept) / 2
+    """Are most of the words in the language's own script? English work words are allowed in between."""
+    words = [next((c for c in word if unicodedata.category(c)[0] == "L"), None) for word in text.split()]
+    words = [unicodedata.name(c, "") for c in words if c]
+    return sum(name.startswith(SCRIPTS[language[:2]]) for name in words) > len(words) / 2
 
 
 def hear(text, language, folder):
