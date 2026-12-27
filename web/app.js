@@ -477,6 +477,7 @@ async function kiranSays(lines, repeat = false) {
     while ($('captions').children.length > 1) $('captions').firstChild.remove();
     talk.lines = lines;
     $('answer').value = '';
+    $('hints').hidden = true;
   }
   if (lines.some((l) => l.care)) { $('care').hidden = false; $('care').scrollIntoView({ block: 'nearest' }); }
   const { step, steps, finished } = lines.at(-1);
@@ -518,7 +519,7 @@ async function kiranSays(lines, repeat = false) {
 // ------------------------------------------------------------ the person answers
 
 // Not "disabled": that would throw the keyboard and screen reader back to the top of the page.
-function busy(on) { for (const id of ['done', 'mic', 'skip']) $(id).ariaDisabled = on; }
+function busy(on) { for (const id of ['done', 'mic', 'skip', 'help-me']) $(id).ariaDisabled = on; }
 $('interview').addEventListener('click', (e) => { if (e.target.closest('[aria-disabled=true]')) e.stopImmediatePropagation(); }, true);
 
 function yourTurn(quiet = false) {
@@ -612,6 +613,47 @@ async function finishTurn() {
   send(text);
 }
 
+/** For someone who is stuck: the question in simpler words, and first words to begin an answer with. */
+async function helpMe() {
+  const { turn } = talk, listening = talk.ears?.on;
+  stopListening();
+  hush();
+  $('error').textContent = '';
+  try {
+    const { simple, ways, private: own, line } = await post(`api/interviews/${talk.id}/help`);
+    if (turn !== talk?.turn) return;
+    $('simpler').textContent = simple;
+    $('simpler').hidden = !simple;
+    $('private').hidden = !own;
+    $('ways-to-start').replaceChildren(...ways.map(({ about, start }) => {
+      const use = element('button', { type: 'button', textContent: start, onclick: () => {
+        addWords(start.replace(/\s*…$/, ''));
+        if (settings.answer === 'type' || talk.noMic) $('answer').focus();
+        else if (!talk.ears?.on) startListening().then(() => $('mic').focus());
+      } });
+      use.setAttribute('aria-label', t('Put this in your answer: {words}', { words: start.replace(/\s*…$/, '') }));
+      return element('li', {}, ...(about ? [element('p', { textContent: about })] : []), use);
+    }));
+    $('hints').hidden = false;
+    $('hints-title').focus({ preventScroll: true });
+    $('hints').scrollIntoView({ block: 'nearest' });
+    if (settings.voice) {
+      const buffer = await fetchVoice(line).catch(() => null);
+      if (turn !== talk?.turn || $('hints').hidden || talk.ears?.on) return;
+      if (buffer) {
+        mood('speaking');
+        status('Kiran is talking');
+        await play(buffer);
+        if (turn !== talk?.turn) return;
+        if (!talk.ears?.on) mood('listening');
+      }
+    }
+    if (talk.ears?.on) return; // they have started to answer already
+    if (listening && !$('hints').hidden) startListening();
+    else status(settings.answer === 'type' || talk.noMic ? 'Your turn. Type your answer.' : 'Your turn. Press "{speak}", or type.');
+  } catch (e) { $('error').textContent = t(e.message); }
+}
+
 async function send(text) {
   const { turn } = talk;
   busy(true);
@@ -639,6 +681,8 @@ $('mic').onclick = () => {
 $('answer').onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && $('done').ariaDisabled !== 'true') finishTurn(); };
 $('again').onclick = () => { hush(); kiranSays(talk.lines.slice(-1), true); };
 $('skip').onclick = () => { stopListening(); hush(); send('I want to skip this question. Next question, please.'); };
+$('help-me').onclick = helpMe;
+$('hints-close').onclick = () => { $('hints').hidden = true; hush(); $('help-me').focus(); };
 $('pace').onchange = () => { settings.pace = $('pace').value; };
 $('captions-toggle').onclick = () => { settings.captions = !settings.captions; toggles(); };
 $('voice-toggle').onclick = () => { settings.voice = !settings.voice; if (!settings.voice) hush(); toggles(); };
@@ -693,6 +737,28 @@ function practiseNext({ id, question, note, again }, live) {
   return element('section', { className: 'note next' }, head, card);
 }
 
+/** The example answer in English too, or their own answer when nothing was missing, for people who practise in their own language and have an interview in English. */
+function inEnglish(question, note, live) {
+  const words = element('div', { role: 'status' });
+  const write = () => words.replaceChildren(element('h3', { textContent: t('In English') }), element('p', { textContent: note.english.text, lang: 'en' }));
+  if (note.english) write();
+  if (!live) return [words];
+  const failed = element('p', { className: 'error', role: 'alert' });
+  const button = element('button', { type: 'button', textContent: t('Say it in English'), onclick: async () => {
+    if (button.ariaDisabled === 'true') return;
+    hush();
+    failed.textContent = '';
+    button.ariaDisabled = true;
+    try {
+      note.english ??= await post(`api/interviews/${talk.id}/english`, { question });
+      write();
+      play(await fetchVoice(note.english.line));
+    } catch (e) { failed.textContent = t(e.message); }
+    button.ariaDisabled = false;
+  } });
+  return [element('div', { className: 'buttons' }, button), words, failed];
+}
+
 /** Puts the notes on the page. live: the interview is still there, so questions can be tried again and read aloud. */
 function layOut({ notes, overall, request, next }, code, live = true) {
   let latest; // the note for the question that was just practised again
@@ -706,6 +772,7 @@ function layOut({ notes, overall, request, next }, code, live = true) {
       if (note.quote) card.append(element('h3', { textContent: t('Your words that worked') }), element('blockquote', {}, element('span', { textContent: `“${note.quote}”` })));
       card.append(...part('What came through', note.came_through));
       card.append(...part('One thing to add', note.add_next), ...part('You could say', note.try_saying));
+      if (code !== 'en-IN') card.append(...inEnglish(topic, note, live));
       if (/\[.+\]/.test(note.try_saying)) card.append(element('p', { className: 'hint', textContent: t('Fill the gap in brackets with your own details.') }));
     } else card.append(element('p', { textContent: t('There is no note for this answer.') }));
     if (again) {

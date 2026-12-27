@@ -129,6 +129,26 @@ class NoRepeats(unittest.TestCase):
                 self.assertIn(other, brain.QUESTIONS)
 
 
+class HelpToStart(InterviewCase):
+    def test_help_makes_the_question_simpler_and_gives_ways_to_start(self):
+        self.interview.order[0] = "strengths"
+        found = self.interview.help()
+        self.assertEqual(found["simple"], "What are you good at?")
+        self.assertEqual([w["start"] for w in found["ways"]], ["One of my strengths is …", "This helped me when …"])
+        self.assertEqual(self.interview.question, "strengths")  # still the same turn
+
+    def test_after_a_follow_up_the_help_is_about_that(self):
+        self.reply("I study", judged(background=0.1, strength=0.9))
+        found = self.interview.help()
+        self.assertEqual([w["start"] for w in found["ways"]], ["The subjects I studied are …"])
+
+    def test_every_question_has_a_way_to_start_for_every_point(self):
+        for q in brain.SCRIPT["questions"]:
+            self.assertLessEqual(set(q["start"]), set(q["points"]), q["id"])
+            if q["id"] != "what-job":
+                self.assertEqual(set(q["start"]), set(q["points"]), q["id"])
+
+
 class TheJob(InterviewCase):
     def setUp(self):
         super().setUp()
@@ -334,7 +354,8 @@ class TheWordsOnScreen(unittest.TestCase):
         needed = set(screen) | set(re.findall(r"data-t>([^<]+)<", page))
         needed |= {s[k] for s in brain.SETUPS["setups"] for k in ("name", "about")}
         needed |= {q[k] for q in brain.SCRIPT["questions"] for k in ("ask", "easy") if k in q}
-        needed |= {brain.SCRIPT[k] for k in ("greeting", "greeting_named", "hard_greeting", "closing", "skip", "thanks", "tried")}
+        needed |= {x for q in brain.SCRIPT["questions"] for k in ("ask_about", "start") for x in q.get(k, {}).values()}
+        needed |= {brain.SCRIPT[k] for k in ("help", "greeting", "greeting_named", "hard_greeting", "closing", "skip", "thanks", "tried")}
         for code in set(brain.LANGUAGES) - {"en-IN"}:
             words = brain.WORDS[code]
             self.assertEqual(needed - set(words), set(), code)

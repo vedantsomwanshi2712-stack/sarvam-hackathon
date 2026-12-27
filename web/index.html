@@ -243,6 +243,14 @@
     <button id="end" class="quiet" type="button" data-t>End interview</button>
   </div>
   <div id="captions"></div>
+  <section id="hints" aria-labelledby="hints-title" hidden>
+    <p id="simpler"></p>
+    <h2 id="hints-title" tabindex="-1" data-t>Ways to start</h2>
+    <p class="hint" data-t>Press one to put it in your answer, then go on in your own words.</p>
+    <ul id="ways-to-start"></ul>
+    <p id="private" class="hint" data-t>You choose what to share.</p>
+    <button id="hints-close" class="quiet" type="button" data-t>Close this</button>
+  </section>
   <div id="turn" data-now="speaking">
     <div class="strip">
       <p id="status" role="status"></p>
@@ -259,6 +267,7 @@
     <button id="done" class="main" type="button" data-t>I'm done</button>
   </div>
   <div class="buttons tools">
+    <button id="help-me" class="quiet" type="button" data-t>Help me answer</button>
     <button id="again" class="quiet" type="button" data-t>Say it again</button>
     <button id="skip" class="quiet" type="button" data-t>Skip this question</button>
     <span class="group">

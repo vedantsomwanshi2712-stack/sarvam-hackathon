@@ -18,6 +18,7 @@
   --sound: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E");
   --pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5zM15 5l4 4'/%3E%3C/svg%3E");
   --calm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3C/svg%3E");
+  --bulb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.200 1 2V16h5.200v-.2c0-.8.4-1.500 1-2A6 6 0 0 0 12 3z'/%3E%3C/svg%3E");
   --again: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5'/%3E%3C/svg%3E");
   --skip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4l10 8-10 8zM19 5v14'/%3E%3C/svg%3E");
   --next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M12 5l7 7-7 7'/%3E%3C/svg%3E");
@@ -341,11 +342,23 @@ textarea { display: block; width: 100%; padding: 12px 16px; resize: vertical; }
 #interview:has(#answer:placeholder-shown) #mic:not([aria-pressed=true]) { background: var(--main); border-color: var(--main); color: #fff; }
 #mic[aria-pressed=true] { background: var(--marigold); border-color: var(--ink); }
 #mic-test[aria-pressed=true] { background: var(--marigold); border-color: var(--ink); }
+/* help for someone who is stuck */
+#hints { margin: 16px 0 20px; padding: 16px 20px; border-radius: 12px; background: var(--pale); }
+#hints h2 { margin: 0; font-size: 1.05em; }
+#hints h2:focus:not(:focus-visible) { outline: none; }
+#hints p { margin: 0; }
+#hints #simpler { margin-bottom: 14px; font-size: 1.2em; font-weight: 500; }
+#ways-to-start { margin: 12px 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+#hints li p { margin-bottom: 4px; }
+#ways-to-start button { min-height: 48px; padding: 8px 18px; background: var(--card); text-align: start; }
+#hints-close { margin: 4px 0 -4px -12px; }
+
 .tools { gap: 4px 2px; margin: 20px -8px 0; padding-top: 12px; font-size: .92em; }
 .tools button.quiet { padding-inline: 8px; }
 .tools button.quiet { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
-#again::before, #skip::before { content: ""; width: 20px; height: 20px; background: var(--main); mask: var(--again) center / contain no-repeat; }
+#again::before, #skip::before, #help-me::before { content: ""; width: 20px; height: 20px; background: var(--main); mask: var(--again) center / contain no-repeat; }
 #skip::before { mask-image: var(--skip); }
+#help-me::before { mask-image: var(--bulb); }
 .tools span.group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 2px; margin-left: auto; }
 .pace select { padding: 0 6px; }
 button.switch { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
@@ -491,7 +504,7 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
   .track i.past, .meter i { background: Highlight; }
   #panel { border: 1px solid; }
   .choice:has(input:checked), .tongue:has(input:checked) { outline: 3px solid Highlight; outline-offset: -3px; }
-  .choice input[type=radio]:checked, .choice input[type=radio]:checked::before, .note li::before, #setups .choice::before, #ways button::before, #try-changes li::before, #hello::before, #next::after, #again::before, #skip::before, #mic::before, #mic-test::before { forced-color-adjust: none; background: Highlight; }
+  .choice input[type=radio]:checked, .choice input[type=radio]:checked::before, .note li::before, #setups .choice::before, #ways button::before, #try-changes li::before, #hello::before, #next::after, #again::before, #skip::before, #help-me::before, #mic::before, #mic-test::before { forced-color-adjust: none; background: Highlight; }
   .strip { border-bottom: 1px solid; }
   #ways button[aria-pressed=true] { outline: 3px solid Highlight; }
   #try-scene, .room > section { border: 1px solid; }

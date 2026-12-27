@@ -34,10 +34,12 @@ class Interview:
         self.coming = {}  # general question: (the one that takes its place, its wording being written)
         self.own = {}  # questions written for this interview
         self.follow_ups = []
+        self.asking = None  # the point that the follow-up is about
         self.paused = None  # what the last reply was doing, if it was not an answer
         self.answers = {q: "" for q in self.order}
         self.points = {q: {} for q in self.order}
         self.lines = []  # everything the interviewer has said, so only these can be spoken
+        self.english_lines = set()  # the ones in English, when the interview is in another language
         self.finished = False
         self.trying = None  # the question being practised again from the notes
         self.tries = {}  # question id -> (new answer, its points)
@@ -109,6 +111,24 @@ class Interview:
         if self.language == "en-IN" and self.at % 2 == 0 and words.split()[0] in ("What", "Why", "How", "If", "Are", "Can", "Do"):
             words = f"So, {words[0].lower()}{words[1:]}"
         return [self.say(f"{lead} {words}", q)]
+
+    def help(self):
+        """For someone who is stuck: the question in simpler words, and ways to start an answer.
+
+        All of it is written in advance, so it comes at once and never puts words about them in their mouth.
+        """
+        which = self.own.get(self.question, self.question)
+        q = brain.as_question(which)
+        about = q.get("ask_about", {})
+        if self.follow_ups:
+            points, simple = [self.asking], about.get(self.asking, "")
+        else:
+            points, simple = list(q["start"]), "" if self.easy or q.get("written") else q["easy"]
+        simple = brain.in_language(simple, self.language) if simple else ""
+        ways = [{"about": brain.in_language(about[p], self.language) if len(points) > 1 and p in about else "",
+                 "start": brain.in_language(q["start"][p], self.language)} for p in points]
+        aloud = [simple, self._fixed("help"), ways[0]["start"].rstrip(" ….")]
+        return {"simple": simple, "ways": ways, "private": q["kind"] == "hard", "line": self.say(" ".join(filter(None, aloud)))["line"]}
 
     def start(self):
         # the name is put in after translating, so it is only ever sent to the voice
@@ -222,6 +242,7 @@ class Interview:
         self.points[q] = result["points"]
         if words:
             self.follow_ups.append(words)
+            self.asking = missing
             return [self.say(words)]
         return self._move_on(self._fixed(("thanks", "thanks_2", "thanks_3")[self.at % 3]))
 
@@ -272,6 +293,20 @@ class Interview:
             if item["note"] and "line" not in item:
                 item["line"] = self.say(" ".join(filter(None, (item["question"], *(item["note"][k] for k in ("came_through", "add_next"))))))["line"]
         return notes
+
+    def in_english(self, q):
+        """The example answer from a note, or their own answer when nothing was missing, in English. Many real interviews in India are in English."""
+        note = self.written.get(q, {}).get("note")
+        if not note:
+            return None
+        if "english" not in note:
+            text = brain.example_in_english(note["try_saying"] or self.answers[q][:1500], self.easy)
+            if not text:
+                return None
+            line = self.say(text.replace("[", "").replace("]", ""))["line"]
+            self.english_lines.add(line)
+            note["english"] = {"text": text, "line": line}
+        return note["english"]
 
     def start_overall(self):
         """Feedback on the interview as a whole, written again only when an answer has changed."""

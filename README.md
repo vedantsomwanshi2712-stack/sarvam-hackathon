@@ -17,6 +17,10 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 5. You can try a question again. The notes then show what your new answer says that the first did not.
 6. If you asked for support, Kiran turns it into a short message for a real employer. It asks only for what you asked for, such as an interpreter or extra time. It is written not to name your disability, because telling an employer that is your choice.
 
+**When you are stuck,** press "Help me answer". Kiran asks the question in simpler words and gives you ways to start, such as "One of my strengths is …". Press one to put it in your answer, then go on in your own words. These beginnings are written in advance, so Kiran never makes up facts about you.
+
+**When you practise in your own language,** each note has "Say it in English". It shows your answer in simple English and says it aloud, because many real interviews in India are in English.
+
 **Example.** You say "I managed the college fest." Prism sees that the result is missing, so Sarvam 105B asks what happened in the end.
 
 ## Where the questions come from

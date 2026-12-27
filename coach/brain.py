@@ -218,6 +218,25 @@ def write_follow_up(question_id, answer, missing, language, easy, earlier=()):
     return ""  # moving on is better than a question that does not fit
 
 
+def example_in_english(text, easy):
+    """105B: an answer in simple English, ready to say. Prism checks that nothing was added. Empty if none was good enough."""
+    system = (
+        "A job seeker in India wants to say this interview answer in English. Translate it into simple, natural spoken English, in the first person. "
+        "Keep the same meaning and add nothing. "
+        + ("Where words are inside [square brackets], keep the brackets and translate the words inside. " if "[" in text else "")
+        + "Return only the English. " + language_rule("en-IN", easy)
+    )
+    for _ in range(3):
+        said = clean(think(text, system=system, effort="none", temperature=0.3, max_tokens=900))
+        if not said or re.search("[\u0900-\u0dff]", said) or said.count("[") != text.count("[") or said.count("]") != text.count("]"):
+            continue
+        if decide(f"Answer: {text}\nIn English: {said}", {"same": {
+            "type": "noul", "instructions": "Does the English mean the same as the answer, with nothing important missing or added?",
+        }})["same"].noul >= 0.6:
+            return said
+    return ""
+
+
 # ---------------------------------------------------------------- the job they want
 
 def name_job(answer):
