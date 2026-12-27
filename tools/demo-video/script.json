@@ -1,6 +1,9 @@
 {
   "n_open": {
-    "say": "This is an interview coach for job seekers with disabilities in India. You are watching the real app."
+    "say": "This is Kiran, an interview coach for job seekers with disabilities in India. You are watching the real app."
+  },
+  "n_try": {
+    "say": "One question changes to suit each person. If you are deaf, you read it, and type your answer. With a physical disability, you can answer without using your hands. Kiran listens until you say you are done."
   },
   "n_language": {
     "say": "It speaks eleven languages. Let's choose Hindi."
@@ -18,10 +21,10 @@
     "say": "At the end, you get notes on what you said, never on how you said it."
   },
   "n_again": {
-    "say": "You can try a question again, and see what your new answer adds."
+    "say": "Try it again, and see what your new answer adds."
   },
   "n_deaf": {
-    "say": "If you are deaf, everything is written on screen, and you type."
+    "say": "Now in English, with the settings for a deaf person. Everything is written on screen, and you type."
   },
   "n_support": {
     "say": "You can also practise the questions about disability and support."
@@ -45,7 +48,7 @@
     "english": "That is my answer."
   },
   "c_detail": {
-    "say": "मुझे हर एंट्री ध्यान से जाँचना अच्छा लगता है। मैंने एक्सेल में काम किया था।",
-    "english": "I like checking every entry with care. I did it in Excel."
+    "say": "मैं हर एंट्री ध्यान से जाँचता हूँ, इसलिए गलतियाँ जल्दी पकड़ लेता हूँ।",
+    "english": "I check every entry with care, so I catch mistakes quickly."
   }
 }

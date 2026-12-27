@@ -8,18 +8,18 @@ const { execFileSync, spawn } = require('child_process');
 const fs = require('fs');
 const [, , mode = 'record', only, worker] = process.argv;
 const WORKERS = 4, PIECE = 120; // filming is shared out: every worker plays the whole take, and draws one piece in four
-const HERE = process.env.TAKES ? require('path').resolve(process.env.TAKES) : __dirname, BUILD = `${HERE}/build`, FPS = 30, W = 1440, H = 720;
+const HERE = process.env.TAKES ? require('path').resolve(process.env.TAKES) : __dirname, BUILD = `${HERE}/build`, FPS = 30, W = process.env.TAKES ? 1440 : 1600, H = W / 2; // tools/pause-test films at its own size
 const script = JSON.parse(fs.readFileSync(`${HERE}/script.json`));
 const sleepless = (p) => new Promise((r) => setTimeout(r, p));
 const seconds = (name) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', `${BUILD}/voices/${name}.wav`]));
 
 class Take {
-  constructor(name) { Object.assign(this, { name, filming: false, frames: 0, events: [], counts: {}, sounds: 0, x: 1000, y: 690 }); }
+  constructor(name) { Object.assign(this, { name, filming: false, frames: 0, events: [], counts: {}, sounds: 0, x: 1000, y: 740 }); }
 
   async open() {
     fs.mkdirSync(`${BUILD}/replies/${this.name}`, { recursive: true });
     this.browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
-    const p = this.page = await this.browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 4 / 3, locale: 'en-IN' });
+    const p = this.page = await this.browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1920 / W, locale: 'en-IN' });
     p.on('pageerror', (e) => console.log(this.name, 'page error:', e.message));
     await p.addInitScript({ path: `${__dirname}/clock.js` });
     await p.route('**/api/**', (r) => this.reply(r));
@@ -27,7 +27,7 @@ class Take {
     await p.goto('http://127.0.0.1:8000/', { waitUntil: 'load' });
     await this.ready(() => document.querySelector('#languages label'));
     if (mode === 'film') {
-      await this.ready(() => document.querySelector('#stage canvas') && window.demo.frames.length);
+      await this.ready(() => document.querySelector('#stage.ready') && window.demo.frames.length);
       this.cdp = await p.context().newCDPSession(p);
     }
     await p.evaluate(() => {
@@ -66,15 +66,15 @@ class Take {
   async step() {
     const mine = mode === 'film' && this.filming && Math.floor(this.frames / PIECE) % WORKERS === Number(worker) && !this.kept(Math.floor(this.frames / PIECE));
     const log = await this.page.evaluate(([ms, mine]) => {
-      window.demo.draw = mine && document.querySelector('#stage').clientWidth > 0;
-      return window.demo.step(ms);
+      const hidden = document.body.dataset.screen === 'home' && scrollY > innerHeight * 1.3; // the home page covers Kiran further down
+      return window.demo.step(ms, mine && !hidden);
     }, [this.filming ? 1000 / FPS : 100, mine]);
     for (const { kind, mp3, ...x } of log) {
       if (kind === 'kiran') {
         const file = `${this.name}_kiran${++this.sounds}.mp3`;
         fs.writeFileSync(`${BUILD}/${file}`, Buffer.from(mp3, 'base64'));
         this.event('sound', { file, ...x, of: 'kiran' });
-        const said = await this.page.evaluate(() => [...document.querySelectorAll('#captions p')].at(-1)?.textContent);
+        const said = await this.page.evaluate(() => [...document.querySelectorAll('#captions p, body[data-screen=home] #hello-words')].at(-1)?.textContent);
         this.last = { file, ...x, of: 'kiran', text: said };
         this.event('kiran', this.last);
       } else this.event(kind, x);
@@ -87,7 +87,7 @@ class Take {
       const out = this.piece(Math.floor(at / PIECE));
       this.video = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', FPS, '-i', '-', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '10', '-pix_fmt', 'yuv420p', '-threads', '1', out], { stdio: ['pipe', 'inherit', 'inherit'] });
     }
-    const { data } = await this.cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 95, optimizeForSpeed: true, clip: { x: 0, y: await this.page.evaluate(() => scrollY), width: W, height: H, scale: 4 / 3 } });
+    const { data } = await this.cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 95, optimizeForSpeed: true, clip: { x: 0, y: await this.page.evaluate(() => scrollY), width: W, height: H, scale: 1920 / W } });
     if (!this.video.stdin.write(Buffer.from(data, 'base64'))) await new Promise((r) => this.video.stdin.once('drain', r));
   }
   piece(n) { return `${BUILD}/pieces/${this.name}_${String(n).padStart(3, '0')}.mp4`; }
@@ -114,6 +114,8 @@ class Take {
     for (let i = 0; i < limit; i++) { if (await this.page.evaluate(test, arg)) return; await this.step(); }
     throw new Error(`${this.name}: waited too long for ${test}`);
   }
+  /** While recording, keep a picture of the page to check. */
+  async look(name, all = true) { if (mode === 'record') await this.page.screenshot({ path: `${BUILD}/look-${name}.png`, fullPage: all, scale: 'css' }); }
   yourTurn() { return this.until(() => !document.querySelector('#notes').hidden || document.querySelector('#done').ariaDisabled !== 'true'); }
 
   // ---- hands
@@ -130,16 +132,20 @@ class Take {
     await this.run(wait);
   }
   /** Move the pointer out of the way. */
-  async rest(x = 1395, y = 660) {
+  async rest(x = 1560, y = 760) {
     const from = [this.x, this.y], n = Math.round(0.5 * FPS);
     for (let i = 1; i <= n; i++) { const k = i / n, e = k * k * (3 - 2 * k); await this.point(from[0] + (x - from[0]) * e, from[1] + (y - from[1]) * e); await this.step(); }
     [this.x, this.y] = [x, y];
     await this.page.mouse.move(x, y);
   }
-  async type(text, perSecond = 22) {
+  async type(text, perSecond = 22, box = '#answer') {
     const n = Math.max(1, Math.round((text.length / perSecond) * FPS));
     for (let i = 1; i <= n; i++) {
-      await this.page.evaluate((v) => { const a = document.querySelector('#answer'); a.value = v; a.scrollTop = a.scrollHeight; }, text.slice(0, Math.round((text.length * i) / n)));
+      await this.page.evaluate(([v, box]) => {
+        const a = document.querySelector(box);
+        if (a.value !== v) { a.value = v; a.dispatchEvent(new Event('input', { bubbles: true })); }
+        a.scrollTop = a.scrollHeight;
+      }, [text.slice(0, Math.round((text.length * i) / n)), box]);
       await this.step();
     }
   }
@@ -164,6 +170,7 @@ class Take {
   async close() {
     await this.endPiece();
     if (!worker || worker === '0') fs.writeFileSync(`${BUILD}/${this.name}.json`, JSON.stringify({ seconds: this.frames / FPS, events: this.events }, null, 1));
+    await this.page.unrouteAll({ behavior: 'ignoreErrors' }); // a take may end while a reply is on its way
     console.log(this.name, 'done:', (this.frames / FPS).toFixed(1), 's');
     await this.browser.close();
   }
@@ -178,13 +185,13 @@ async function play(names) {
   }
 }
 function share() { // one process for each worker, then the pieces are joined
-  if (!process.env.KEEP) fs.rmSync(`${BUILD}/pieces`, { recursive: true, force: true });
   fs.mkdirSync(`${BUILD}/pieces`, { recursive: true });
+  if (!process.env.KEEP) fs.readdirSync(`${BUILD}/pieces`).filter((f) => names.includes(f.split('_')[0])).forEach((f) => fs.rmSync(`${BUILD}/pieces/${f}`));
   return Promise.all(Array.from({ length: WORKERS }, (_, i) => new Promise((done, fail) => {
     spawn(process.execPath, [__filename, 'film', only || 'all', i], { stdio: 'inherit' }).on('close', (code) => (code ? fail(new Error(`worker ${i} stopped`)) : done()));
   }))).then(() => {
     for (const name of names) {
-      const pieces = fs.readdirSync(`${BUILD}/pieces`).filter((f) => f.startsWith(name)).sort();
+      const pieces = fs.readdirSync(`${BUILD}/pieces`).filter((f) => f.startsWith(`${name}_`)).sort();
       fs.writeFileSync(`${BUILD}/${name}.txt`, pieces.map((f) => `file 'pieces/${f}'`).join('\n'));
       execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', `${BUILD}/${name}.txt`, '-c', 'copy', `${BUILD}/${name}.mp4`]);
     }
