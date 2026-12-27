@@ -150,6 +150,21 @@ class HelpToStart(InterviewCase):
 
 
 class InEnglish(InterviewCase):
+    def test_a_second_language_gets_the_question_and_never_the_name(self):
+        interview = Interview("en-IN", practice="short", name="Asha")
+        lines = interview.start()
+        self.assertEqual([l["asks"] for l in lines], [False, True])
+        with patch.object(brain, "translate", return_value="X") as translate:
+            self.assertIsNone(interview.in_second_language(0, "ur-IN"))
+            self.assertEqual(interview.in_second_language(1, "ur-IN"), {"text": "X", "translated": True})
+        self.assertNotIn("Asha", str(translate.call_args))
+        self.assertEqual(translate.call_args.args[0], brain.QUESTIONS[interview.question]["ask"])  # no thanks or greeting either
+
+    def test_the_polite_sentence_in_front_is_cut_off_again(self):
+        for said, shown in (("شکریہ، جناب۔ آپ کیا کریں گے؟", "آپ کیا کریں گے؟"), ("धन्यवाद, सर। तपाईं के गर्नुहुन्छ?", "तपाईं के गर्नुहुन्छ?")):
+            with patch.object(brain, "translate", return_value=said):
+                self.assertEqual(brain.in_second_language(f"What? {said}", "en-IN", "ur-IN"), shown)
+
     def test_an_answer_without_a_note_can_still_be_said_in_english(self):
         self.interview.answers["introduce-yourself"] = "पैकिंग का काम।"
         self.interview.written["introduce-yourself"] = {"note": None}

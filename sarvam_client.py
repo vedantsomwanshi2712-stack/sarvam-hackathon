@@ -87,6 +87,19 @@ def listen_bytes(wav, language, mode="codemix"):
     return result.transcript or ""
 
 
+def translate(text, source, target):
+    """Sarvam Translate: text in one language in, the same text in another out. Knows all 22 official Indian languages."""
+    result = client().text.translate(
+        input=text[:2000],
+        source_language_code=source,
+        target_language_code=target,
+        model="sarvam-translate:v1",
+        speaker_gender="Male",  # in Urdu and Hindi this gives the polite plural, which is used for everyone
+        request_options=RETRY,
+    )
+    return result.translated_text
+
+
 def listen(filename, mode="transcribe", language="unknown"):
     """Saaras: audio file in (30 seconds at most), text out.
 

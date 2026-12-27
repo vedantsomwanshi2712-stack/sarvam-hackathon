@@ -1,6 +1,8 @@
 {
   "_checked_by_native_speaker": false,
-  "_doubtful": {},
+  "_doubtful": {
+    "Also show in": 0.41
+  },
   "words": {
     "Practise this next": "पुढील सराव करा",
     "Practise it now": "आता सराव करा",
@@ -202,6 +204,10 @@
     "Move across the water. Press to drop a pebble.": "पाण्यावर बोट किंवा माउस फिरवा. खडा टाकण्यासाठी दाबा.",
     "This is a moving picture of water. It makes no sound.": "हे पाण्याचे एक हलणारे चित्र आहे. यातून कोणताही आवाज येत नाही.",
     "On a keyboard, use the arrow keys and Space.": "कीबोर्डवर, ॲरो कीज आणि स्पेस वापरा.",
+    "Also show in": "तसेच दाखवा",
+    "No other language": "दुसरी कोणतीही भाषा नाही",
+    "Translated by computer, so it may have mistakes": "संगणकाने भाषांतरित केले आहे, त्यामुळे त्यात चुका असू शकतात",
+    "This question could not be translated.": "या प्रश्नाचे भाषांतर करता आले नाही.",
     "No special setup": "कोणतीही विशेष तयारी नाही",
     "Voice and captions together.": "आवाज आणि कॅप्शन्स एकत्र.",
     "Deaf or hard of hearing": "कर्णबधिर किंवा कमी ऐकू येणारे",

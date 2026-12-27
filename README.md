@@ -43,6 +43,8 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 **When you are stuck,** press "Help me answer". Kiran asks the question in simpler words and gives you ways to start, such as "One of my strengths is …". Press one to put it in your answer, then go on in your own words. These beginnings are written in advance, so Kiran never makes up facts about you.
 
+**When a second language helps,** pick one under "Also show in". Each question then also appears in that language, under Kiran's words. You can practise in English and read the question in Urdu, for example. It offers the 11 languages that Kiran speaks, and Assamese, Konkani, Maithili, Nepali and Urdu.
+
 **When you practise in your own language,** each note has "Say it in English". It shows your answer in simple English and says it aloud, because many real interviews in India are in English.
 
 **Example.** You say "I managed the college fest." Prism sees that the result is missing, so Sarvam 105B asks what happened in the end.
@@ -104,6 +106,7 @@ flowchart TB
 | Prism | `sarvam-prism` | Checking what an answer covered, whether the person wants to repeat, skip or stop, and whether what Kiran says and writes is fair | `check`, `is_respectful` and `feedback_is_good` in [`coach/brain.py`](coach/brain.py) |
 | Sarvam 105B | `sarvam-105b` | Asking follow-ups, writing the job question, the notes and the overall feedback (with reasoning turned on), and translating the screens | `write_follow_up`, `write_job_question`, `write_note` and `write_overall` in [`coach/brain.py`](coach/brain.py) |
 | Bulbul | `bulbul:v4-flash` | The interviewer's voice, at four speeds | `speak_bytes` in [`sarvam_client.py`](sarvam_client.py), called by `voice` in [`coach/server.py`](coach/server.py) |
+| Sarvam Translate | `sarvam-translate:v1` | Showing each question in a second language, under Kiran's words | `in_second_language` in [`coach/brain.py`](coach/brain.py), called by `also` in [`coach/server.py`](coach/server.py) |
 
 ## Languages
 

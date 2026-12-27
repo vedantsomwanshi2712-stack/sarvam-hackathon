@@ -23,6 +23,7 @@ let options, settings, chosen, talk; // talk: the interview that is running
 let sound, face, faceReady;
 let language, at = 0; // the language chosen, and which step of the start is showing
 let playing; // the clip that Kiran is saying
+let also = ''; // a second language to read the questions in
 const own = {}; // text size and movement, when the person sets them at the top of the page
 
 // ------------------------------------------------------------ words on screen
@@ -383,6 +384,7 @@ $('setup').onsubmit = async (event) => {
     $('captions').replaceChildren();
     for (const part of ['captions', 'answer']) $(part).lang = spoken(code);
     $('pace').value = settings.pace;
+    showSecondLanguages();
     toggles();
     show('interview');
     remember({ screen: 'interview' });
@@ -397,10 +399,36 @@ $('setup').onsubmit = async (event) => {
 
 function toggles() {
   $('captions').hidden = !settings.captions;
+  $('also').hidden = !settings.captions || !$('also-text').textContent;
   $('captions-toggle').setAttribute('aria-pressed', settings.captions);
   $('voice-toggle').setAttribute('aria-pressed', settings.voice);
   // when the voice is off, screen readers read the captions instead
-  $('captions').setAttribute('aria-live', settings.voice ? 'off' : 'polite');
+  for (const part of ['captions', 'also']) $(part).setAttribute('aria-live', settings.voice ? 'off' : 'polite');
+}
+
+function showSecondLanguages() {
+  if (also === talk.language.code) also = '';
+  $('also-in').replaceChildren(element('option', { value: '', textContent: t('No other language') }),
+    ...options.also.filter((l) => l.code !== talk.language.code).map((l) => element('option', { value: l.code, lang: spoken(l.code), textContent: l.name === l.own ? l.own : `${l.own} (${l.name})` })));
+  $('also-in').value = also;
+}
+
+// The question in a second language, under the caption. The interview never waits for it.
+async function showAlso(lines = talk.lines) {
+  const asked = talk.asked = lines.findLast((l) => l.asks);
+  const code = also;
+  $('also-text').textContent = $('also-from').textContent = '';
+  toggles();
+  if (!asked || !code) return;
+  let said;
+  try { said = await (await call(`api/interviews/${talk.id}/also/${asked.line}?language=${code}`)).json(); } catch { /* told below */ }
+  if (asked !== talk?.asked || code !== also) return; // a newer question or language is showing
+  $('also').lang = said ? spoken(code) : '';
+  $('also').dir = said && code === 'ur-IN' ? 'rtl' : 'ltr';
+  $('also-from').lang = spoken(talk.language.code);
+  $('also-text').textContent = said ? said.text : t('This question could not be translated.');
+  $('also-from').textContent = said?.translated ? t('Translated by computer, so it may have mistakes') : '';
+  toggles();
 }
 
 const mood = (name) => { talk.mood = name; face.mood(name); $('turn').dataset.now = name; };
@@ -479,6 +507,7 @@ async function kiranSays(lines, repeat = false) {
     $('captions').querySelectorAll('p').forEach((p) => p.classList.add('past'));
     while ($('captions').children.length > 1) $('captions').firstChild.remove();
     talk.lines = lines;
+    showAlso();
     $('answer').value = '';
     $('hints').hidden = true;
   }
@@ -687,6 +716,7 @@ $('skip').onclick = () => { stopListening(); hush(); send('I want to skip this q
 $('help-me').onclick = helpMe;
 $('hints-close').onclick = () => { $('hints').hidden = true; hush(); $('help-me').focus(); };
 $('pace').onchange = () => { settings.pace = $('pace').value; };
+$('also-in').onchange = () => { also = $('also-in').value; showAlso(); };
 $('captions-toggle').onclick = () => { settings.captions = !settings.captions; toggles(); };
 $('voice-toggle').onclick = () => { settings.voice = !settings.voice; if (!settings.voice) hush(); toggles(); };
 $('end').onclick = () => { hush(); if (talk.gone) startOver(t('This interview has ended. Please start again.')); else { $('resume').hidden = Boolean(talk.again); showNotes(); } };

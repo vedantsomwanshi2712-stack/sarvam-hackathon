@@ -1,0 +1,23 @@
+{
+  "_note": "Languages that a question can also be shown in, on top of the 11 that Kiran speaks. Sarvam Translate writes them. They were picked by translating questions there and back: docs/results.md has the numbers. No native speaker has checked them yet.",
+  "as-IN": {
+    "name": "Assamese",
+    "own": "অসমীয়া"
+  },
+  "kok-IN": {
+    "name": "Konkani",
+    "own": "कोंकणी"
+  },
+  "mai-IN": {
+    "name": "Maithili",
+    "own": "मैथिली"
+  },
+  "ne-IN": {
+    "name": "Nepali",
+    "own": "नेपाली"
+  },
+  "ur-IN": {
+    "name": "Urdu",
+    "own": "اردو"
+  }
+}

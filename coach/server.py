@@ -107,7 +107,8 @@ class Answer(BaseModel):
 @app.get("/api/options")
 def options():
     languages = [{"code": k, **{x: v[x] for x in ("name", "own", "done")}} for k, v in brain.LANGUAGES.items()]
-    return {"languages": languages, "signed": bool(brain.signed_clips()), "hard": brain.hard_moments() > 1, **brain.SETUPS}
+    also = [{"code": k, "name": v["name"], "own": v["own"]} for k, v in (brain.LANGUAGES | brain.SECOND_LANGUAGES).items()]
+    return {"languages": languages, "also": also, "signed": bool(brain.signed_clips()), "hard": brain.hard_moments() > 1, **brain.SETUPS}
 
 
 @app.get("/api/words/{language}")
@@ -168,6 +169,18 @@ def help_me(interview_id: str):
         if interview.finished:
             raise HTTPException(409, "This interview is finished.")
         return interview.help()
+
+
+@app.get("/api/interviews/{interview_id}/also/{line}")
+def also(interview_id: str, line: int, language: str):
+    """The question in one of Kiran's lines, in a second language."""
+    interview = find(interview_id)
+    if language not in brain.LANGUAGES | brain.SECOND_LANGUAGES or line not in interview.asks:
+        raise HTTPException(404, "There is nothing to say here.")
+    Budget.check(interview, may_finish=True)
+    said = interview.in_second_language(line, language)
+    Budget.add(len(interview.asks[line][0]) * 0.002, interview)
+    return said
 
 
 @app.post("/api/interviews/{interview_id}/english")
