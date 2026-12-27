@@ -22,8 +22,8 @@
     },
     "relocate": {
       "face": [[48, 53, {"browDown": 0.5, "mouthUpperUp": 0.35}], [54, 82, {"browDown": 0.6}]],
-      "right": [[52, 55, "sffff"], [58, 80, "obchh"]],
-      "left": [[39, 43, ".1fff"], [53, 57, "sffff"]]
+      "right": [[44, 49, ".bbbb"], [52, 55, "sffff"], [58, 80, "obchh"]],
+      "left": [[39, 43, ".1fff"], [46, 49, ".bbbb"], [53, 57, "sffff"]]
     },
     "introduce-yourself": {
       "face": [[31, 36, {"jawOpen": 0.35}], [30, 69, {"eyeBlink": 0.05, "eyeSquint": 0.1}]],

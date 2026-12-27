@@ -34,7 +34,7 @@ Use the check page (`web/signing/check.html`, or the link Vedant sends you). It 
 2. Why do you want a job? *("Job" is from the government dictionary (ISLRTC), the rest from a video. Do they fit together?)*
 3. Why do you want to work in this company? *("Company" and "work" are from the government dictionary (ISLRTC), the rest from a video. Do they fit together?)*
 4. Are you ready to work in shifts? *(We cut "in the interview they will ask" from the start. Is what is left a full question? "Work" is from the government dictionary (ISLRTC). Does it fit?)*
-5. Are you ready to relocate for work? *(Look at the left hand, about 2 seconds in. The video is blurred there. Are the fingers right?)*
+5. Are you ready to relocate for work? *(The video is blurred when both hands come down in the middle. Kiran's fingers hang loosely there. Is that right?)*
 6. How much salary do you want? *("Salary" is from the government dictionary (ISLRTC), the rest from a video. Do they fit together?)*
 7. Why did you leave your last job? *(We cut "in the interview the manager will ask" from the start. Is what is left a full question, or is a sign such as "job" missing?)*
 8. What did you do after you left your last job? *(We cut "in the interview the manager will ask" from the start. Do the hands meet where they should?)*
