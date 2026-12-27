@@ -11,6 +11,16 @@
 <script type="importmap">
 { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
+<!-- Everything Kiran needs, asked for at once instead of one after another -->
+<link rel="preload" href="character/character.glb" as="fetch" crossorigin>
+<link rel="modulepreload" href="face.js">
+<link rel="modulepreload" href="character/character.js">
+<link rel="modulepreload" href="character/talking.js">
+<link rel="modulepreload" href="vendor/three/three.module.js">
+<link rel="modulepreload" href="vendor/three/three.core.js">
+<link rel="modulepreload" href="vendor/three/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="vendor/three/addons/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="vendor/three/addons/utils/SkeletonUtils.js">
 </head>
 <body data-screen="setup">
 <main>

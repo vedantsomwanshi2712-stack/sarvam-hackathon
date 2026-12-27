@@ -31,7 +31,8 @@ async def key_first(app):
 
 
 app = FastAPI(title="Interview practice coach", lifespan=key_first)
-app.add_middleware(GZipMiddleware, minimum_size=1000)
+# Level 4, not the usual 9: the character is almost as small, and the slow free server sends it about ten times faster.
+app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=4)
 
 KEEP_SECONDS = 60 * 60  # an interview is forgotten an hour after its last use
 INDIA = timezone(timedelta(hours=5, minutes=30))
