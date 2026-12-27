@@ -16,6 +16,7 @@
 <link rel="modulepreload" href="face.js">
 <link rel="modulepreload" href="character/character.js">
 <link rel="modulepreload" href="character/talking.js">
+<link rel="modulepreload" href="room.js">
 <link rel="modulepreload" href="vendor/three/three.module.js">
 <link rel="modulepreload" href="vendor/three/three.core.js">
 <link rel="modulepreload" href="vendor/three/addons/loaders/GLTFLoader.js">
@@ -25,6 +26,7 @@
 <body data-screen="setup">
 <main>
 
+<div id="light" aria-hidden="true"></div>
 <div id="stage" aria-hidden="true"></div>
 
 <div id="panel">
@@ -100,28 +102,37 @@
     <button id="end" class="quiet" type="button" data-t>End interview</button>
   </div>
   <div id="captions"></div>
-  <p id="status" role="status"></p>
-  <div id="meter" class="meter" aria-hidden="true"><i></i></div>
-  <label for="answer" data-t>Your answer</label>
-  <textarea id="answer" rows="4" placeholder=" " maxlength="6000"></textarea>
-  <p id="tip" class="hint"></p>
+  <div id="turn" data-now="speaking">
+    <div class="strip">
+      <p id="status" role="status"></p>
+      <canvas id="voice-line" aria-hidden="true"></canvas>
+      <div id="meter" class="meter" aria-hidden="true"><i></i></div>
+    </div>
+    <label for="answer" data-t>Your answer</label>
+    <textarea id="answer" rows="4" placeholder=" " maxlength="6000"></textarea>
+    <p id="tip" class="hint"></p>
+  </div>
   <p id="error" class="error" role="alert"></p>
   <div class="buttons">
-    <button id="done" class="main" type="button" data-t>I'm done</button>
     <button id="mic" type="button" data-t>Speak</button>
+    <button id="done" class="main" type="button" data-t>I'm done</button>
   </div>
   <div class="buttons tools">
     <button id="again" class="quiet" type="button" data-t>Say it again</button>
     <button id="skip" class="quiet" type="button" data-t>Skip this question</button>
+    <span class="group">
     <button id="captions-toggle" class="quiet switch" type="button" aria-pressed="true" data-t>Captions</button>
     <button id="voice-toggle" class="quiet switch" type="button" aria-pressed="true" data-t>Voice</button>
     <label class="pace"><span data-t>Speed</span> <select id="pace"></select></label>
+    </span>
   </div>
 </section>
 
 <section id="notes" aria-labelledby="notes-title" hidden>
-  <h1 id="notes-title" tabindex="-1" data-t>Your notes</h1>
-  <p class="lead" data-t>These are about what you said, never about how you said it.</p>
+  <header>
+    <h1 id="notes-title" tabindex="-1" data-t>Your notes</h1>
+    <p class="lead" data-t>These are about what you said, never about how you said it.</p>
+  </header>
   <div id="notes-list"></div>
   <p id="notes-error" class="error" role="alert"></p>
   <div class="buttons">

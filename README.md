@@ -6,7 +6,7 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 **[Try it live](https://interview-practice-coach-7k6p.onrender.com)** or **[watch the demo video](https://youtu.be/oQncGFR0pic)** (3 minutes). The live site runs on a free plan, so the first visit after a quiet spell can take about a minute to open.
 
-![Kiran, a cartoon interviewer, asks what you find difficult or challenging. The answer can be typed.](docs/images/interview.jpg)
+![Kiran, a cartoon interviewer, sits at a desk with a card that says Asha, and asks about the job. The answer is being typed.](docs/images/interview.jpg)
 
 ## How it works
 
@@ -31,9 +31,9 @@ You can also practise only the questions about disability and support, such as "
 
 **Example.** You say "I'd rather keep the details private, but captions and written instructions work well for me." Kiran thanks you, and your notes help you add how you work.
 
-| The first step of the welcome | Notes after trying a question again |
+| The first step of the welcome | The notes at the end |
 |---|---|
-| ![Kiran says hello, and a list of 11 languages to choose from](docs/images/welcome.jpg) | ![A note with what came through, one thing to add, and what is new in the second answer](docs/images/notes.jpg) |
+| ![Kiran says hello, and a list of 11 languages to choose from](docs/images/welcome.jpg) | ![Notes on the whole interview: what went well, what to work on, and one question to practise next. The light in the room is now evening light.](docs/images/notes.jpg) |
 
 ## If someone is in distress
 

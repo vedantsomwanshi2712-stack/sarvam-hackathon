@@ -1,4 +1,5 @@
 import { Ears } from './ears.js';
+import { VoiceLine } from './voice-line.js';
 
 const $ = (id) => document.getElementById(id);
 const PACES = { slower: 'Very slow', slow: 'Slow', normal: 'Normal', fast: 'Fast' };
@@ -91,7 +92,8 @@ function pick(setup) {
 function showSetups() {
   $('setups').replaceChildren(...options.setups.map((s) => element('label', { className: 'choice' },
     element('input', { type: 'radio', name: 'setup', value: s.id, checked: s === chosen, onchange: () => pick(s) }),
-    element('span', {}, element('b', { textContent: t(s.name) }), t(s.about)))));
+    element('span', {}, element('b', { textContent: t(s.name) }), element('span', { textContent: t(s.about) })))));
+  options.setups.forEach((s, i) => { $('setups').children[i].dataset.setup = s.id; });
 }
 
 function fillPaces() {
@@ -118,6 +120,12 @@ const personName = () => $('name').value.trim();
 
 function track(id, step, of) {
   $(id).replaceChildren(...Array.from({ length: of }, (_, i) => element('i', { className: i < step ? 'past' : '' })));
+}
+
+/** How much of the interview is behind the person, from 0 to 1. The daylight in the room follows it. */
+function day(part) {
+  document.documentElement.style.setProperty('--day', part);
+  face?.day?.(part);
 }
 
 function showStep() {
@@ -183,12 +191,21 @@ function goTo(step) {
   (steps[at].querySelector('input[type=text]') ?? steps[at].querySelector('h1')).focus();
 }
 $('back').onclick = () => goTo(at - 1);
+$('name').oninput = () => face?.name(personName()); // the card on Kiran's desk fills in as the person types
 
 function bringKiran() {
   if (face) return;
-  face = { mood() {}, talk() {}, nod() {}, async sign() {}, stopSigning() {} }; // everything works even if 3D does not
-  faceReady = import('./face.js').then((m) => m.showFace($('stage'), settings.calm))
-    .then((f) => { face = f; face.calm?.(settings.calm); face.mood(talk?.mood ?? 'resting'); })
+  face = { mood() {}, talk() {}, nod() {}, shot() {}, name() {}, day() {}, async sign() {}, stopSigning() {} }; // everything works even if 3D does not
+  faceReady = import('./face.js').then((m) => m.showFace($('stage'), settings.calm, $('panel')))
+    .then((f) => {
+      face = f;
+      face.calm(settings.calm);
+      face.mood(talk?.mood ?? 'resting');
+      face.shot(document.body.dataset.screen);
+      face.name(personName());
+      $('stage').classList.add('ready');
+      if (!talk) face.nod(); // a small hello
+    })
     .catch((e) => { console.warn('No 3D here:', e); });
 }
 
@@ -208,6 +225,7 @@ async function begin() {
 function show(id) {
   for (const s of ['setup', 'interview', 'notes']) $(s).hidden = s !== id;
   document.body.dataset.screen = id;
+  face?.shot(id);
   scrollTo(0, 0);
 }
 
@@ -249,7 +267,7 @@ function toggles() {
   $('captions').setAttribute('aria-live', settings.voice ? 'off' : 'polite');
 }
 
-const mood = (name) => { talk.mood = name; face.mood(name); };
+const mood = (name) => { talk.mood = name; face.mood(name); $('turn').dataset.now = name; };
 const status = (text) => {
   // a screen reader must not talk over Kiran's voice
   $('status').setAttribute('aria-live', settings.voice && text === 'Kiran is talking' ? 'off' : 'polite');
@@ -275,12 +293,32 @@ setInterval(() => { if (talk && !talk.gone) call(`api/interviews/${talk.id}/stil
 
 function hush() { face?.stopSigning(); try { talk.playing?.stop(); } catch { /* already over */ } }
 
-function play(buffer) {
+const voiceLine = new VoiceLine($('voice-line')); // Kiran's voice, then the person's
+
+/** Words Kiran has not said yet are a little lighter, so the eye can follow the voice. */
+function followWords(p, part) {
+  const text = p?.firstChild;
+  if (!text || !globalThis.Highlight) return; // older browsers show the whole line at once
+  if (part >= 1) return CSS.highlights.delete('to-come');
+  const end = text.data.indexOf(' ', Math.floor(part * text.length));
+  const rest = new Range();
+  rest.setStart(text, end < 0 ? text.length : end);
+  rest.setEnd(text, text.length);
+  CSS.highlights.set('to-come', new Highlight(rest));
+}
+
+function play(buffer, caption) {
   return new Promise((over) => {
-    const source = sound.createBufferSource();
+    const source = sound.createBufferSource(), meter = sound.createAnalyser(), wave = new Float32Array(1024);
+    meter.fftSize = 1024;
     source.buffer = buffer;
-    source.connect(sound.destination);
-    source.onended = () => { face.talk(null); over(); };
+    source.connect(meter).connect(sound.destination);
+    const show = setInterval(() => {
+      meter.getFloatTimeDomainData(wave);
+      voiceLine.add(Math.min(1, Math.sqrt(wave.reduce((a, x) => a + x * x, 0) / wave.length) * 4));
+      if (!settings.calm) followWords(caption, Math.max(0, sound.currentTime - start - late) / buffer.duration);
+    }, 50);
+    source.onended = () => { clearInterval(show); followWords(caption, 1); face.talk(null); over(); };
     talk.playing = source;
     let start = Infinity;
     const late = sound.outputLatency || sound.baseLatency || 0; // wireless earphones play late
@@ -309,21 +347,23 @@ async function kiranSays(lines, repeat = false) {
   const { step, steps, finished } = lines.at(-1);
   $('step').textContent = finished ? '' : talk.again ? t('Practising this question again') : !step ? '' : t('Question {step} of {steps}', { step, steps });
   track('track', finished ? steps : step, steps);
+  day(finished ? 1 : step / (steps + 1));
+  voiceLine.clear();
   const voices = settings.voice ? lines.map((l) => fetchVoice(l.line).catch(() => null)) : [];
   mood('speaking');
   status('Kiran is talking');
-  for (const [i, line] of lines.entries()) {
+  for (const [i, said] of lines.entries()) {
     const buffer = await voices[i];
     if (turn !== talk?.turn) return;
-    if (!repeat) $('captions').append(element('p', { textContent: line.text }));
+    if (!repeat) $('captions').append(element('p', { textContent: said.text }));
     let signing;
     if (talk.jumpedIn) continue; // show the rest, but do not say it
-    if (line.clip) {
+    if (said.clip) {
       await faceReady;
       if (turn !== talk?.turn) return;
-      signing = face.sign(line.clip).catch((e) => console.warn('Could not sign:', e)); // the caption is there too
+      signing = face.sign(said.clip).catch((e) => console.warn('Could not sign:', e)); // the caption is there too
     }
-    if (buffer) await play(buffer);
+    if (buffer) await play(buffer, repeat ? null : $('captions').lastElementChild);
     await signing;
     if (!buffer && settings.voice) { settings.captions = true; toggles(); }
     if (turn !== talk?.turn) return;
@@ -385,7 +425,7 @@ function onClip(blob) {
 async function startListening() {
   $('error').textContent = '';
   hush();
-  talk.ears ??= new Ears(sound, { onClip, onLevel: (n) => { $('meter').firstElementChild.style.transform = `scaleX(${n})`; } });
+  talk.ears ??= new Ears(sound, { onClip, onLevel: (n) => { voiceLine.add(n); $('meter').firstElementChild.style.transform = `scaleX(${n})`; } });
   const { ears } = talk;
   try { await ears.start(); } catch {
     talk.ears = null;
@@ -399,6 +439,8 @@ async function startListening() {
   $('mic').textContent = t('Pause listening');
   $('mic').setAttribute('aria-pressed', true);
   $('meter').classList.add('on');
+  voiceLine.clear();
+  $('turn').dataset.now = 'hearing';
   status('Listening. Pauses are fine.');
 }
 
@@ -408,6 +450,7 @@ function stopListening() {
   $('mic').textContent = t('Speak');
   $('mic').setAttribute('aria-pressed', false);
   $('meter').classList.remove('on');
+  $('turn').dataset.now = 'listening';
 }
 
 async function finishTurn() {
@@ -497,8 +540,8 @@ function employerMessage({ message, own }) {
 function overallFeedback({ summary, went_well: good, work_on: next, line }) {
   const head = element('div'), card = element('div', { className: 'said' });
   head.append(element('h2', { textContent: t('Your whole interview') }));
-  const list = (title, points) => (points.length ? [element('h3', { textContent: t(title) }), element('ul', {}, ...points.map((x) => element('li', { textContent: x })))] : []);
-  card.append(element('p', { textContent: summary }), ...list('What went well', good), ...list('What to work on', next));
+  const list = (title, points) => (points.length ? [element('div', {}, element('h3', { textContent: t(title) }), element('ul', {}, ...points.map((x) => element('li', { textContent: x }))))] : []);
+  card.append(element('p', { className: 'summary', textContent: summary }), element('div', { className: 'pair' }, ...list('What went well', good), ...list('What to work on', next)));
   card.append(element('div', { className: 'buttons' }, element('button', { type: 'button', textContent: t('Read this aloud'), onclick: async () => { hush(); play(await fetchVoice(line)); } })));
   return element('section', { className: 'note overall' }, head, card);
 }
@@ -507,7 +550,7 @@ function overallFeedback({ summary, went_well: good, work_on: next, line }) {
 function practiseNext({ id, question, note, again }) {
   const head = element('div'), card = element('div', { className: 'said' });
   head.append(element('h2', { textContent: t('Practise this next') }));
-  card.append(element('p', { textContent: question }));
+  card.append(element('p', { className: 'question', textContent: question }));
   if (!again) card.append(element('h3', { textContent: t('One thing to add') }), element('p', { textContent: note.add_next }));
   card.append(element('div', { className: 'buttons' }, element('button', { type: 'button', textContent: t('Practise it now'), onclick: () => tryAgain(id) })));
   return element('section', { className: 'note next' }, head, card);
@@ -521,6 +564,7 @@ async function showNotes() {
   busy(true);
   mood('thinking');
   status('Writing your notes');
+  $('interview').classList.add('writing');
   try {
     const { notes, overall, request, next } = await post(`api/interviews/${id}/notes`);
     let latest; // the note for the question that was just practised again
@@ -531,8 +575,8 @@ async function showNotes() {
       if (kind === 'hard') asked.append(element('p', { className: 'tag', textContent: t('Hard moment') }));
       asked.append(element('h2', { textContent: question }));
       if (note) {
-        card.append(...part('What came through', note.came_through));
         if (note.quote) card.append(element('h3', { textContent: t('Your words that worked') }), element('blockquote', {}, element('span', { textContent: `“${note.quote}”` })));
+        card.append(...part('What came through', note.came_through));
         card.append(...part('One thing to add', note.add_next), ...part('You could say', note.try_saying));
       } else card.append(element('p', { textContent: t('There is no note for this answer.') }));
       if (again) {
@@ -557,6 +601,8 @@ async function showNotes() {
     if (first) $('notes-list').prepend(practiseNext(first));
     if (overall) $('notes-list').prepend(overallFeedback(overall));
     if (request) $('notes-list').append(employerMessage(request));
+    day(1);
+    mood('resting');
     show('notes');
     const changed = latest?.querySelector('.again h3');
     if (changed) { changed.tabIndex = -1; changed.focus(); latest.scrollIntoView({ block: 'start' }); } else $('notes-title').focus();
@@ -564,7 +610,7 @@ async function showNotes() {
     if (e.gone) return startOver(t(e.message));
     $('error').textContent = t(e.message);
     status('Your notes are not ready. Please try again.');
-  }
+  } finally { $('interview').classList.remove('writing'); }
 }
 
 async function tryAgain(topic) {
@@ -586,6 +632,7 @@ function startOver(why = '') {
   talk.ears?.release();
   talk = null;
   show('setup');
+  day(0);
   face?.mood('resting');
   goTo(steps.length - 1); // the language, name and setup are kept
   $('setup-error').textContent = why;
