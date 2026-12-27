@@ -54,8 +54,8 @@ class InterviewCase(unittest.TestCase):
 
 class TheInterview(InterviewCase):
     def test_it_asks_about_what_is_missing_then_moves_on(self):
-        lines = self.reply("I study", judged(background=0.9, strength=0.1))
-        self.assertEqual([x["text"] for x in lines], ["about strength"])
+        lines = self.reply("I study", judged(background=0.1, strength=0.9))
+        self.assertEqual([x["text"] for x in lines], ["about background"])
         lines = self.reply("I like maths and want an accounts job", judged(background=0.9, strength=0.9, goal=0.9))
         self.assertEqual(lines[-1]["question"], "work-you-would-like")
 
@@ -71,8 +71,8 @@ class TheInterview(InterviewCase):
 
     def test_sending_again_after_a_failure_does_not_double_the_answer(self):
         with patch.object(brain, "write_follow_up", side_effect=RuntimeError), self.assertRaises(RuntimeError):
-            self.reply("I study", judged(background=0.9, strength=0.1))
-        self.reply("I study", judged(background=0.9, strength=0.1))
+            self.reply("I study", judged(background=0.1, strength=0.9))
+        self.reply("I study", judged(background=0.1, strength=0.9))
         self.assertEqual(self.interview.answers["introduce-yourself"], "I study")
 
     def test_it_never_asks_more_follow_ups_than_allowed(self):
@@ -107,6 +107,26 @@ class NeverStuck(InterviewCase):
         self.assertEqual(self.interview.answers["introduce-yourself"], "")
         self.reply("I did a BA. What does the job involve?", judged(doing="question"))
         self.assertIn("BA", self.interview.answers["introduce-yourself"])
+
+
+class NoRepeats(unittest.TestCase):
+    def follow_up(self, practice):
+        """What Kiran says after an answer that leaves out the person's strengths."""
+        interview = Interview("en-IN", practice=practice)
+        interview.asking_job, interview.order = False, ["introduce-yourself", "strengths"] if practice == "short" else ["introduce-yourself", "free-time"]
+        interview.answers = {q: "" for q in interview.order}
+        with patch.object(brain, "check", return_value=judged(background=0.9, strength=0.1)), patch.object(brain, "write_follow_up", lambda q, a, missing, *_: f"about {missing}"):
+            return interview.answer("I finished class 12")[-1]
+
+    def test_no_follow_up_asks_what_another_question_asks(self):
+        self.assertEqual(self.follow_up("short")["question"], "strengths")
+        self.assertEqual(self.follow_up("all")["text"], "about strength")
+
+    def test_the_questions_named_in_asked_in_exist(self):
+        for q in brain.SCRIPT["questions"]:
+            for point, other in q.get("asked_in", {}).items():
+                self.assertIn(point, q["points"])
+                self.assertIn(other, brain.QUESTIONS)
 
 
 class TheJob(InterviewCase):

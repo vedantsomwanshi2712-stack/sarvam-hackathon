@@ -42,6 +42,9 @@
       "ask_about": {
         "background": "What have you studied?",
         "strength": "What are you good at?"
+      },
+      "asked_in": {
+        "strength": "strengths"
       }
     },
     {
@@ -456,6 +459,9 @@
         "background": "What have you studied?",
         "strength": "What are you good at?",
         "goal": "What kind of work do you want?"
+      },
+      "asked_in": {
+        "goal": "signed-why-want-job"
       }
     },
     {
@@ -472,6 +478,9 @@
       "ask_about": {
         "reason": "Why did you leave, if you want to say?",
         "forward": "What do you want to do next?"
+      },
+      "asked_in": {
+        "forward": "signed-after-last-job"
       }
     },
     {
@@ -488,6 +497,9 @@
       "ask_about": {
         "activity": "What did you do in that time, if you want to say?",
         "forward": "What work do you want now?"
+      },
+      "asked_in": {
+        "forward": "signed-why-want-job"
       }
     },
     {

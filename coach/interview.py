@@ -211,7 +211,8 @@ class Interview:
 
         if doing == "enough" and self.answers[q]:
             return self._move_on(self._fixed("thanks_2"))  # no more pushing
-        missing = brain.next_missing(result["points"])
+        elsewhere = {} if self.trying else brain.QUESTIONS[q].get("asked_in", {})  # {point: the question that asks about it}
+        missing = brain.next_missing({k: v for k, v in result["points"].items() if elsewhere.get(k) not in self.order})
         words = ""
         if missing and len(self.follow_ups) < brain.MAX_FOLLOW_UPS:
             earlier = [self.answers[x] for x in self.order[: self.at] if self.answers[x]]
