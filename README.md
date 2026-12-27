@@ -20,7 +20,8 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 2. Press "Start practising" and choose "A short practice". It is two questions.
 3. Stop talking for ten seconds in the middle of an answer. Kiran keeps waiting.
 4. Leave something out, for example "I am good with numbers." Kiran asks about what is missing.
-5. Read your notes, then try one question again.
+5. Under "Also show in", pick Urdu. Each question then appears in Urdu too.
+6. Read your notes, then try one question again.
 
 **What is different here**
 
@@ -153,7 +154,7 @@ cp .env.example .env
 **4. Check it and start it.**
 
 ```bash
-python try_it.py        # checks that all four Sarvam products answer
+python try_it.py        # checks that all five Sarvam products answer
 python -m uvicorn coach.server:app
 ```
 

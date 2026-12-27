@@ -1,12 +1,12 @@
 """Try each Sarvam product once. Costs well under 1 credit in total.
 
-    python try_it.py          run all four
-    python try_it.py think    run just one (think, speak, listen or decide)
+    python try_it.py          run all five
+    python try_it.py think    run just one (think, speak, listen, decide or translate)
 """
 import sys
 from pathlib import Path
 
-from sarvam_client import decide, listen, speak, think
+from sarvam_client import decide, listen, speak, think, translate
 
 SAMPLE = "नमस्ते! आज से हमारा hackathon शुरू है। क्या आप ready हैं?"
 
@@ -38,7 +38,11 @@ def try_decide():
     print("Prism says:", answers["specific"])
 
 
-STEPS = {"think": try_think, "speak": try_speak, "listen": try_listen, "decide": try_decide}
+def try_translate():
+    print("Sarvam Translate says:", translate("What are your strengths?", "en-IN", "ur-IN"))
+
+
+STEPS = {"think": try_think, "speak": try_speak, "listen": try_listen, "decide": try_decide, "translate": try_translate}
 
 if __name__ == "__main__":
     chosen = sys.argv[1:] or list(STEPS)
