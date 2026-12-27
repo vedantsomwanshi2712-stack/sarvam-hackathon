@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../../web/fonts/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;overflow:hidden;background:#0d1c2a;font-family:Anek;color:#f4f7f2}
+.a{position:absolute}#room{inset:0;perspective:1700px;perspective-origin:50% 50%}
+.card{left:36px;width:1008px;height:504px;border-radius:30px;overflow:hidden;box-shadow:0 40px 90px #0009;transform-origin:50% 50%;backface-visibility:hidden}
+.card .pic{position:absolute;inset:0;background-size:100% 100%}
+.ring{position:absolute;inset:0;border-radius:30px;border:0 solid}
+.who{font-weight:700;font-size:44px;letter-spacing:-.01em;white-space:nowrap}
+.state{font-weight:650;font-size:36px;white-space:nowrap;padding:8px 24px 4px;border-radius:40px}
+#clock{left:0;width:1080px;text-align:center;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1}
+.big{font-weight:780;letter-spacing:-.025em;line-height:.98}
+.w{display:inline-block;white-space:pre}
+</style>
+<div id="bg" class="a" style="inset:-100px"></div>
+<div id="room" class="a"></div><canvas id="line" class="a" width="1080" height="1350"></canvas><div id="top" class="a" style="inset:0"></div>
+<script type="module" src="film.js"></script>

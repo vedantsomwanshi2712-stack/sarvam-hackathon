@@ -2,12 +2,13 @@
 //   node film.js record [take]   talks to the app and Sarvam once, and keeps every reply in build/replies
 //   node film.js film [take]       films with those same replies, frame by frame. Costs no credits.
 // Then: python edit.py
+// TAKES=folder films the takes.js and script.json in another folder instead.
 const { chromium } = require('playwright');
 const { execFileSync, spawn } = require('child_process');
 const fs = require('fs');
 const [, , mode = 'record', only, worker] = process.argv;
 const WORKERS = 4, PIECE = 120; // filming is shared out: every worker plays the whole take, and draws one piece in four
-const HERE = __dirname, BUILD = `${HERE}/build`, FPS = 30, W = 1440, H = 720;
+const HERE = process.env.TAKES ? require('path').resolve(process.env.TAKES) : __dirname, BUILD = `${HERE}/build`, FPS = 30, W = 1440, H = 720;
 const script = JSON.parse(fs.readFileSync(`${HERE}/script.json`));
 const sleepless = (p) => new Promise((r) => setTimeout(r, p));
 const seconds = (name) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', `${BUILD}/voices/${name}.wav`]));
@@ -20,7 +21,7 @@ class Take {
     this.browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
     const p = this.page = await this.browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 4 / 3, locale: 'en-IN' });
     p.on('pageerror', (e) => console.log(this.name, 'page error:', e.message));
-    await p.addInitScript({ path: `${HERE}/clock.js` });
+    await p.addInitScript({ path: `${__dirname}/clock.js` });
     await p.route('**/api/**', (r) => this.reply(r));
     if (mode === 'record') await p.route('**/face.js', (r) => r.abort());
     await p.goto('http://127.0.0.1:8000/', { waitUntil: 'load' });
@@ -168,7 +169,7 @@ class Take {
   }
 }
 
-const takes = require('./takes.js');
+const takes = require(`${HERE}/takes.js`);
 async function play(names) {
   for (const name of names) {
     const t = new Take(name);
