@@ -24,7 +24,7 @@ RATE = 24000
 STEP = 0.05  # seconds in each level
 HELLO = "Hi, I'm Kiran. Let's practise your interview."
 # "try it yourself": the question, the plain question at the slow pace, an answer, and the phrase that ends a turn
-TRY = {"ask": ("kiran", "What are your strengths?", 0.95), "plain": ("kiran", "What are you good at?", 0.8), "answer": ("person", "I am careful with numbers.", 0.95), "end": ("person", None, 0.95)}
+TRY = {"ask": ("kiran", "What are your strengths?", 1.0), "plain": ("kiran", "What are you good at?", 0.85), "answer": ("person", "I am careful with numbers.", 1.0), "end": ("person", None, 1.0)}
 # who, what, and the quiet time after it
 SAMPLE = [
     ("kiran", "What are your strengths?", 0.9),
@@ -60,7 +60,7 @@ for code in sys.argv[1:] or LANGUAGES:
     kiran = LANGUAGES[code]["voice"]
     (ROOT / "web/hello").mkdir(exist_ok=True)
     (ROOT / "web/sample").mkdir(exist_ok=True)
-    (ROOT / "web/hello" / f"{code}.mp3").write_bytes(ffmpeg(speak_bytes(in_language(HELLO, code), code, kiran, 0.95), "-ac", "1", "-b:a", "48k", "-f", "mp3"))
+    (ROOT / "web/hello" / f"{code}.mp3").write_bytes(ffmpeg(speak_bytes(in_language(HELLO, code), code, kiran, 1.0), "-ac", "1", "-b:a", "48k", "-f", "mp3"))
     (ROOT / "web/try").mkdir(exist_ok=True)
     for name, (who, text, pace) in TRY.items():
         said = in_language(text, code) if text else LANGUAGES[code]["done"]
@@ -68,7 +68,7 @@ for code in sys.argv[1:] or LANGUAGES:
         (ROOT / "web/try" / f"{code}-{name}.mp3").write_bytes(pack(part))
     sound, lines = [np.zeros(int(RATE * 0.2), np.float32)], []
     for who, text, quiet in SAMPLE:
-        part = samples(speak_bytes(in_language(text, code), code, kiran if who == "kiran" else PEOPLE[code[:2]], 0.95))
+        part = samples(speak_bytes(in_language(text, code), code, kiran if who == "kiran" else PEOPLE[code[:2]], 1.0))
         start = sum(map(len, sound)) / RATE
         lines.append({"who": who, "text": text, "from": round(start, 2), "to": round(start + len(part) / RATE, 2)})
         sound += [part, np.zeros(int(RATE * quiet), np.float32)]

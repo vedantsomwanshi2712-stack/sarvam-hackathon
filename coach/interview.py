@@ -101,6 +101,15 @@ class Interview:
     def _ask(self):
         return brain.question_text(self.own.get(self.question, self.question), self.language, self.easy)
 
+    def _ask_after(self, lead):
+        """The next question, after a few words such as "Okay, thanks.". One line, so the voice says them in one breath."""
+        q, words = self.question, self._ask()
+        if brain.QUESTIONS[q].get("clip") in brain.signed_clips():  # a signed clip shows the question and nothing else
+            return [self.say(lead), self.say(words, q)]
+        if self.language == "en-IN" and self.at % 2 == 0 and words.split()[0] in ("What", "Why", "How", "If", "Are", "Can", "Do"):
+            words = f"So, {words[0].lower()}{words[1:]}"
+        return [self.say(f"{lead} {words}", q)]
+
     def start(self):
         # the name is put in after translating, so it is only ever sent to the voice
         hello = [self._fixed("greeting_named").replace("{name}", self.name) if self.name else self._fixed("greeting")]
@@ -127,7 +136,7 @@ class Interview:
             return [self.say(brain.question_text("what-job", self.language, True), "what-job")]
         if result["doing"] == "stop":
             self.asking_job = False
-            return self._finish([])
+            return self._finish()
         if result["points"].get("job", 0) >= brain.COVERED:
             self.job = brain.name_job(text)
         if self.job:
@@ -146,7 +155,7 @@ class Interview:
             }
         thanks = self._fixed("job_known" if self.job else "job_open")
         self.asking_job = False
-        return [self.say(thanks), self.say(self._ask(), self.question)]
+        return self._ask_after(thanks)
 
     def _bring_in_job(self):
         """Swap the next general question for one written for their job, if that is ready and good."""
@@ -196,12 +205,12 @@ class Interview:
             simpler = brain.question_text(asked, self.language, True)
             return [self.say(self.follow_ups[-1] if self.follow_ups else simpler, None if self.follow_ups else q)]
         if doing == "stop":
-            return self._finish([])
+            return self._finish()
         if doing == "skip":
-            return self._move_on([self.say(self._fixed("skip"))])
+            return self._move_on(self._fixed("skip"))
 
         if doing == "enough" and self.answers[q]:
-            return self._move_on([])  # no more pushing
+            return self._move_on(self._fixed("thanks_2"))  # no more pushing
         missing = brain.next_missing(result["points"])
         words = ""
         if missing and len(self.follow_ups) < brain.MAX_FOLLOW_UPS:
@@ -213,19 +222,19 @@ class Interview:
         if words:
             self.follow_ups.append(words)
             return [self.say(words)]
-        return self._move_on([self.say(self._fixed(("thanks", "thanks_2", "thanks_3")[self.at % 3]))])
+        return self._move_on(self._fixed(("thanks", "thanks_2", "thanks_3")[self.at % 3]))
 
-    def _move_on(self, lines):
+    def _move_on(self, lead):
         if self.at + 1 >= len(self.order):
-            return self._finish(lines)
+            return self._finish(lead)
         self._bring_in_job()
         self.at += 1
         self.follow_ups = []
-        return lines + [self.say(self._ask(), self.question)]
+        return self._ask_after(lead)
 
-    def _finish(self, lines):
+    def _finish(self, lead=""):
         self.finished = True
-        return lines + [self.say(self._fixed("closing"))]
+        return [self.say(f"{lead} {self._fixed('closing')}".strip())]
 
     def prepare_notes(self):
         """Writes the notes while the person is still answering, so nobody waits for them at the end."""
