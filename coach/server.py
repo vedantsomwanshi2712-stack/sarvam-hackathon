@@ -37,7 +37,7 @@ app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=4)
 KEEP_SECONDS = 60 * 60  # an interview is forgotten an hour after its last use
 INDIA = timezone(timedelta(hours=5, minutes=30))
 MAX_CLIP = 16000 * 2 * 29 + 1000  # Saaras takes up to 30 seconds at a time
-PACES = {"slower": 0.65, "slow": 0.8, "normal": 0.95, "fast": 1.15}
+PACES = {"slower": 0.7, "slow": 0.85, "normal": 1.0, "fast": 1.15}  # 1.0 is the voice's own speed; far from it, it sounds stiff
 
 interviews = {}
 lock = Lock()

@@ -1,6 +1,6 @@
 {
   "_note": "The 11 languages Bulbul can speak. 'done' is the phrase that ends a turn without pressing anything. Phrases other than English and Hindi still need a check by a native speaker.",
-  "en-IN": { "name": "English", "own": "English", "voice": "simran_en_conversation", "done": "that is my answer" },
+  "en-IN": { "name": "English", "own": "English", "voice": "sanchita_en_companion", "done": "that is my answer" },
   "hi-IN": { "name": "Hindi", "own": "हिन्दी", "voice": "simran_enhi_companion", "done": "मेरा जवाब पूरा हुआ" },
   "bn-IN": { "name": "Bengali", "own": "বাংলা", "voice": "roopa_bn_conversational", "done": "আমার উত্তর শেষ" },
   "gu-IN": { "name": "Gujarati", "own": "ગુજરાતી", "voice": "pooja_gu_conversational", "done": "મારો જવાબ પૂરો થયો" },

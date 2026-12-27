@@ -54,8 +54,8 @@ class InterviewCase(unittest.TestCase):
 
 class TheInterview(InterviewCase):
     def test_it_asks_about_what_is_missing_then_moves_on(self):
-        lines = self.reply("I study", judged(background=0.9, strength=0.1))
-        self.assertEqual([x["text"] for x in lines], ["about strength"])
+        lines = self.reply("I study", judged(background=0.1, strength=0.9))
+        self.assertEqual([x["text"] for x in lines], ["about background"])
         lines = self.reply("I like maths and want an accounts job", judged(background=0.9, strength=0.9, goal=0.9))
         self.assertEqual(lines[-1]["question"], "work-you-would-like")
 
@@ -71,8 +71,8 @@ class TheInterview(InterviewCase):
 
     def test_sending_again_after_a_failure_does_not_double_the_answer(self):
         with patch.object(brain, "write_follow_up", side_effect=RuntimeError), self.assertRaises(RuntimeError):
-            self.reply("I study", judged(background=0.9, strength=0.1))
-        self.reply("I study", judged(background=0.9, strength=0.1))
+            self.reply("I study", judged(background=0.1, strength=0.9))
+        self.reply("I study", judged(background=0.1, strength=0.9))
         self.assertEqual(self.interview.answers["introduce-yourself"], "I study")
 
     def test_it_never_asks_more_follow_ups_than_allowed(self):
@@ -109,6 +109,26 @@ class NeverStuck(InterviewCase):
         self.assertIn("BA", self.interview.answers["introduce-yourself"])
 
 
+class NoRepeats(unittest.TestCase):
+    def follow_up(self, practice):
+        """What Kiran says after an answer that leaves out the person's strengths."""
+        interview = Interview("en-IN", practice=practice)
+        interview.asking_job, interview.order = False, ["introduce-yourself", "strengths"] if practice == "short" else ["introduce-yourself", "free-time"]
+        interview.answers = {q: "" for q in interview.order}
+        with patch.object(brain, "check", return_value=judged(background=0.9, strength=0.1)), patch.object(brain, "write_follow_up", lambda q, a, missing, *_: f"about {missing}"):
+            return interview.answer("I finished class 12")[-1]
+
+    def test_no_follow_up_asks_what_another_question_asks(self):
+        self.assertEqual(self.follow_up("short")["question"], "strengths")
+        self.assertEqual(self.follow_up("all")["text"], "about strength")
+
+    def test_the_questions_named_in_asked_in_exist(self):
+        for q in brain.SCRIPT["questions"]:
+            for point, other in q.get("asked_in", {}).items():
+                self.assertIn(point, q["points"])
+                self.assertIn(other, brain.QUESTIONS)
+
+
 class TheJob(InterviewCase):
     def setUp(self):
         super().setUp()
@@ -130,7 +150,7 @@ class TheJob(InterviewCase):
         for _ in range(3):
             self.reply("", judged(doing="skip"))
         lines = self.reply("", judged(doing="skip"))
-        self.assertEqual(lines[-1]["text"], "A shelf is empty. What would you do?")
+        self.assertTrue(lines[-1]["text"].endswith(" A shelf is empty. What would you do?"))
         self.assertEqual(lines[-1]["steps"], 6)
 
     def test_a_pasted_advert_gives_two_questions_and_is_not_an_answer(self):
@@ -295,15 +315,15 @@ class TheName(unittest.TestCase):
         return Interview("en-IN", name=name).start()[0]["text"]
 
     def test_kiran_uses_the_name(self):
-        self.assertTrue(self.hello(" Asha ").startswith("Hello Asha, I'm Kiran."))
+        self.assertTrue(self.hello(" Asha ").startswith("Hi Asha, I'm Kiran!"))
         self.assertIn("ज़ुबैदा", self.hello("ज़ुबैदा"))
 
     def test_no_name_is_fine(self):
         for name in ("", "   ", "123", "{}"):
-            self.assertTrue(self.hello(name).startswith("Hello, I'm Kiran."), name)
+            self.assertTrue(self.hello(name).startswith("Hi, I'm Kiran!"), name)
 
     def test_only_letters_are_said(self):
-        self.assertTrue(self.hello("Asha <b>{steps}").startswith("Hello Asha b steps, I'm Kiran."))
+        self.assertTrue(self.hello("Asha <b>{steps}").startswith("Hi Asha b steps, I'm Kiran!"))
 
 
 class TheWordsOnScreen(unittest.TestCase):

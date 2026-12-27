@@ -163,7 +163,7 @@ def rules(language):
 
 
 def kind(text, said):
-    return "an interviewer says this aloud" if text in said else HINTS.get(text, "text on an app screen")
+    return "a friendly interviewer says this aloud, in relaxed, everyday speech" if text in said else HINTS.get(text, "text on an app screen")
 
 
 def translate_many(lines, said, language):
