@@ -192,6 +192,7 @@ body:not([data-screen=home]) #display { display: none; } /* the start has its ow
 .show.turned { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
 .art { padding: 72px 56px; border-radius: 32px; background: var(--wall); }
 .art.chai { background: var(--chai); }
+.art.sky { background: #b9cfdb; }
 .sample { background: var(--card); border-radius: 18px; box-shadow: 0 24px 48px -20px rgb(20 34 44 / .45); transform: rotate(-1.6deg); }
 .chai .sample { transform: rotate(1.4deg); }
 
@@ -230,6 +231,10 @@ body:not([data-screen=home]) #display { display: none; } /* the start has its ow
 .sample.note { padding: 28px 32px 32px; }
 .sample.note h3:first-child { margin-top: 0; }
 .sample.note > p { padding: 0; }
+.sample.first-words { padding: 28px 32px 32px; }
+.first-words .asked { margin: 0 0 20px; font-size: 1.4em; font-weight: 500; color: var(--ink); }
+.first-words h3 { margin: 0 0 12px; font-size: 1em; font-weight: 500; color: var(--soft); }
+.first-words .bubble { display: inline-block; margin: 0; font-size: 1.2em; color: var(--ink); }
 .sample.letter { padding: 28px 32px; border-radius: 6px; }
 .sample.letter h3 { margin: 0 0 14px; font-size: 1em; color: var(--soft); font-weight: 500; }
 .sample.letter p { padding: 18px 0 0; border-top: 2px solid var(--main); line-height: 1.6; }
@@ -343,15 +348,26 @@ textarea { display: block; width: 100%; padding: 12px 16px; resize: vertical; }
 #mic[aria-pressed=true] { background: var(--marigold); border-color: var(--ink); }
 #mic-test[aria-pressed=true] { background: var(--marigold); border-color: var(--ink); }
 /* help for someone who is stuck */
-#hints { margin: 16px 0 20px; padding: 16px 20px; border-radius: 12px; background: var(--pale); }
+/* help to begin: a simpler question, and first words in the shape of something the person says */
+#hints { position: relative; margin: 12px 0 16px; padding: 16px 20px; border-radius: 16px; background: var(--pale); }
 #hints h2 { margin: 0; font-size: 1.05em; }
 #hints h2:focus:not(:focus-visible) { outline: none; }
 #hints p { margin: 0; }
-#hints #simpler { margin-bottom: 14px; font-size: 1.2em; font-weight: 500; }
-#ways-to-start { margin: 12px 0; padding: 0; list-style: none; display: grid; gap: 12px; }
-#hints li p { margin-bottom: 4px; }
-#ways-to-start button { min-height: 48px; padding: 8px 18px; background: var(--card); text-align: start; }
-#hints-close { margin: 4px 0 -4px -12px; }
+#hints #simpler { margin-bottom: 10px; font-size: 1.15em; font-weight: 500; line-height: 1.35; }
+#ways-to-start { margin: 12px 0 8px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15em, 100%), 1fr)); gap: 12px 16px; }
+#ways-to-start li { display: grid; align-content: space-between; justify-items: start; }
+#hints li p { margin-bottom: 6px; font-size: .95em; color: var(--soft); }
+#ways-to-start button, .bubble { min-height: 48px; padding: 10px 18px; border: 1px solid var(--main); border-radius: 20px 20px 4px 20px; background: var(--card); font-weight: 500; line-height: 1.35; text-align: start; }
+#ways-to-start button::after, .bubble::after { content: ""; display: inline-block; width: 18px; height: 18px; margin-inline-start: 10px; vertical-align: -3px; background: var(--main); mask: var(--plus) center / contain no-repeat; }
+#ways-to-start button:hover { background: var(--main); border-color: var(--main); color: #fff; }
+#ways-to-start button:hover::after { background: #fff; }
+#hints-close { margin: 0 0 -8px -12px; }
+/* the answer in English, for people who practise in another language */
+.english:not(:empty) { margin: 8px 0 20px; padding: 16px 20px 18px; border-radius: 16px; background: var(--pale); }
+.english h3:first-child { margin-top: 0; }
+.english p { margin: 0; font-size: 1.15em; font-weight: 500; }
+button.say { display: inline-flex; align-items: center; gap: 10px; }
+button.say::before { content: ""; width: 22px; height: 22px; background: currentColor; mask: var(--sound) center / contain no-repeat; }
 
 .tools { gap: 4px 2px; margin: 20px -8px 0; padding-top: 12px; font-size: .92em; }
 .tools button.quiet { padding-inline: 8px; }
@@ -504,7 +520,7 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
   .track i.past, .meter i { background: Highlight; }
   #panel { border: 1px solid; }
   .choice:has(input:checked), .tongue:has(input:checked) { outline: 3px solid Highlight; outline-offset: -3px; }
-  .choice input[type=radio]:checked, .choice input[type=radio]:checked::before, .note li::before, #setups .choice::before, #ways button::before, #try-changes li::before, #hello::before, #next::after, #again::before, #skip::before, #help-me::before, #mic::before, #mic-test::before { forced-color-adjust: none; background: Highlight; }
+  .choice input[type=radio]:checked, .choice input[type=radio]:checked::before, .note li::before, #setups .choice::before, #ways button::before, #try-changes li::before, #hello::before, #next::after, #again::before, #skip::before, #help-me::before, #ways-to-start button::after, .say::before, #mic::before, #mic-test::before { forced-color-adjust: none; background: Highlight; }
   .strip { border-bottom: 1px solid; }
   #ways button[aria-pressed=true] { outline: 3px solid Highlight; }
   #try-scene, .room > section { border: 1px solid; }

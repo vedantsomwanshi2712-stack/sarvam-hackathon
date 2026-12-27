@@ -739,12 +739,12 @@ function practiseNext({ id, question, note, again }, live) {
 
 /** The example answer in English too, or their own answer when nothing was missing, for people who practise in their own language and have an interview in English. */
 function inEnglish(question, note, live) {
-  const words = element('div', { role: 'status' });
+  const words = element('div', { className: 'english', role: 'status' });
   const write = () => words.replaceChildren(element('h3', { textContent: t('In English') }), element('p', { textContent: note.english.text, lang: 'en' }));
   if (note.english) write();
   if (!live) return [words];
   const failed = element('p', { className: 'error', role: 'alert' });
-  const button = element('button', { type: 'button', textContent: t('Say it in English'), onclick: async () => {
+  const button = element('button', { type: 'button', className: 'say', textContent: t('Say it in English'), onclick: async () => {
     if (button.ariaDisabled === 'true') return;
     hush();
     failed.textContent = '';
