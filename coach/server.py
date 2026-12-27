@@ -222,6 +222,16 @@ def forget(interview_id: str):
 
 
 @app.middleware("http")
+async def keep_unchecked_signs_private(request, call_next):
+    """The pages for checking signs show clips no signer has approved, so visitors to the live site can't open them."""
+    path = request.url.path.rstrip("/")
+    page = path == "/signing" or (path.startswith("/signing/") and path.endswith(".html"))
+    if page and os.getenv("SHOW_UNCHECKED_SIGNS") != "1":
+        return Response(status_code=404)
+    return await call_next(request)
+
+
+@app.middleware("http")
 async def remember_big_files(request, call_next):
     """The character and the 3D library rarely change, so a phone downloads them once a day at most."""
     reply = await call_next(request)
