@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Character, REST, light } from './character/character.js';
 import { HOME, Talking, readVoice } from './character/talking.js';
+import { Room } from './room.js';
 
 let signs; // the signing player, loaded only when a question is signed
 const smile = (n) => ({ mouthSmileLeft: n, mouthSmileRight: n });
@@ -12,42 +13,68 @@ const MOODS = {
   resting: [HOME, smile(0.3)],
 };
 
-export async function showFace(stage, calm) {
+// How close the camera sits on each screen: 1 is the whole desk, less is nearer to Kiran.
+const SHOTS = { setup: [1, 1.345], interview: [0.95, 1.34], notes: [1.04, 1.34] };
+
+/** panel: the sheet of paper beside Kiran. The room fills the stage, and Kiran sits in the space the paper leaves free. */
+export async function showFace(stage, calm, panel) {
   const scene = new THREE.Scene();
   light(scene);
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); // see-through: the page draws the wall behind Kiran
   renderer.shadowMap.enabled = true;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   stage.append(renderer.domElement);
-  let signer = null;
+  let signer = null, sharp = Math.min(devicePixelRatio, 2);
+  let shot = 'setup', aim, eye;
   const fit = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
-    camera.aspect = w / h;
-    // signing needs room: hands go from the hips to above the head and past the shoulders
+    const free = panel.getBoundingClientRect().left - stage.getBoundingClientRect().left;
+    const room = free > 240 ? Math.min(free, w) : w;
+    camera.aspect = room / h;
+    // signing needs space: hands go from the hips to above the head and past the shoulders
     if (signer) {
       const slope = Math.tan(THREE.MathUtils.degToRad(13));
       const away = Math.max(0.5, 0.6 / camera.aspect) / slope; // 0.6 m on each side, up to 1.86 m or higher
       const middle = 0.86 + away * slope; // the picture starts just above the end of the body
-      camera.position.set(0, middle, away);
-      camera.lookAt(0, middle, 0);
+      aim = { away, high: middle, look: middle };
     } else {
-      camera.position.set(0, 1.5, Math.max(1.75, 1.55 / camera.aspect));
-      camera.lookAt(0, 1.47, 0);
+      const [near, look] = SHOTS[shot];
+      const strip = camera.aspect > 1.35; // a phone: a low, wide picture, so mostly the face
+      aim = strip ? { away: 2.2, high: 1.54, look: 1.35 } : { away: Math.max(2.5, 1.78 / camera.aspect) * near, high: 1.56, look };
     }
-    camera.updateProjectionMatrix();
+    if (!eye || calm || signer) eye = { ...aim, away: aim.away * (eye || calm ? 1 : 1.22) }; // the first time, the camera comes in from further back
+    if (room < w) camera.setViewOffset(room, h, 0, 0, w, h); else camera.clearViewOffset();
+    renderer.setPixelRatio(sharp);
     renderer.setSize(w, h, false);
+    look();
   };
-  new ResizeObserver(fit).observe(stage);
+  const look = () => {
+    camera.position.set(0, eye.high, eye.away);
+    camera.lookAt(0, eye.look, 0);
+    camera.updateProjectionMatrix();
+  };
+  const watch = new ResizeObserver(fit);
+  watch.observe(stage);
+  watch.observe(panel);
   fit();
   const kiran = await Character.load(scene);
   kiran.calm = calm;
+  const room = new Room(scene);
+  let slow = 0;
   const timer = new THREE.Timer();
   let current = 'resting', voice = null, now = null, nod = 0;
   renderer.setAnimationLoop(() => {
     timer.update();
     const dt = Math.min(timer.getDelta(), 0.1);
+    // a computer that cannot keep up gets a softer picture instead of a jerky one
+    slow = dt > 0.03 ? slow + 1 : Math.max(0, slow - 2);
+    if (slow > 90 && sharp > 1) { sharp = 1; slow = 0; fit(); }
+    if (Math.abs(aim.away - eye.away) + Math.abs(aim.look - eye.look) > 0.0005) {
+      const part = 1 - Math.exp(-dt * 2.6);
+      for (const k in aim) eye[k] += (aim[k] - eye[k]) * part;
+      look();
+    }
     voice?.at(now());
     if (nod > 0) {
       nod = Math.max(0, nod - dt / 1.1);
@@ -58,6 +85,10 @@ export async function showFace(stage, calm) {
     renderer.render(scene, camera);
   });
   return {
+    /** Which screen is showing: the camera moves to suit it. */
+    shot(name) { shot = name; fit(); },
+    name(text) { return room.name(text); },
+    day(part) { room.day(part); },
     mood(name) {
       current = name;
       const [pose, look] = MOODS[name];
@@ -82,6 +113,7 @@ export async function showFace(stage, calm) {
       signs ??= await import('./signing/motion.js');
       const clip = await signs.loadClip(name);
       signer ??= new signs.Signer(kiran); // keep the wide view for the rest of the interview
+      room.group.visible = false; // the hands need the space where the desk is
       fit();
       await signer.play(clip);
     },
