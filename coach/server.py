@@ -222,16 +222,6 @@ def forget(interview_id: str):
 
 
 @app.middleware("http")
-async def keep_unchecked_signs_private(request, call_next):
-    """The pages for checking signs show clips no signer has approved, so visitors to the live site can't open them."""
-    path = request.url.path.rstrip("/")
-    page = path == "/signing" or (path.startswith("/signing/") and path.endswith(".html"))
-    if page and os.getenv("SHOW_UNCHECKED_SIGNS") != "1":
-        return Response(status_code=404)
-    return await call_next(request)
-
-
-@app.middleware("http")
 async def remember_big_files(request, call_next):
     """The character and the 3D library rarely change, so a phone downloads them once a day at most."""
     reply = await call_next(request)
@@ -240,4 +230,14 @@ async def remember_big_files(request, call_next):
     return reply
 
 
-app.mount("/", StaticFiles(directory=Path(__file__).resolve().parents[1] / "web", html=True))
+class Site(StaticFiles):
+    async def get_response(self, path, scope):
+        """The pages for checking signs show clips no signer has approved, so visitors to the live site can't open them.
+        The path arrives here already tidied, so an address like //signing/check.html is caught too."""
+        page = path == "signing" or (path.startswith("signing/") and path.endswith(".html"))
+        if page and os.getenv("SHOW_UNCHECKED_SIGNS") != "1":
+            raise HTTPException(404)
+        return await super().get_response(path, scope)
+
+
+app.mount("/", Site(directory=Path(__file__).resolve().parents[1] / "web", html=True))
