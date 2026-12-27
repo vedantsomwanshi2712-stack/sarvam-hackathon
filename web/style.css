@@ -292,6 +292,7 @@ body:not([data-screen=home]) #display { display: none; } /* the start has its ow
 /* a pond to play with (see pond.js). It is all movement, so calm mode takes it away */
 #pond { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 20px; background: #2d6f73; cursor: pointer; touch-action: pan-y; }
 #pond-keys { margin: 12px 0 0; }
+#play-title:empty { display: none; } /* Hindi goes without this heading */
 .calm #play { display: none; }
 #how, #questions { scroll-margin-top: 4vh; }
 #questions h2 { margin-bottom: 20px; }

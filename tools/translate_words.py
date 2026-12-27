@@ -123,9 +123,14 @@ TERMS = json.loads((CONTENT / "words" / "terms.json").read_text(encoding="utf-8"
 GROUPS = [s["name"] for s in SETUPS["setups"]][1:]
 
 
+# Lines that a language goes without. They stay empty, and the page leaves out their place.
+LEFT_OUT = {"hi-IN": ["Something to fiddle with"]}
+
+
 def by_hand(language):
     """Lines that are written by people, in content/words/terms.json and languages.json."""
     fixed = {"I'm done": LANGUAGES[language]["done"]}  # the button and the spoken phrase match
+    fixed |= dict.fromkeys(LEFT_OUT.get(language, []), "")
     if language in TERMS:
         fixed |= dict(zip(GROUPS, TERMS[language]["groups"]))
         fixed |= TERMS[language].get("lines", {})

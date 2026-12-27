@@ -370,6 +370,9 @@ class TheWordsOnScreen(unittest.TestCase):
             words = brain.WORDS[code]
             self.assertEqual(needed - set(words), set(), code)
             for english, said in words.items():
+                if (code, english) == ("hi-IN", "Something to fiddle with"):
+                    self.assertEqual(said, "")  # left out on purpose, see LEFT_OUT in tools/translate_words.py
+                    continue
                 self.assertEqual(sorted(re.findall(r"{.*?}", english)), sorted(re.findall(r"{.*?}", said)), (code, english))
                 self.assertRegex(said, "[\u0900-\u0dff]", (code, english))
             self.assertEqual(words["I'm done"], brain.LANGUAGES[code]["done"])
