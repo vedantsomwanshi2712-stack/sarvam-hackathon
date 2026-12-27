@@ -70,14 +70,19 @@ const SCENES = {
 const OVER = new Error('another scene was started');
 
 export class Try {
-  /** app: { t, sound(), beep(high), hush(), still(), phrase(), setups(), start(setup) } */
+  /** app: { t, sound(), beep(high), hush(), still(), phrase(), setups(), start(setup), and Kiran: talk(clip, seconds), mood(name), nod(), still3d(setup) } */
   constructor(app) {
     const $ = (id) => document.getElementById(id);
     Object.assign(this, { app, box: $('try-scene'), pickers: $('ways'), question: $('try-question'), status: $('try-status'), answer: $('try-answer'),
       extra: $('try-said'), changes: $('try-changes'), button: $('try-play'), meter: $('try-meter').firstElementChild, line: new VoiceLine($('try-line')) });
     this.run = 0; // a newer run stops the one before
     this.setup = 'deaf';
-    this.button.onclick = () => (this.playing ? this.stop() : this.show(true));
+    this.heard = false; // after someone has asked for sound once, the next examples have it too
+    this.button.onclick = () => {
+      const stop = this.playing;
+      if (this.setup !== 'deaf') this.heard = !stop;
+      if (stop) this.stop(); else this.show(this.setup !== 'deaf');
+    };
     $('try-start').onclick = () => app.start(this.setup);
   }
 
@@ -90,13 +95,13 @@ export class Try {
       button.type = 'button';
       button.textContent = this.app.t(s.name);
       button.dataset.setup = s.id;
-      button.onclick = () => { this.app.hush(); this.setup = s.id; this.show(false); this.box.scrollIntoView({ block: 'nearest' }); };
+      button.onclick = () => { this.app.hush(); this.setup = s.id; this.show(this.heard && s.id !== 'deaf'); this.box.scrollIntoView({ block: 'nearest' }); };
       return button;
     }));
     this.show(false, true);
   }
 
-  stop() { if (this.playing) this.show(false, true); }
+  stop() { if (this.running) this.show(false, true); }
 
   /** loud: with sound, after a press. end: go straight to how the scene ends, with nothing moving. */
   async show(loud, end = this.app.still()) {
@@ -105,6 +110,11 @@ export class Try {
     this.source?.stop();
     this.source = null;
     this.playing = loud;
+    if (this.running) this.app.talk(null);
+    this.running = !(end && !loud);
+    if (this.running) this.app.still3d(this.setup);
+    else if (this.acted) this.rest();
+    this.acted = this.running;
     this.end = end && !loud;
     this.loud = loud;
     this.scene = run;
@@ -120,6 +130,17 @@ export class Try {
     if (run !== this.run) return;
     this.playing = false;
     this.label();
+    if (!this.running) return;
+    await new Promise((r) => setTimeout(r, 1500));
+    if (run !== this.run) return;
+    this.running = this.acted = false;
+    this.rest();
+  }
+
+  /** Kiran goes back to waiting. */
+  rest() {
+    this.app.still3d();
+    this.app.mood('resting');
   }
 
   label() {
@@ -151,6 +172,7 @@ export class Try {
         this.box.dataset.now = now;
         this.status.textContent = t(status, { done: t("I'm done"), speak: t('Speak') });
         this.level(0, true);
+        if (this.running) this.app.mood({ hearing: 'listening', checking: 'resting' }[now] ?? now);
       },
       press: (which) => {
         this.box.dataset.pressed = which;
@@ -172,6 +194,7 @@ export class Try {
       person: async (text, clip) => {
         await s.clip(clip);
         if (text) this.answer.textContent = t(text);
+        if (text && this.running) this.app.nod();
       },
       said: () => {
         this.extra.textContent = `"${this.app.phrase()}"`;
@@ -189,7 +212,9 @@ export class Try {
           this.source.connect(sound.destination);
           this.source.start();
         }
-        for (const from = performance.now(); ;) {
+        const from = performance.now(), byKiran = name === 'ask' || name === 'plain';
+        if (byKiran) this.app.talk(buffer, () => (performance.now() - from) / 1000);
+        for (;;) {
           const at = (performance.now() - from) / 1000;
           if (at >= buffer.duration) break;
           const part = wave.subarray(Math.floor(at * buffer.sampleRate), Math.floor(at * buffer.sampleRate) + step);
@@ -197,6 +222,7 @@ export class Try {
           await new Promise((r) => setTimeout(r, 50));
           check();
         }
+        if (byKiran) this.app.talk(null);
       },
     };
     return s;

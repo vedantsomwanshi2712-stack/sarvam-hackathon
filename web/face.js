@@ -1,10 +1,12 @@
 // Puts Kiran on the interview screen and gives each moment a pose and a look.
 import * as THREE from 'three';
-import { Character, REST, light } from './character/character.js';
+import { Character, REST, curl, light } from './character/character.js';
 import { HOME, Talking, readVoice } from './character/talking.js';
 import { Room } from './room.js';
 
 let signs; // the signing player, loaded only when a question is signed
+// One hand up beside the face, for a hello. The rest of the body goes on with what it was doing.
+const HAND_UP = { rightUpperArm: [-90, 0, 62], rightLowerArm: [0, 140, 0], rightHand: [0, 0, 0], ...curl('right', 0.04) };
 const smile = (n) => ({ mouthSmileLeft: n, mouthSmileRight: n });
 const MOODS = {
   listening: [{ ...HOME, head: [3, 0, 4], neck: [2, 0, 1] }, { ...smile(0.35), browInnerUp: 0.2 }],
@@ -14,7 +16,7 @@ const MOODS = {
 };
 
 // How close the camera sits on each screen: 1 is the whole desk, less is nearer to Kiran.
-const SHOTS = { home: [0.97, 1.4], setup: [1, 1.345], interview: [0.95, 1.34], notes: [1.04, 1.34] };
+const SHOTS = { home: [0.97, 1.4], evening: [1.02, 1.31], setup: [1, 1.345], interview: [0.95, 1.34], notes: [1.04, 1.34] };
 
 /** panel: the sheet of paper beside Kiran. The room fills the stage, and Kiran sits in the space the paper leaves free. */
 export async function showFace(stage, calm, panel) {
@@ -32,7 +34,7 @@ export async function showFace(stage, calm, panel) {
     if (!w || !h) return;
     const free = panel.getBoundingClientRect().left - stage.getBoundingClientRect().left;
     let left = 0, wide = w; // the part of the picture that is free for Kiran
-    if (shot === 'home' && w > 800) { left = w * 0.5; wide = w - left; } else if (free > 240) wide = Math.min(free, w);
+    if ((shot === 'home' || shot === 'evening') && w > 800) { left = w * 0.5; wide = w - left; } else if (free > 240) wide = Math.min(free, w);
     camera.aspect = wide / h;
     // signing needs space: hands go from the hips to above the head and past the shoulders
     if (signer) {
@@ -66,10 +68,15 @@ export async function showFace(stage, calm, panel) {
   fit();
   const kiran = await Character.load(scene);
   kiran.calm = calm;
-  let slow = 0;
+  kiran.pose(HAND_UP);
+  const handUp = Object.fromEntries(Object.keys(HAND_UP).map((name) => [name, kiran.target[name]]));
+  kiran.pose(HOME);
+  let waving = 0, looking = 0; // seconds left
+  const wanted = [0, 0], turned = [0, 0], face = new THREE.Vector3();
+  let slow = 0, dusk = 0, night = 0;
   const timer = new THREE.Timer();
   let current = 'resting', voice = null, now = null, nod = 0;
-  renderer.setAnimationLoop(() => {
+  const frame = () => {
     timer.update();
     const dt = Math.min(timer.getDelta(), 0.1);
     // a computer that cannot keep up gets a softer picture instead of a jerky one
@@ -86,9 +93,28 @@ export async function showFace(stage, calm, panel) {
       const down = Math.sin((1 - nod) * Math.PI * 2) ** 2 * (0.5 + nod); // two dips, the second one smaller
       kiran.offsets.nod = { head: [down * 3.2, 0, 0], neck: [down * 1.4, 0, 0] };
     }
+    if (waving > 0) {
+      waving -= dt;
+      Object.assign(kiran.target, handUp);
+      const swing = Math.sin((2.2 - waving) * 9) * Math.min(1, Math.max(0, waving - 0.3) * 2, (2.2 - waving) * 2);
+      kiran.offsets.wave = { rightLowerArm: [0, swing * 9, 0], rightHand: [0, 0, swing * 9] };
+      if (waving <= 0) { delete kiran.offsets.wave; if (voice) voice.posed = null; else kiran.pose(MOODS[current][0]); }
+    }
+    if (looking > 0 || Math.abs(turned[0]) + Math.abs(turned[1]) > 0.01) {
+      looking -= dt;
+      const ease = 1 - Math.exp(-dt * 5);
+      for (const i of [0, 1]) turned[i] += ((looking > 0 ? wanted[i] : 0) - turned[i]) * ease;
+      kiran.offsets.follow = { head: [-turned[1] * 9, turned[0] * 15, 0], neck: [-turned[1] * 3, turned[0] * 6, 0] };
+      if (looking > 0) { kiran.look = [wanted[0] * 0.45, wanted[1] * 0.35]; kiran.nextLook = kiran.time + 0.2; }
+    } else delete kiran.offsets.follow;
+    if (dusk !== night) {
+      night = calm || Math.abs(dusk - night) < 0.002 ? dusk : night + (dusk - night) * (1 - Math.exp(-dt * 2.4));
+      room.evening(night);
+    }
     if (signer) signer.update(dt); else kiran.update(dt);
     renderer.render(scene, camera);
-  });
+  };
+  renderer.setAnimationLoop(frame);
   return {
     /** Which screen is showing: the camera moves to suit it. */
     shot(name) { shot = name; fit(); },
@@ -104,7 +130,7 @@ export async function showFace(stage, calm, panel) {
     calm(on) {
       calm = kiran.calm = on;
       if (voice) voice.calm = on;
-      if (on) kiran.offsets = {};
+      if (on) { kiran.offsets = {}; waving = looking = 0; }
       this.mood(current);
     },
     /** Move along with a voice clip. seconds() says how much of it has been heard. No clip means the end. */
@@ -114,6 +140,19 @@ export async function showFace(stage, calm, panel) {
       now = seconds;
     },
     nod() { if (!calm) nod = 1; },
+    wave() { if (!calm && !signer) waving = 2.2; },
+    /** Look at a place on the screen for a moment: where the pointer is, or what the keyboard has reached. */
+    lookAt(x, y) {
+      if (calm || signer) return;
+      const box = stage.getBoundingClientRect();
+      face.set(0, 1.62, 0).project(camera);
+      wanted[0] = THREE.MathUtils.clamp((x - box.left - (face.x + 1) / 2 * box.width) / 700, -1, 1);
+      wanted[1] = THREE.MathUtils.clamp((box.top + (1 - face.y) / 2 * box.height - y) / 600, -1, 1);
+      looking = 2.5;
+    },
+    evening(on) { dusk = on ? 1 : 0; },
+    /** Stop drawing while the page covers the room, to save the battery and keep the page smooth. */
+    rest(on) { renderer.setAnimationLoop(on ? null : frame); },
     async sign(name) {
       signs ??= await import('./signing/motion.js');
       const clip = await signs.loadClip(name);
