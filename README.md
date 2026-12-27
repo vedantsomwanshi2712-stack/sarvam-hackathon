@@ -1,6 +1,6 @@
 # Interview practice coach
 
-Interview practice for job seekers with disabilities, in 11 Indian languages including English. It never cuts you off, and it never grades how you speak.
+Interview practice for job seekers with disabilities, in 11 languages: Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Odia, Punjabi and English. It never cuts you off, and it never grades how you speak.
 
 Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Learn a New Skill track. Work in progress.
 
@@ -54,6 +54,26 @@ The notes follow the same idea. They are only about what you said. Prism checks 
 | Sarvam 105B | `sarvam-105b` | Asking follow-ups, writing the job question, the notes and the overall feedback (with reasoning turned on), and translating the screens |
 | Bulbul | `bulbul:v4-flash` | The interviewer's voice |
 
+## Languages
+
+The whole interview works in each of these: the screens, Kiran's voice, listening, follow-ups and feedback.
+
+| Language | On screen | Say this to end your turn |
+|---|---|---|
+| Hindi | हिन्दी | मेरा जवाब पूरा हुआ |
+| Bengali | বাংলা | আমার উত্তর শেষ |
+| Marathi | मराठी | माझं उत्तर पूर्ण झालं |
+| Telugu | తెలుగు | నా సమాధానం పూర్తయింది |
+| Tamil | தமிழ் | என் பதில் முடிந்தது |
+| Gujarati | ગુજરાતી | મારો જવાબ પૂરો થયો |
+| Kannada | ಕನ್ನಡ | ನನ್ನ ಉತ್ತರ ಮುಗಿಯಿತು |
+| Malayalam | മലയാളം | എന്റെ ഉത്തരം കഴിഞ്ഞു |
+| Odia | ଓଡ଼ିଆ | ମୋର ଉତ୍ତର ସରିଲା |
+| Punjabi | ਪੰਜਾਬੀ | ਮੇਰਾ ਜਵਾਬ ਪੂਰਾ ਹੋਇਆ |
+| English | English | that is my answer |
+
+We checked all 11 on 27 December 2026 with `python -m tests.check_languages`. In each language, Bulbul read out a sample answer, Saaras wrote it down, Sarvam 105B asked a follow-up and wrote a note, and Prism checked both. That was a computer voice, which is easier to understand than a person. Native speakers have not checked the wording yet.
+
 ## Setup
 
 Needs Python 3.9 or newer.
@@ -87,7 +107,7 @@ Open http://localhost:8000 in Chrome. Leave the terminal open while you use it, 
 
 Next time, only `cd sarvam-hackathon`, `source .venv/bin/activate` and the last command are needed.
 
-Run the tests, which need no key: `python -m unittest discover tests`. To check how Prism sorts sample replies and catches unfair lines, run `python -m tests.check_prism` (needs a key).
+Run the tests, which need no key: `python -m unittest discover tests`. To check how Prism sorts sample replies and catches unfair lines, run `python -m tests.check_prism` (needs a key). To try every language, run `python -m tests.check_languages` (needs a key).
 
 ## Put it online for free
 
