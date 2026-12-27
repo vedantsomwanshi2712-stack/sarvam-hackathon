@@ -23,6 +23,17 @@ class TheSigningPages(unittest.TestCase):
                 self.assertEqual(site.get("/signing/motion.js").status_code, 200)
 
 
+class TheSavedFiles(unittest.TestCase):
+    def test_a_returning_visitor_gets_the_new_page_after_an_update(self):
+        site = TestClient(server.app)
+        for page in ("/", "/app.js", "/style.css"):
+            first = site.get(page)
+            self.assertEqual(first.headers["cache-control"], "no-cache", page)
+            again = site.get(page, headers={"If-None-Match": first.headers["etag"]})
+            self.assertEqual(again.status_code, 304, page)  # unchanged, so not downloaded again
+        self.assertIn("max-age", site.get("/character/character.glb").headers["cache-control"])
+
+
 class TheLimits(unittest.TestCase):
     def setUp(self):
         for name, value in (("limit", 60.0), ("each", 20.0), ("spent", 0.0), ("day", None)):
