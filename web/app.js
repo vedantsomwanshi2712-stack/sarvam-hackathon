@@ -374,7 +374,7 @@ function toggles() {
 const mood = (name) => { talk.mood = name; face.mood(name); $('turn').dataset.now = name; };
 const status = (text) => {
   // a screen reader must not talk over Kiran's voice
-  $('status').setAttribute('aria-live', settings.voice && text === 'Kiran is talking' ? 'off' : 'polite');
+  $('status').setAttribute('aria-live', settings.voice && ['Kiran is talking', 'Kiran is signing'].includes(text) ? 'off' : 'polite');
   $('status').textContent = t(text, { done: t("I'm done"), speak: t('Speak') });
 };
 
@@ -464,9 +464,11 @@ async function kiranSays(lines, repeat = false) {
     if (!repeat) $('captions').append(element('p', { textContent: said.text }));
     let signing;
     if (talk.jumpedIn) continue; // show the rest, but do not say it
-    if (said.clip) {
+    if (!said.clip) status('Kiran is talking');
+    else {
       await faceReady;
       if (turn !== talk?.turn) return;
+      status('Kiran is signing');
       signing = face.sign(said.clip).catch((e) => console.warn('Could not sign:', e)); // the caption is there too
     }
     if (buffer) await play(buffer, repeat ? null : $('captions').lastElementChild);
