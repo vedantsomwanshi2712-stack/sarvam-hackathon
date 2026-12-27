@@ -289,10 +289,14 @@ body:not([data-screen=home]) #display { display: none; } /* the start has its ow
 @keyframes settle { from { transform: rotate(-9deg) translateY(90px); } }
 @keyframes mark { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
 @keyframes slide { from { transform: translateX(var(--from)); } }
-/* a pond to play with (see pond.js). It is all movement, so calm mode takes it away */
-#pond { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 20px; background: #2d6f73; cursor: pointer; touch-action: pan-y; }
-#pond-keys { margin: 12px 0 0; }
-#play-title:empty { display: none; } /* Hindi goes without this heading */
+/* a brass bowl of water to play with, on Kiran's desk (see pond.js). It is all movement, so calm mode takes it away */
+#play { position: fixed; right: 25vw; bottom: max(14px, 100dvh - var(--desk-front, 100dvh)); display: grid; justify-items: center; gap: 8px; width: min(290px, 30vw); transform: translateX(50%); }
+#bowl { position: relative; width: 100%; height: clamp(76px, 12vh, 100px); }
+#bowl::before { content: ""; position: absolute; inset: 22% 5% -8%; border-radius: 12% 12% 50% 50% / 20% 20% 80% 80%; background: linear-gradient(90deg, #7c5522, #d9ad5e 28%, #b07f36 55%, #6d481b); box-shadow: 0 10px 14px -4px rgb(40 22 8 / .55); }
+#pond { position: relative; display: block; width: 100%; height: 100%; border: 5px solid #c99a4b; border-radius: 50%; background: #2d6f73; box-shadow: inset 0 0 0 1px #7c5522, 0 1px 0 1px #7c5522; cursor: pointer; touch-action: pan-y; }
+.tag { margin: 0; padding: 4px 14px; border-radius: 18px; background: rgb(255 253 248 / .93); font-size: .9em; font-weight: 500; line-height: 1.35; text-align: center; }
+#play:not(:has(#pond:focus-visible)) #pond-keys, #play:has(#pond:focus-visible) :is(#play-title, #play-how), #play-title:not(:empty) ~ #play-how, #play-title:empty { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); } /* one line at a time. Hindi has no heading, so it shows how to play */
+#pond:focus-visible { box-shadow: 0 0 0 8px var(--marigold); }
 .calm #play { display: none; }
 #how, #questions { scroll-margin-top: 4vh; }
 #questions h2 { margin-bottom: 20px; }
@@ -484,7 +488,11 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
   #ending button { background: #fff; border-color: #fff; color: var(--night); }
   #try-scene { padding: 16px; }
   .art { padding: 24px 16px; }
-  #pond { aspect-ratio: 1; }
+  /* on a phone the bowl is seen from above, in the free corner beside Kiran's head */
+  #play { position: absolute; top: calc(68px - 41svh); right: 14px; bottom: auto; width: 96px; transform: none; }
+  #bowl { height: 96px; }
+  #bowl::before { inset: 0; border-radius: 50%; }
+  #play .tag { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   #sample-words li { font-size: 1.1em; }
   #bar nav { display: none; }
   #display summary { padding: 8px 12px; background: rgb(255 255 255 / .55); }
@@ -545,6 +553,8 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
   body { transition: --dado 1.2s var(--ease), --room-wall 1.4s var(--ease), --room-line 1.4s var(--ease), --room-low 1.4s var(--ease), --day 1.4s var(--ease); }
   body.evening { --room-wall: #1c3a34; --room-line: #12261f; --room-low: #16302a; --day: 1; background: #1c3a34; }
   .evening #light::after { opacity: .5; }
+  #play { transition: margin .8s var(--ease); }
+  .evening #play { margin-bottom: 84px; } /* above the footer */
   /* Kiran stays in view on the right, and the glass lies on the left */
   #try { scroll-margin-top: 4vh; margin-top: 10vh; }
   .story { padding-bottom: 12vh; }

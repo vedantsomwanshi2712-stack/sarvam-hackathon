@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Character, REST, curl, light } from './character/character.js';
 import { HOME, Talking, readVoice } from './character/talking.js';
-import { Room } from './room.js';
+import { DESK, Room } from './room.js';
 
 let signs; // the signing player, loaded only when a question is signed
 // One hand up beside the face, for a hello. The rest of the body goes on with what it was doing.
@@ -30,6 +30,7 @@ export async function showFace(stage, calm, panel, tired = () => {}) {
   const room = new Room(scene);
   let signer = null, sharp = Math.min(devicePixelRatio, 2);
   let shot = document.body.dataset.screen, aim, eye;
+  const edge = new THREE.Vector3();
   const fit = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
@@ -62,6 +63,9 @@ export async function showFace(stage, calm, panel, tired = () => {}) {
     camera.position.set(0, eye.high, eye.away);
     camera.lookAt(0, eye.look, 0);
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    // where the front of the desk is on the screen, for the bowl that stands on it (see #play in style.css)
+    stage.parentElement.style.setProperty('--desk-front', `${Math.round((1 - edge.set(0, DESK, 0.74).project(camera).y) / 2 * h)}px`);
   };
   const watch = new ResizeObserver(fit);
   watch.observe(stage);
