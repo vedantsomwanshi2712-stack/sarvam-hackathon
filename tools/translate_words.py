@@ -70,6 +70,13 @@ HINTS = {
     "Say a few words. The bar moves when I hear you.": "Kiran, a woman, asks the reader to speak; the bar is a moving sound level on screen",
     "I can hear your voice. Your microphone works.": "Kiran, a woman, says this when the microphone test succeeds",
     "Next": "a button: go to the next step",
+    "Help me answer": "a button: the reader is stuck on an interview question and asks Kiran for help",
+    "Ways to start": "a heading above sentence beginnings that the reader can use to begin their answer",
+    "Press one to put it in your answer, then go on in your own words.": "above buttons, each with the first words of an answer",
+    "You choose what to share.": "a reminder: you decide what private things you tell an interviewer",
+    "Put this in your answer: {words}": "a button for screen readers: adds these words to the reader's answer box",
+    "Say it in English": "a button: Kiran shows and says this example answer in the English language",
+    "In English": "a heading above an example answer in the English language",
     "Back": "a button: go back to the step before",
     "Hi, I'm Kiran. Let's practise your interview.": "the big heading on the first screen; Kiran, the interviewer, says it to the reader",
     "What should I call you?": "Kiran asks for the reader's name, politely",
@@ -142,9 +149,11 @@ CLEARER = {
 def english():
     screen = json.loads((CONTENT / "words" / "en-IN.json").read_text(encoding="utf-8"))["screen"]
     setups = [s[k] for s in SETUPS["setups"] for k in ("name", "about")]
-    said = [SCRIPT[k] for k in ("greeting", "greeting_named", "hard_greeting", "closing", "skip", "thanks", "thanks_2", "thanks_3", "tried", "care", "question", "upset", "unclear", "job_known", "job_open")]
+    said = [SCRIPT[k] for k in ("greeting", "greeting_named", "hard_greeting", "closing", "skip", "thanks", "thanks_2", "thanks_3", "tried", "care", "question", "upset", "unclear", "job_known", "job_open", "help")]
     said += [q[k] for q in SCRIPT["questions"] for k in ("ask", "easy") if k in q]
-    return list(dict.fromkeys(screen + setups + said)), set(said)
+    said += [x for q in SCRIPT["questions"] for x in q.get("ask_about", {}).values()]
+    starts = [x for q in SCRIPT["questions"] for x in q["start"].values()]
+    return list(dict.fromkeys(screen + setups + said + starts)), set(said)
 
 
 def rules(language):
@@ -163,6 +172,9 @@ def rules(language):
 
 
 def kind(text, said):
+    if text.endswith(" …"):
+        return ("the first words of a job seeker's spoken answer; they go on in their own words where the … is. Word it so that it is natural to go on from there, "
+                "with … at the very end, for example with 'is that' or 'is this:'. Verbs must not show if the speaker is a man or a woman, so build it on a noun, as in 'my first step is', and never write both forms with a slash")
     return "a friendly interviewer says this aloud, in relaxed, everyday speech" if text in said else HINTS.get(text, "text on an app screen")
 
 
@@ -209,6 +221,8 @@ def usable(text, translated):
         return False  # still in English
     if re.search(r"[\[\]]|[A-Za-z]{2,}", re.sub(r"\{\w+\}|Sarvam AI|ADHD|\bAI\b", "", translated)):
         return False  # brackets that were not there, or English left in
+    if text.endswith(" …") and (not translated.endswith("…") or "/" in translated):
+        return False  # the person goes on where the … is, and two forms with a slash cannot be said aloud
     return set(re.findall(r"\{[^}]*\}?", translated)) == set(re.findall(r"\{[^}]*\}", text))
 
 

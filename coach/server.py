@@ -160,6 +160,29 @@ def answer(interview_id: str, body: Answer):
     return {"lines": lines}
 
 
+@app.post("/api/interviews/{interview_id}/help")
+def help_me(interview_id: str):
+    """For someone who is stuck on the question."""
+    interview = find(interview_id)
+    with interview.lock:
+        if interview.finished:
+            raise HTTPException(409, "This interview is finished.")
+        return interview.help()
+
+
+@app.post("/api/interviews/{interview_id}/english")
+def english(interview_id: str, body: Again):
+    """The example answer from one note, in English."""
+    interview = find(interview_id)
+    Budget.check(interview, may_finish=True)
+    with interview.lock:
+        made = interview.in_english(body.question)
+    Budget.add(0.05, interview)
+    if not made:
+        raise HTTPException(502, "It did not work this time. Please try again.")
+    return made
+
+
 @app.post("/api/interviews/{interview_id}/again")
 def again(interview_id: str, body: Again):
     """Practise one answered question again."""
@@ -178,8 +201,8 @@ def voice(interview_id: str, line: int, pace: str = "normal"):
         raise HTTPException(404, "There is nothing to say here.")
     Budget.check(interview, may_finish=True)
     text = interview.lines[line]
-    speaker = brain.LANGUAGES[interview.language]["voice"]
-    sound = speak_bytes(text, interview.language, speaker, PACES[pace])
+    language = "en-IN" if line in interview.english_lines else interview.language
+    sound = speak_bytes(text, language, brain.LANGUAGES[language]["voice"], PACES[pace])
     Budget.add(len(text) * 0.002, interview)
     return Response(sound, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=3600"})
 

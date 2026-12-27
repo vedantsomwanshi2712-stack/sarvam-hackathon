@@ -15,6 +15,7 @@
   "hard_greeting": "These are questions that real employers have asked. You can practise your replies here, and you never have to share anything private.",
   "job_known": "Thanks, I'll keep that job in mind.",
   "job_open": "That's fine, I'll keep my questions general.",
+  "help": "You could start like this:",
   "questions": [
     {
       "id": "what-job",
@@ -26,6 +27,9 @@
         "job": "Does the answer name a kind of job or work that the candidate would like?",
         "company": "Does the answer name a company or employer that the candidate is applying to?",
         "customers": "Would this kind of job normally mean talking with customers, visitors or passengers?"
+      },
+      "start": {
+        "job": "My job goal is …"
       }
     },
     {
@@ -45,6 +49,10 @@
       },
       "asked_in": {
         "strength": "strengths"
+      },
+      "start": {
+        "background": "The subjects I studied are …",
+        "strength": "One of my strengths is …"
       }
     },
     {
@@ -60,6 +68,9 @@
       },
       "ask_about": {
         "reason": "What do you like about this kind of work?"
+      },
+      "start": {
+        "reason": "This job is right for me because …"
       }
     },
     {
@@ -77,6 +88,10 @@
       "ask_about": {
         "work": "What is one kind of work you would like to do?",
         "reason": "What do you like about that work?"
+      },
+      "start": {
+        "work": "The right work for me is …",
+        "reason": "I like this work because …"
       }
     },
     {
@@ -94,6 +109,10 @@
       "ask_about": {
         "reason": "What do you like about this company?",
         "offer": "What would you like to learn here?"
+      },
+      "start": {
+        "reason": "What I like about your company is …",
+        "offer": "One thing for me to learn here is …"
       }
     },
     {
@@ -112,6 +131,10 @@
       "ask_about": {
         "fact": "What is one thing you know about our company?",
         "link": "What do you like about our company?"
+      },
+      "start": {
+        "fact": "One fact about your company is …",
+        "link": "What I like about it is …"
       }
     },
     {
@@ -130,6 +153,10 @@
       "ask_about": {
         "tasks": "What is one thing you would do in this job?",
         "fit": "Which part of this job would suit you?"
+      },
+      "start": {
+        "tasks": "One task in this job is …",
+        "fit": "The part that suits me is …"
       }
     },
     {
@@ -146,6 +173,10 @@
       "ask_about": {
         "strength": "What is one thing you are good at?",
         "example": "Can you tell me about a time when that helped you?"
+      },
+      "start": {
+        "strength": "One of my strengths is …",
+        "example": "This helped me when …"
       }
     },
     {
@@ -163,6 +194,10 @@
       "points": {
         "challenge": "Does the answer name a challenge, or politely keep it private?",
         "own_part": "Does the answer say what the candidate did about it, or what helped?"
+      },
+      "start": {
+        "challenge": "In school or college, what took effort was …",
+        "own_part": "What helped me was …"
       }
     },
     {
@@ -180,6 +215,10 @@
       "points": {
         "honest": "Does the answer name something that takes the candidate more effort, or politely keep it private?",
         "way": "Does the answer say how the candidate deals with it, or what helps?"
+      },
+      "start": {
+        "honest": "What takes me more effort is …",
+        "way": "What helps me is …"
       }
     },
     {
@@ -196,6 +235,10 @@
       "ask_about": {
         "learnt": "What is one thing you learnt?",
         "use": "How could you use that at work?"
+      },
+      "start": {
+        "learnt": "One thing I learnt is …",
+        "use": "At work, this is useful for …"
       }
     },
     {
@@ -212,6 +255,10 @@
       "ask_about": {
         "answer": "Would you be able to work in shifts?",
         "conditions": "Which hours would suit you?"
+      },
+      "start": {
+        "answer": "About working in shifts, my answer is …",
+        "conditions": "The hours that suit me are …"
       }
     },
     {
@@ -229,6 +276,10 @@
       "ask_about": {
         "answer": "Would you be able to work extra hours?",
         "conditions": "Which days would suit you?"
+      },
+      "start": {
+        "answer": "About working extra hours, my answer is …",
+        "conditions": "The days that suit me are …"
       }
     },
     {
@@ -246,6 +297,10 @@
       "ask_about": {
         "answer": "How do you feel about working with customers?",
         "example": "How would you talk to a customer?"
+      },
+      "start": {
+        "answer": "For me, working with customers is …",
+        "example": "My way of talking to a customer is …"
       }
     },
     {
@@ -263,6 +318,10 @@
       "ask_about": {
         "first_step": "What do you do first?",
         "example": "Who do you ask for help?"
+      },
+      "start": {
+        "first_step": "My first step is …",
+        "example": "The right person to ask for help is …"
       }
     },
     {
@@ -278,6 +337,9 @@
       },
       "ask_about": {
         "work": "What is one kind of work that is easy for you?"
+      },
+      "start": {
+        "work": "The work that is easy for me is …"
       }
     },
     {
@@ -293,6 +355,9 @@
       },
       "ask_about": {
         "activity": "What is one thing you like to do?"
+      },
+      "start": {
+        "activity": "My favourite thing to do in my free time is …"
       }
     },
     {
@@ -308,6 +373,10 @@
       "points": {
         "own_words": "Does the candidate say something about their disability or how they work, in as much detail as they choose, or politely keep it private?",
         "work": "Does the answer bring the talk to how they work, what helps them or what they do well?"
+      },
+      "start": {
+        "own_words": "One important thing about my way of working is …",
+        "work": "My work goes best when …"
       }
     },
     {
@@ -323,6 +392,10 @@
       "points": {
         "answer": "Does the answer name a device, software or method, or say that none is used, or politely keep it private?",
         "use": "Does the answer say how it helps at work, or that nothing is needed?"
+      },
+      "start": {
+        "answer": "A useful tool for me at work is …",
+        "use": "This helps me because …"
       }
     },
     {
@@ -338,6 +411,10 @@
       "points": {
         "can_do": "Does the answer say how the candidate does the work, or give an example of doing it?",
         "needs": "Does the answer name something that helps, say that nothing special is needed, or politely keep health private?"
+      },
+      "start": {
+        "can_do": "My way of doing this work is …",
+        "needs": "My favourite tools are …"
       }
     },
     {
@@ -353,6 +430,10 @@
       "points": {
         "answer": "Does the answer say how the candidate travels or would travel to work?",
         "needs": "Does the answer name something that makes the journey work, or say that nothing is needed?"
+      },
+      "start": {
+        "answer": "My way of coming to work is …",
+        "needs": "Travelling to work goes well when …"
       }
     },
     {
@@ -369,6 +450,10 @@
       "ask_about": {
         "request": "What would help you at work?",
         "reason": "How would that make the work easier?"
+      },
+      "start": {
+        "request": "What would help me at work is …",
+        "reason": "This would help because …"
       }
     },
     {
@@ -387,6 +472,11 @@
         "rules": "What would you tell the customer about the baggage rules?",
         "options": "What choices would you offer the customer?",
         "calm": "How would you speak to the customer?"
+      },
+      "start": {
+        "rules": "My words to the customer would be: …",
+        "options": "The choices for the customer are …",
+        "calm": "My way of talking to the customer would be …"
       }
     },
     {
@@ -405,6 +495,11 @@
         "calm": "How would you speak to the customer?",
         "find_out": "How would you find out what is happening?",
         "tell": "What would you tell the customer after that?"
+      },
+      "start": {
+        "calm": "My way of talking to the customer would be …",
+        "find_out": "The way to find out what is happening is …",
+        "tell": "My next words to the customer would be: …"
       }
     },
     {
@@ -423,6 +518,11 @@
         "example": "Can you tell me about one time you used this skill?",
         "own_part": "What did you do yourself?",
         "result": "What happened in the end?"
+      },
+      "start": {
+        "example": "One time when this skill helped me was …",
+        "own_part": "My own part in it was …",
+        "result": "In the end, …"
       }
     },
     {
@@ -441,6 +541,11 @@
         "first_step": "What would you do first?",
         "others": "Who would you tell?",
         "ending": "How would you check that it is solved?"
+      },
+      "start": {
+        "first_step": "My first step would be …",
+        "others": "The right person to tell is …",
+        "ending": "The way to check that it is solved is …"
       }
     },
     {
@@ -462,6 +567,11 @@
       },
       "asked_in": {
         "goal": "signed-why-want-job"
+      },
+      "start": {
+        "background": "The subjects I studied are …",
+        "strength": "One of my strengths is …",
+        "goal": "The right work for me is …"
       }
     },
     {
@@ -481,6 +591,10 @@
       },
       "asked_in": {
         "forward": "signed-after-last-job"
+      },
+      "start": {
+        "reason": "The reason for leaving my last job was …",
+        "forward": "My next goal is …"
       }
     },
     {
@@ -500,6 +614,10 @@
       },
       "asked_in": {
         "forward": "signed-why-want-job"
+      },
+      "start": {
+        "activity": "After my last job, my time went into …",
+        "forward": "The right work for me now is …"
       }
     },
     {
@@ -516,6 +634,10 @@
       "ask_about": {
         "reason": "Why do you want a job?",
         "fit": "What kind of work do you want?"
+      },
+      "start": {
+        "reason": "A job matters to me because …",
+        "fit": "The right work for me is …"
       }
     },
     {
@@ -532,6 +654,10 @@
       "ask_about": {
         "reason": "What do you like about this company?",
         "offer": "What would you like to do there?"
+      },
+      "start": {
+        "reason": "What I like about this company is …",
+        "offer": "One thing for me to do there is …"
       }
     },
     {
@@ -548,6 +674,10 @@
       "ask_about": {
         "amount": "What pay do you have in mind?",
         "reason": "Why is that amount right for you?"
+      },
+      "start": {
+        "amount": "The pay I have in mind is …",
+        "reason": "This is right for me because …"
       }
     },
     {
@@ -564,6 +694,10 @@
       "ask_about": {
         "answer": "Would you be able to work in shifts?",
         "conditions": "Which hours would suit you?"
+      },
+      "start": {
+        "answer": "About working in shifts, my answer is …",
+        "conditions": "The hours that suit me are …"
       }
     },
     {
@@ -580,6 +714,10 @@
       "ask_about": {
         "answer": "Would you be able to move for work?",
         "conditions": "What would you need in order to move?"
+      },
+      "start": {
+        "answer": "About moving for work, my answer is …",
+        "conditions": "To live in a new city, this would help me: …"
       }
     }
   ]
