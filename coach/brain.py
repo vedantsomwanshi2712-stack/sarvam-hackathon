@@ -380,7 +380,7 @@ def write_note(question_id, answer, points, language, easy):
         "quote: a few words copied exactly from their answer that worked best. "
         + ("add_next: one sentence with one clear thing to add, and why the interviewer wants to know it. Choose it only from what is not covered yet. "
            "try_saying: a better answer that they could give next time, as 'I', in two or three short sentences. Keep their good parts. For the missing "
-           "part, never make up an event, result or detail: leave a gap in square brackets for them to fill in, such as [what you did]. "
+           "part, never make up an event, result or detail: leave one gap in square brackets that says exactly which detail goes there, such as [name of the event] or [how many people came]. The sentence must read well once the gap is filled. "
            if missing else "add_next and try_saying: leave both empty, because nothing is missing. ")
         + language_rule(language, easy)
     )

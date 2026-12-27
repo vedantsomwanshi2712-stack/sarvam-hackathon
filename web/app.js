@@ -578,6 +578,7 @@ async function showNotes() {
         if (note.quote) card.append(element('h3', { textContent: t('Your words that worked') }), element('blockquote', {}, element('span', { textContent: `“${note.quote}”` })));
         card.append(...part('What came through', note.came_through));
         card.append(...part('One thing to add', note.add_next), ...part('You could say', note.try_saying));
+        if (/\[.+\]/.test(note.try_saying)) card.append(element('p', { className: 'hint', textContent: t('Fill the gap in brackets with your own details.') }));
       } else card.append(element('p', { textContent: t('There is no note for this answer.') }));
       if (again) {
         const heading = element('h3', { textContent: t('What is new this time') });

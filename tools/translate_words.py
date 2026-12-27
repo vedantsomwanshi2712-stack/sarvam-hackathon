@@ -60,6 +60,7 @@ HINTS = {
     "One thing to add": "a heading: one thing you could add to your answer",
     "What came through": "a heading: what the interviewer understood from your answer",
     "You could say": "a heading before an example sentence",
+    "Fill the gap in brackets with your own details.": "under an example sentence that has gaps in square brackets",
     "Large": "text size", "Normal": "ordinary size or speed", "Fast": "speaking speed",
     "Kiran is talking": "a status line; Kiran is the interviewer's name",
     "Finishing your words": "a status line: the app is still turning your last words into text",
