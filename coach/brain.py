@@ -182,7 +182,7 @@ def check(question_id, latest, earlier=""):
 
 
 FITS = {
-    "off_topic": "Is the follow-up about a different topic from the interviewer's question?",
+    "changed": "Does the follow-up ask for something different from what it was meant to ask?",
     "answered": "Has the candidate already told the interviewer what the follow-up asks for?",
     "complex": "Is the follow-up hard to understand: long, abstract, or asking for more than one thing?",
 }
@@ -202,14 +202,16 @@ def write_follow_up(question_id, answer, missing, language, easy, earlier=()):
         + ("This was an imagined situation, so ask what they would do, never what they did. " if q["kind"] == "job" else "")
         + language_rule(language, easy)
     )
-    prompt = f"Your question: {q['ask']}\nTheir answer: {answer}\nAsk them for this: {q.get('ask_about', {}).get(missing) or q['points'][missing]}"
+    wanted = q.get('ask_about', {}).get(missing) or q['points'][missing]
+    prompt = f"Your question: {q['ask']}\nTheir answer: {answer}\nAsk them this, changed only as much as it needs to follow on from their answer: {wanted}"
     said_before = "What the candidate said earlier:\n" + "\n".join(f"- {x[:400]}" for x in earlier) + "\n\n" if earlier else ""
     for _ in range(3):
         said = clean(think(prompt, system=system, effort="none", temperature=0.4, max_tokens=80))
-        if sum(said.count(mark) for mark in "?\uff1f\u061f") != 1 or len(said.split()) > (14 if easy else 20):
+        one_question = sum(said.count(mark) for mark in "?\uff1f\u061f") == 1 and not re.search(r"[.!\u0964]\s", said)  # nothing said before it
+        if not one_question or len(said.split()) > (14 if easy else 20):
             continue
         fair = checks.submit(is_respectful, said)
-        fits = decide(f"{said_before}Interviewer's question: {q['ask']}\nCandidate's answer: {answer}\nInterviewer's follow-up: {said}",
+        fits = decide(f"{said_before}Interviewer's question: {q['ask']}\nCandidate's answer: {answer}\nWhat the follow-up was meant to ask: {wanted}\nInterviewer's follow-up: {said}",
                       {k: {"type": "noul", "instructions": v} for k, v in FITS.items()})
         if fair.result() and all(fits[k].noul < 0.5 for k in FITS):
             return said

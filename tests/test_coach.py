@@ -219,6 +219,13 @@ class QuestionsThatMakeSense(unittest.TestCase):
         self.assertEqual(interview.coming, {})
         self.assertTrue(all(brain.QUESTIONS[q]["kind"] != "job" for q in interview.order))
 
+    def test_every_gap_has_a_follow_up_written_as_a_full_question(self):
+        for q in brain.QUESTIONS.values():
+            if q["id"] != "what-job":
+                self.assertEqual(set(q["ask_about"]), set(q["points"]), q["id"])
+                for ask in q["ask_about"].values():
+                    self.assertTrue(ask.endswith("?") and ask.count("?") == 1, ask)
+
     def test_nobody_is_asked_about_salary(self):
         self.assertNotIn("salary-expectation", brain.QUESTIONS)
 
