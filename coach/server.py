@@ -246,10 +246,13 @@ def forget(interview_id: str):
 
 @app.middleware("http")
 async def remember_big_files(request, call_next):
-    """The character and the 3D library rarely change, so a phone downloads them once a day at most."""
+    """The character and the 3D library rarely change, so a phone downloads them once a day at most.
+    Everything else is checked with the server on each visit. Without that, a browser can mix an old page with a new one after an update."""
     reply = await call_next(request)
     if request.url.path.startswith(("/vendor/", "/fonts/anek-", "/fonts/names-", "/fonts/display-", "/fonts/bignames-", "/hello/", "/sample/", "/try/", "/character/character.glb")) and reply.status_code == 200:
         reply.headers["Cache-Control"] = "public, max-age=86400"
+    else:
+        reply.headers.setdefault("Cache-Control", "no-cache")  # an unchanged file is not downloaded again
     return reply
 
 
