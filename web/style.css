@@ -460,6 +460,9 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
 @media (max-width: 800px) and (min-height: 700px) {
   body:not([data-screen=home]) #stage { height: 24dvh; position: sticky; top: 0; z-index: 2; }
   html:has([data-screen=setup], [data-screen=interview]) { scroll-padding-top: 26dvh; }
+  /* hands and face must be big enough to read */
+  body:has(#interview.signed:not([hidden])) #stage { height: 42dvh; }
+  html:has(#interview.signed:not([hidden])) { scroll-padding-top: 44dvh; }
   .large #stage { position: static; }
   html:has(.large) { scroll-padding-top: 0; }
   html:has([data-screen=home]) { scroll-padding: 0; }

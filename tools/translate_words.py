@@ -88,6 +88,7 @@ HINTS = {
     "Fill the gap in brackets with your own details.": "under an example sentence that has gaps in square brackets",
     "Large": "text size", "Normal": "ordinary size or speed", "Fast": "speaking speed",
     "Kiran is talking": "a status line; Kiran is the interviewer's name",
+    "Kiran is signing": "a status line; Kiran, a woman, is speaking in sign language with her hands, not writing a signature",
     "Finishing your words": "a status line: the app is still turning your last words into text",
     "Writing your notes": "a status line: the app is now writing feedback notes for you",
     "Listening. Pauses are fine.": "a status line: the app is listening to you, and you may pause",
