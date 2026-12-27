@@ -17,7 +17,8 @@ class TheSigningPages(unittest.TestCase):
         site = TestClient(server.app)
         for shown, status in (("", 404), ("1", 200)):
             with patch.dict("os.environ", {"SHOW_UNCHECKED_SIGNS": shown}):
-                for page in ("/signing/", "/signing/index.html", "/signing/check.html", "/signing/words.html"):
+                for page in ("/signing/", "/signing/index.html", "/signing/check.html", "/signing/words.html",
+                             "http://testserver//signing/check.html", "/fonts/%2e%2e/signing/check.html", "/signing//check.html"):
                     self.assertEqual(site.get(page).status_code, status, page)
                 self.assertEqual(site.get("/signing/motion.js").status_code, 200)
 
