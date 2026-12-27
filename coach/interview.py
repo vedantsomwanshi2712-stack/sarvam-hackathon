@@ -296,17 +296,18 @@ class Interview:
 
     def in_english(self, q):
         """The example answer from a note, or their own answer when nothing was missing, in English. Many real interviews in India are in English."""
-        note = self.written.get(q, {}).get("note")
-        if not note:
+        item = self.written.get(q)
+        if not item or not self.answers[q]:
             return None
-        if "english" not in note:
-            text = brain.example_in_english(note["try_saying"] or self.answers[q][:1500], self.easy)
+        if "english" not in item:
+            better = item["note"]["try_saying"] if item["note"] else ""
+            text = brain.example_in_english(better or self.answers[q][:1500], self.easy)
             if not text:
                 return None
             line = self.say(text.replace("[", "").replace("]", ""))["line"]
             self.english_lines.add(line)
-            note["english"] = {"text": text, "line": line}
-        return note["english"]
+            item["english"] = {"text": text, "line": line}
+        return item["english"]
 
     def start_overall(self):
         """Feedback on the interview as a whole, written again only when an answer has changed."""

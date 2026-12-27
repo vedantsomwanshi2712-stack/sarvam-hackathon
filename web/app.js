@@ -738,10 +738,10 @@ function practiseNext({ id, question, note, again }, live) {
 }
 
 /** The example answer in English too, or their own answer when nothing was missing, for people who practise in their own language and have an interview in English. */
-function inEnglish(question, note, live) {
+function inEnglish(item, live) {
   const words = element('div', { className: 'english', role: 'status' });
-  const write = () => words.replaceChildren(element('h3', { textContent: t('In English') }), element('p', { textContent: note.english.text, lang: 'en' }));
-  if (note.english) write();
+  const write = () => words.replaceChildren(element('h3', { textContent: t('In English') }), element('p', { textContent: item.english.text, lang: 'en' }));
+  if (item.english) write();
   if (!live) return [words];
   const failed = element('p', { className: 'error', role: 'alert' });
   const button = element('button', { type: 'button', className: 'say', textContent: t('Say it in English'), onclick: async () => {
@@ -750,9 +750,9 @@ function inEnglish(question, note, live) {
     failed.textContent = '';
     button.ariaDisabled = true;
     try {
-      note.english ??= await post(`api/interviews/${talk.id}/english`, { question });
+      item.english ??= await post(`api/interviews/${talk.id}/english`, { question: item.id });
       write();
-      play(await fetchVoice(note.english.line));
+      play(await fetchVoice(item.english.line));
     } catch (e) { failed.textContent = t(e.message); }
     button.ariaDisabled = false;
   } });
@@ -764,7 +764,8 @@ function layOut({ notes, overall, request, next }, code, live = true) {
   let latest; // the note for the question that was just practised again
   $('notes-list').lang = spoken(code);
   const part = (title, text) => (text ? [element('h3', { textContent: t(title) }), element('p', { textContent: text })] : []);
-  $('notes-list').replaceChildren(...notes.filter((n) => n.answer).map(({ id: topic, question, kind, answer, note, line, again }) => {
+  $('notes-list').replaceChildren(...notes.filter((n) => n.answer).map((item) => {
+    const { id: topic, question, kind, answer, note, line, again } = item;
     const card = element('div', { className: 'said' }), asked = element('div');
     if (kind === 'hard') asked.append(element('p', { className: 'tag', textContent: t('Hard moment') }));
     asked.append(element('h2', { textContent: question }));
@@ -772,9 +773,9 @@ function layOut({ notes, overall, request, next }, code, live = true) {
       if (note.quote) card.append(element('h3', { textContent: t('Your words that worked') }), element('blockquote', {}, element('span', { textContent: `“${note.quote}”` })));
       card.append(...part('What came through', note.came_through));
       card.append(...part('One thing to add', note.add_next), ...part('You could say', note.try_saying));
-      if (code !== 'en-IN') card.append(...inEnglish(topic, note, live));
       if (/\[.+\]/.test(note.try_saying)) card.append(element('p', { className: 'hint', textContent: t('Fill the gap in brackets with your own details.') }));
     } else card.append(element('p', { textContent: t('There is no note for this answer.') }));
+    if (code !== 'en-IN') card.append(...inEnglish(item, live));
     if (again) {
       const heading = element('h3', { textContent: t('What is new this time') });
       const box = element('div', { className: 'again' });

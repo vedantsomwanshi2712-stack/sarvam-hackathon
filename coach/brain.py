@@ -223,7 +223,7 @@ def example_in_english(text, easy):
     system = (
         "A job seeker in India wants to say this interview answer in English. Translate it into simple, natural spoken English, in the first person. "
         "Keep the same meaning and add nothing. "
-        + ("Where words are inside [square brackets], keep the brackets and translate the words inside. " if "[" in text else "")
+        + ("The [square brackets] are gaps to fill in. Keep each pair of brackets, with English words inside: [नाम] becomes [name], and [ஒரு நிகழ்வு] becomes [an event]. Every word must be English. " if "[" in text else "")
         + "Return only the English. " + language_rule("en-IN", easy)
     )
     for _ in range(3):
@@ -407,8 +407,8 @@ def write_note(question_id, answer, points, language, easy):
         f"Question: {q['ask']}\nTheir answer: {answer}\n"
         f"Not covered yet: {' / '.join(missing) if missing else 'nothing is missing'}"
     )
-    for _ in range(3):
-        note = think_as_json(prompt, system, "medium", came_through="", quote="", add_next="", try_saying="")
+    for effort in ("medium", "none", "none"):  # now and then reasoning takes 15 seconds and gives nothing, so a second try answers at once
+        note = think_as_json(prompt, system, effort, came_through="", quote="", add_next="", try_saying="")
         if not note:
             continue
         if not missing:
@@ -448,8 +448,8 @@ def write_overall(answers, job, language, easy):
     prompt = (f"The job they want: {job}\n\n" if job else "") + told
     said = "\n".join(a[:1500] for _, a, _ in answers)
 
-    def attempt():
-        made = think_as_json(prompt, system, "high", summary="", went_well=[], work_on=[])
+    def attempt(effort):
+        made = think_as_json(prompt, system, effort, summary="", went_well=[], work_on=[])
         if not made:
             return None
         if not gaps:
@@ -458,9 +458,9 @@ def write_overall(answers, job, language, easy):
         good = made["summary"] and feedback_is_good(said, " ".join([made["summary"], *made["went_well"], *made["work_on"]]))
         return made if good else None
 
-    # Two at the same time, and the first good one wins, because reasoning now and then takes too long.
-    for _ in range(2):
-        for done in as_completed([tries.submit(attempt) for _ in range(2)]):
+    # Two at the same time, and the first good one wins, because reasoning now and then takes too long. After that, answers without it.
+    for effort in ("high", "none"):
+        for done in as_completed([tries.submit(attempt, effort) for _ in range(2)]):
             if not done.exception() and done.result():
                 return done.result()
     return None
