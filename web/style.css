@@ -289,6 +289,10 @@ body:not([data-screen=home]) #display { display: none; } /* the start has its ow
 @keyframes settle { from { transform: rotate(-9deg) translateY(90px); } }
 @keyframes mark { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
 @keyframes slide { from { transform: translateX(var(--from)); } }
+/* a pond to play with (see pond.js). It is all movement, so calm mode takes it away */
+#pond { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 20px; background: #2d6f73; cursor: pointer; touch-action: pan-y; }
+#pond-keys { margin: 12px 0 0; }
+.calm #play { display: none; }
 #how, #questions { scroll-margin-top: 4vh; }
 #questions h2 { margin-bottom: 20px; }
 #questions details { margin: 0 0 10px; border-radius: 20px; background: rgb(255 253 248 / .93); }
@@ -479,6 +483,7 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
   #ending button { background: #fff; border-color: #fff; color: var(--night); }
   #try-scene { padding: 16px; }
   .art { padding: 24px 16px; }
+  #pond { aspect-ratio: 1; }
   #sample-words li { font-size: 1.1em; }
   #bar nav { display: none; }
   #display summary { padding: 8px 12px; background: rgb(255 255 255 / .55); }
@@ -526,10 +531,12 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
   #ways button[aria-pressed=true] { outline: 3px solid Highlight; }
   #try-scene, .room > section { border: 1px solid; }
   .story > .panel, .story > *, .tongues, #sample-words li:not([data-pause]) { border: 1px solid; }
+  #pond { border: 1px solid; }
   #sample-line { forced-color-adjust: none; background: var(--night); }
   button.main { border-width: 3px; }
   .note blockquote span { border-bottom: 3px solid; }
 }
+@media (prefers-reduced-motion: reduce) { #play { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 .calm *, .calm ::before, .calm ::after { animation: none !important; transition: none !important; }
 /* the room: Kiran's wall fills the screen, and the page is a sheet of paper on it */

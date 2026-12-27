@@ -1,6 +1,8 @@
 {
   "_checked_by_native_speaker": false,
-  "_doubtful": {},
+  "_doubtful": {
+    "Something to fiddle with": 0.53
+  },
   "words": {
     "Practise this next": "അടുത്തത് പരിശീലിക്കുക",
     "Practise it now": "ഇപ്പോൾ പരിശീലിക്കുക",
@@ -198,6 +200,10 @@
     "Stuck? I help you begin": "കുടുങ്ങിയോ? തുടങ്ങാൻ ഞാൻ നിങ്ങളെ സഹായിക്കാം",
     "I ask the question more simply, and offer a few first words. The rest of the answer is yours.": "ഞാൻ ചോദ്യം കുറച്ചുകൂടി ലളിതമായി ചോദിക്കാം, തുടങ്ങാൻ ചില വാക്കുകൾ നൽകാം. ബാക്കി ഉത്തരം നിങ്ങളുടേതാണ്.",
     "Practise in the language you think in. Afterwards, you can hear your answer in English.": "നിങ്ങൾ ചിന്തിക്കുന്ന ഭാഷയിൽ തന്നെ പരിശീലിക്കുക. അതിനുശേഷം, നിങ്ങളുടെ ഉത്തരം ഇംഗ്ലീഷിൽ കേൾക്കാൻ കഴിയും.",
+    "Something to fiddle with": "വിരലുകൾ കൊണ്ട് കളിക്കാനുള്ള എന്തെങ്കിലും",
+    "Move across the water. Press to drop a pebble.": "വെള്ളത്തിലൂടെ നീങ്ങുക. ഒരു കല്ല് ഇടാൻ അമർത്തുക.",
+    "This is a moving picture of water. It makes no sound.": "ഇത് വെള്ളത്തിന്റെ അനങ്ങുന്ന ചിത്രമാണ്. ഇതിൽ ശബ്ദമില്ല.",
+    "On a keyboard, use the arrow keys and Space.": "കീബോർഡിൽ, ആരോ കീകളും സ്പേസും ഉപയോഗിക്കുക.",
     "No special setup": "പ്രത്യേക സെറ്റപ്പൊന്നുമില്ല",
     "Voice and captions together.": "വോയ്‌സും അടിക്കുറിപ്പുകളും ഒരുമിച്ച്.",
     "Deaf or hard of hearing": "ബധിരർ അല്ലെങ്കിൽ കേൾവി കുറഞ്ഞവർ",
