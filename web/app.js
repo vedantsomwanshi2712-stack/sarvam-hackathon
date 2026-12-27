@@ -213,7 +213,7 @@ $('name').oninput = () => face?.name(personName()); // the card on Kiran's desk 
 function bringKiran() {
   if (face) return;
   face = { mood() {}, talk() {}, nod() {}, wave() {}, lookAt() {}, evening() {}, rest() {}, shot() {}, name() {}, day() {}, async sign() {}, stopSigning() {} }; // everything works even if 3D does not
-  faceReady = import('./face.js').then((m) => m.showFace($('stage'), settings.calm, $('panel')))
+  faceReady = import('./face.js').then((m) => m.showFace($('stage'), settings.calm, $('panel'), () => document.body.classList.add('solid')))
     .then((f) => {
       face = f;
       face.calm(settings.calm);
@@ -318,17 +318,17 @@ new ResizeObserver(([{ target }]) => {
   if (!$('home').hidden) target.classList.toggle('sheet', end > innerHeight * 0.79);
 }).observe(document.querySelector('#hero .words'));
 
-/** On the home page, the paper slides over Kiran's room and away again at the end, where it is evening. */
+/** On the home page, it is evening in Kiran's room at the end. */
 function watchRoom() {
   const home = !$('home').hidden, wide = innerWidth > 800;
-  const paper = document.querySelector('.story').getBoundingClientRect();
-  const evening = home && wide && paper.bottom < innerHeight * 0.7;
+  const end = document.querySelector('.story').getBoundingClientRect().bottom;
+  const evening = home && wide && end < innerHeight * 0.7;
   if (evening !== document.body.classList.contains('evening')) {
     document.body.classList.toggle('evening', evening);
     face?.evening(evening);
     face?.shot(evening ? 'evening' : document.body.dataset.screen);
   }
-  face?.rest(home && (wide ? paper.top <= 0 && paper.bottom >= innerHeight : $('stage').getBoundingClientRect().bottom < 0));
+  face?.rest(home && !wide && scrollY > innerHeight * 0.5); // on a phone the glass is over Kiran from here on
 }
 addEventListener('scroll', watchRoom, { passive: true });
 addEventListener('resize', watchRoom);
