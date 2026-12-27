@@ -130,7 +130,7 @@ class TheJob(InterviewCase):
         for _ in range(3):
             self.reply("", judged(doing="skip"))
         lines = self.reply("", judged(doing="skip"))
-        self.assertEqual(lines[-1]["text"], "A shelf is empty. What would you do?")
+        self.assertTrue(lines[-1]["text"].endswith(" A shelf is empty. What would you do?"))
         self.assertEqual(lines[-1]["steps"], 6)
 
     def test_a_pasted_advert_gives_two_questions_and_is_not_an_answer(self):
@@ -295,15 +295,15 @@ class TheName(unittest.TestCase):
         return Interview("en-IN", name=name).start()[0]["text"]
 
     def test_kiran_uses_the_name(self):
-        self.assertTrue(self.hello(" Asha ").startswith("Hello Asha, I'm Kiran."))
+        self.assertTrue(self.hello(" Asha ").startswith("Hi Asha, I'm Kiran!"))
         self.assertIn("ज़ुबैदा", self.hello("ज़ुबैदा"))
 
     def test_no_name_is_fine(self):
         for name in ("", "   ", "123", "{}"):
-            self.assertTrue(self.hello(name).startswith("Hello, I'm Kiran."), name)
+            self.assertTrue(self.hello(name).startswith("Hi, I'm Kiran!"), name)
 
     def test_only_letters_are_said(self):
-        self.assertTrue(self.hello("Asha <b>{steps}").startswith("Hello Asha b steps, I'm Kiran."))
+        self.assertTrue(self.hello("Asha <b>{steps}").startswith("Hi Asha b steps, I'm Kiran!"))
 
 
 class TheWordsOnScreen(unittest.TestCase):

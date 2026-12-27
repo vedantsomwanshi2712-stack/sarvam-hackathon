@@ -65,6 +65,7 @@ def speak_bytes(text, language, speaker, pace=1.0):
         pace=pace,
         enable_preprocessing=True,
         output_audio_codec="mp3",
+        speech_sample_rate=48000,  # the usual 22050 sounds dull
         request_options=RETRY,
     )
     return base64.b64decode(reply.audios[0])
