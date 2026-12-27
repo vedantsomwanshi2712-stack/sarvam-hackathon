@@ -49,6 +49,29 @@ Most voice bots decide you have finished when you go quiet. That cuts off people
 
 The notes follow the same idea. They are only about what you said. Prism checks each note, and one that judges how you speak is never shown.
 
+## Under the hood
+
+What happens after each answer:
+
+```mermaid
+flowchart TB
+    A[Microphone] -->|clips cut at pauses| B[Saaras<br/>speech to text]
+    B --> C[Prism<br/>what did the answer cover?]
+    T[Typed answer] --> C
+    C --> D{Python<br/>what happens next?}
+    D -->|something is missing| E[Sarvam 105B<br/>asks one question]
+    E --> F[Prism<br/>fair, clear, not yet answered?]
+    F -->|no: up to 3 tries| E
+    F -->|yes| G[Bulbul<br/>speaks it]
+    D -->|covered| G
+```
+
+- **A pause only cuts the audio.** [`web/ears.js`](web/ears.js) closes a clip after 0.9 seconds of quiet and keeps listening. Silence is not sent, so long pauses cost nothing.
+- **Code decides, not a model.** Prism gives a probability for each point an answer should cover. [`coach/interview.py`](coach/interview.py) uses those to follow up, repeat, skip or move on.
+- **Every follow-up is checked before it is spoken.** Prism looks for pity, medical questions, remarks about speech and anything already answered. If three tries fail, Kiran moves on.
+- **Notes are written during the interview.** They are prepared in the background after each answer, so there is less to wait for at the end.
+- **The key stays on the server.** The browser talks only to [`coach/server.py`](coach/server.py), which also limits spending per day and per interview.
+
 ## Sarvam products used
 
 | Product | Model | Used for |
