@@ -39,6 +39,7 @@ class Interview:
         self.answers = {q: "" for q in self.order}
         self.points = {q: {} for q in self.order}
         self.lines = []  # everything the interviewer has said, so only these can be spoken
+        self.asks = {}  # line number -> (the question alone, its language), to show it in a second language
         self.english_lines = set()  # the ones in English, when the interview is in another language
         self.finished = False
         self.trying = None  # the question being practised again from the notes
@@ -71,13 +72,19 @@ class Interview:
             return "what-job"
         return self.trying or self.order[self.at]
 
-    def say(self, text, question=None):
-        """question is set when the line is a scripted question, so a signed clip can stand in for it."""
+    def say(self, text, question=None, asks=None):
+        """question is set when the line is a scripted question, so a signed clip can stand in for it.
+
+        asks is the question inside the line and its language. It has no name or thanks in it.
+        """
         self.lines.append(text)
+        if asks:
+            self.asks[len(self.lines) - 1] = asks
         return {
             "line": len(self.lines) - 1,
             "text": text,
             "question": question,
+            "asks": bool(asks),
             "clip": brain.QUESTIONS[question].get("clip") if question else None,
             "step": 0 if self.asking_job else 1 if self.trying else self.at + 1,
             "steps": 1 if self.trying else len(self.order),
@@ -103,14 +110,28 @@ class Interview:
     def _ask(self):
         return brain.question_text(self.own.get(self.question, self.question), self.language, self.easy)
 
+    def _original(self, easy=None):
+        """The question as it was written, and in which language."""
+        q = brain.as_question(self.own.get(self.question, self.question))
+        if q.get("written"):
+            return q["ask"], self.language
+        return q["easy" if self.easy or easy else "ask"], "en-IN"
+
+    def in_second_language(self, line, language):
+        """The question in one of Kiran's lines, in another language. None when the line asks nothing."""
+        if line not in self.asks:
+            return None
+        text, source = self.asks[line]
+        return {"text": brain.in_second_language(text, source, language), "translated": language != source}
+
     def _ask_after(self, lead):
         """The next question, after a few words such as "Okay, thanks.". One line, so the voice says them in one breath."""
         q, words = self.question, self._ask()
         if brain.QUESTIONS[q].get("clip") in brain.signed_clips():  # a signed clip shows the question and nothing else
-            return [self.say(lead), self.say(words, q)]
+            return [self.say(lead), self.say(words, q, self._original())]
         if self.language == "en-IN" and self.at % 2 == 0 and words.split()[0] in ("What", "Why", "How", "If", "Are", "Can", "Do"):
             words = f"So, {words[0].lower()}{words[1:]}"
-        return [self.say(f"{lead} {words}", q)]
+        return [self.say(f"{lead} {words}", q, self._original())]
 
     def help(self):
         """For someone who is stuck: the question in simpler words, and ways to start an answer.
@@ -135,14 +156,14 @@ class Interview:
         hello = [self._fixed("greeting_named").replace("{name}", self.name) if self.name else self._fixed("greeting")]
         if self.practice == "hard":
             hello.append(self._fixed("hard_greeting"))
-        return [self.say(text) for text in hello] + [self.say(self._ask(), self.question)]
+        return [self.say(text) for text in hello] + [self.say(self._ask(), self.question, self._original())]
 
     def try_again(self, question_id):
         """Practise one question again after reading the notes."""
         self.trying = question_id
         self.finished = False
         self.follow_ups = []
-        return [self.say(self._ask(), question_id)]
+        return [self.say(self._ask(), question_id, self._original())]
 
     def _job_answer(self, text):
         """Kiran asked which job. Any answer is fine, and no answer is fine too."""
@@ -153,7 +174,7 @@ class Interview:
         if pause := self._pause(result):
             return pause
         if result["doing"] == "repeat":
-            return [self.say(brain.question_text("what-job", self.language, True), "what-job")]
+            return [self.say(brain.question_text("what-job", self.language, True), "what-job", self._original(easy=True))]
         if result["doing"] == "stop":
             self.asking_job = False
             return self._finish()
@@ -200,7 +221,7 @@ class Interview:
         if pause := self._pause(result):
             return pause
         if result["doing"] == "repeat":
-            return [self.say(brain.question_text(asked, self.language, True), q)]
+            return [self.say(brain.question_text(asked, self.language, True), q, self._original(easy=True))]
         if result["doing"] == "answer":
             self.tries[q] = (text, result["points"])
         self.finished = True
@@ -223,7 +244,9 @@ class Interview:
         doing = result["doing"]
         if doing == "repeat":
             simpler = brain.question_text(asked, self.language, True)
-            return [self.say(self.follow_ups[-1] if self.follow_ups else simpler, None if self.follow_ups else q)]
+            if self.follow_ups:
+                return [self.say(self.follow_ups[-1], asks=(self.follow_ups[-1], self.language))]
+            return [self.say(simpler, q, self._original(easy=True))]
         if doing == "stop":
             return self._finish()
         if doing == "skip":
@@ -243,7 +266,7 @@ class Interview:
         if words:
             self.follow_ups.append(words)
             self.asking = missing
-            return [self.say(words)]
+            return [self.say(words, asks=(words, self.language))]
         return self._move_on(self._fixed(("thanks", "thanks_2", "thanks_3")[self.at % 3]))
 
     def _move_on(self, lead):

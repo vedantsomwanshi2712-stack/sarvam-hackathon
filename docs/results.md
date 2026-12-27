@@ -10,6 +10,7 @@ All of this ran on 27 December 2026 against the real Sarvam models. You can run 
 | Do English work words survive listening, inside 10 Indian languages? | 35 of 40 words, up from 0 of 40 |
 | Does "my answer is complete" end the turn in each language? | 11 of 11 |
 | Does each language work from listening to notes? | 11 of 11 |
+| Does a question keep its meaning in a second language? | 5 of the 12 extra languages we tried were good enough |
 | Do the screens pass the automatic accessibility check? | 0 failures on 7 screens |
 
 ## Prism: what is the person doing, and is Kiran fair?
@@ -49,6 +50,32 @@ We also tried giving Saaras a list of words to expect, such as names of screen r
 `python -m tests.check_languages`
 
 In each language, Bulbul reads out an answer, Saaras writes it down, Sarvam 105B asks a follow-up and writes a note, and Prism checks both. All 11 passed. Writing and checking a follow-up took 0.8 to 1.3 seconds.
+
+## Sarvam Translate: which languages are good enough?
+
+`python -m tests.check_translate`
+
+Kiran speaks 11 languages. Sarvam Translate knows more, so a question can also be shown in a language that Kiran does not speak. To choose them, we translated 39 questions into each language and back into English, and Prism scored from 0 to 1 whether the two still ask the same thing.
+
+| Language | Average | Questions that scored under 0.5 | In the app |
+|---|---|---|---|
+| Nepali | 0.86 | 1 of 39 | Yes |
+| Urdu | 0.85 | 4 of 39 | Yes |
+| Assamese | 0.82 | 6 of 39 | Yes |
+| Konkani | 0.81 | 6 of 39 | Yes |
+| Maithili | 0.79 | 6 of 39 | Yes |
+| Dogri | 0.73 | 9 of 39 | No |
+| Kashmiri | 0.73 | 9 of 39 | No |
+| Manipuri | 0.73 | 9 of 39 | No |
+
+In a first, smaller test of 8 questions, Sindhi (0.62) and Sanskrit (0.69) did worse still. Bodo and Santali lost the meaning of longer sentences, so they are out too.
+
+A low score can come from the way back as well as the way there, so the scores compare languages and do not prove that a translation is right. The app says "Translated by computer, so it may have mistakes" under each one.
+
+Two more things we found:
+
+- **Casual or polite "you".** "What are you good at?" came out in Urdu with "تم", which is too casual for an interview. With "Thank you, sir." in front, the same question uses the polite "آپ". The app adds that sentence and cuts it off again.
+- **Translate against Sarvam 105B.** For "Say it in English" we compared both on 13 answers in 10 languages. 105B was as good or better, and faster: 0.6 to 0.8 seconds, against 0.8 to 0.9 seconds. Translate once wrote "If you write me down". So 105B kept that job.
 
 ## Accessibility of the screens
 

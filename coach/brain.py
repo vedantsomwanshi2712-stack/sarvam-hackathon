@@ -18,7 +18,7 @@ from difflib import SequenceMatcher
 from functools import lru_cache
 from pathlib import Path
 
-from sarvam_client import decide, think
+from sarvam_client import decide, think, translate
 
 CONTENT = Path(__file__).resolve().parents[1] / "content"
 
@@ -34,6 +34,7 @@ def load(name):
 
 SCRIPT = load("interview.json")
 LANGUAGES = load("languages.json")
+SECOND_LANGUAGES = load("second-languages.json")  # to read a question in, as well as the ones above
 SETUPS = load("setups.json")
 WORDS = {
     code: load(f"words/{code}.json").get("words", {})
@@ -108,6 +109,21 @@ def in_language(text, language, easy=False):
         max_tokens=400,
     )
     return clean(said) or text
+
+
+@lru_cache(maxsize=2000)
+def in_second_language(text, source, target):
+    """A question in one more language, to read under Kiran's words. Sarvam Translate does it, unless the app already has it."""
+    if source == target:
+        return text
+    if source == "en-IN" and text in WORDS.get(target, {}):
+        return WORDS[target][text]
+    if source == "en-IN":
+        # English has one "you". A polite sentence in front makes the translation use the respectful one, and is then cut off.
+        thanks, end, question = re.match(r"([^।۔.]*)([।۔.]?)(.*)", translate(f"Thank you, sir. {text}", source, target), re.S).groups()
+        if end and question.strip() and len(thanks) < 40:
+            return question.strip()
+    return translate(text, source, target).strip()
 
 
 def question_text(question_id, language, easy):

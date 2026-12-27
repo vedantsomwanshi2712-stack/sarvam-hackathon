@@ -1,7 +1,8 @@
 {
   "_checked_by_native_speaker": false,
   "_doubtful": {
-    "Something to fiddle with": 0.53
+    "Something to fiddle with": 0.53,
+    "Also show in": 0.45
   },
   "words": {
     "Practise this next": "അടുത്തത് പരിശീലിക്കുക",
@@ -204,6 +205,10 @@
     "Move across the water. Press to drop a pebble.": "വെള്ളത്തിലൂടെ നീങ്ങുക. ഒരു കല്ല് ഇടാൻ അമർത്തുക.",
     "This is a moving picture of water. It makes no sound.": "ഇത് വെള്ളത്തിന്റെ അനങ്ങുന്ന ചിത്രമാണ്. ഇതിൽ ശബ്ദമില്ല.",
     "On a keyboard, use the arrow keys and Space.": "കീബോർഡിൽ, ആരോ കീകളും സ്പേസും ഉപയോഗിക്കുക.",
+    "Also show in": "കൂടാതെ കാണിക്കുക",
+    "No other language": "മറ്റൊരു ഭാഷയുമില്ല",
+    "Translated by computer, so it may have mistakes": "കമ്പ്യൂട്ടർ വിവർത്തനം ചെയ്തത്, അതിനാൽ തെറ്റുകൾ ഉണ്ടായേക്കാം",
+    "This question could not be translated.": "ഈ ചോദ്യം വിവർത്തനം ചെയ്യാൻ കഴിഞ്ഞില്ല.",
     "No special setup": "പ്രത്യേക സെറ്റപ്പൊന്നുമില്ല",
     "Voice and captions together.": "വോയ്‌സും അടിക്കുറിപ്പുകളും ഒരുമിച്ച്.",
     "Deaf or hard of hearing": "ബധിരർ അല്ലെങ്കിൽ കേൾവി കുറഞ്ഞവർ",

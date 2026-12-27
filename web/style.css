@@ -403,6 +403,13 @@ button.switch { display: inline-flex; align-items: center; gap: 10px; text-decor
   background: linear-gradient(var(--hair) 0 0) 0 0 / 92% 12px, linear-gradient(var(--hair) 0 0) 0 48px / 78% 12px, linear-gradient(var(--hair) 0 0) 0 96px / 86% 12px, linear-gradient(var(--hair) 0 0) 0 144px / 40% 12px; background-repeat: no-repeat; }
 @keyframes write { from { clip-path: inset(0 0 100% 0); } 80%, to { clip-path: inset(0); } }
 .pace select { min-height: 44px; }
+#also-in { max-width: 12em; }
+
+/* the question in a second language, under Kiran's words */
+#also { margin: -6px 0 20px; padding-inline-start: 14px; border-inline-start: 3px solid var(--line); }
+#also p { margin: 0; font-size: 1.25em; line-height: 1.5; }
+#also[dir=rtl] p { font-size: 1.4em; line-height: 1.8; }
+#also small { color: var(--soft); }
 
 #care { background: var(--card); border: 3px solid var(--main); border-radius: 14px; padding: 24px; margin: 0 0 32px; }
 #care ul { margin: 0 0 16px; padding: 0; list-style: none; }
