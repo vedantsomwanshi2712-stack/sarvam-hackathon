@@ -165,6 +165,12 @@ class InEnglish(InterviewCase):
             with patch.object(brain, "translate", return_value=said):
                 self.assertEqual(brain.in_second_language(f"What? {said}", "en-IN", "ur-IN"), shown)
 
+    def test_a_polite_sentence_goes_first_in_every_language(self):
+        for code, language in brain.LANGUAGES.items():
+            with patch.object(brain, "translate", return_value="شکریہ، جناب۔ آپ؟") as translate:
+                self.assertEqual(brain.in_second_language("A follow-up?", code, "ur-IN"), "آپ؟")
+            self.assertEqual(translate.call_args.args[0], f"{language['polite']} A follow-up?")
+
     def test_an_answer_without_a_note_can_still_be_said_in_english(self):
         self.interview.answers["introduce-yourself"] = "पैकिंग का काम।"
         self.interview.written["introduce-yourself"] = {"note": None}

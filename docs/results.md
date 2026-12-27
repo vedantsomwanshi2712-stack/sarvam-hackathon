@@ -74,7 +74,7 @@ A low score can come from the way back as well as the way there, so the scores c
 
 Two more things we found:
 
-- **Casual or polite "you".** "What are you good at?" came out in Urdu with "تم", which is too casual for an interview. With "Thank you, sir." in front, the same question uses the polite "آپ". The app adds that sentence and cuts it off again.
+- **Casual or polite "you".** "What are you good at?" came out in Urdu with "تم", which is too casual for an interview. With "Thank you, sir." in front, the same question uses the polite "آپ". The app adds that sentence and cuts it off again. It has to be there in whichever language Kiran is speaking: over 198 short questions from all 11 languages into Urdu, Assamese and Konkani, the casual "you" fell from 101 to 3.
 - **Translate against Sarvam 105B.** For "Say it in English" we compared both on 13 answers in 10 languages. 105B was as good or better, and faster: 0.6 to 0.8 seconds, against 0.8 to 0.9 seconds. Translate once wrote "If you write me down". So 105B kept that job.
 
 ## Accessibility of the screens
