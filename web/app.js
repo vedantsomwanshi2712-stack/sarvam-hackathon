@@ -2,6 +2,7 @@ import { Ears } from './ears.js';
 import { VoiceLine } from './voice-line.js';
 import { Sample } from './sample.js';
 import { Try } from './try.js';
+import { makePond } from './pond.js';
 
 const $ = (id) => document.getElementById(id);
 const PACES = { slower: 'Very slow', slow: 'Slow', normal: 'Normal', fast: 'Fast' };
@@ -346,6 +347,8 @@ const sample = new Sample({ canvas: $('sample-line'), list: $('sample-words'), b
   $('sample-play').classList.toggle('on', on);
   $('sample-play').textContent = t($('sample-play').dataset.t = on ? 'Stop' : 'Listen to a practice');
 } });
+
+makePond($('pond'), (x, y) => face?.lookAt(x, y)); // Kiran looks over at each pebble
 
 const trial = new Try({
   t, hush, beep: tone,
