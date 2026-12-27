@@ -517,6 +517,8 @@ async function kiranSays(lines, repeat = false) {
   track('track', finished ? steps : step, steps);
   day(finished ? 1 : step / (steps + 1));
   voiceLine.clear();
+  // ask for the microphone while Kiran talks, so that the browser's question does not use up the start of an answer
+  if (settings.autolisten && settings.answer === 'speak' && !finished && !talk.noMic) openEars().open().catch(() => {});
   const voices = settings.voice ? lines.map((l) => fetchVoice(l.line).catch(() => null)) : [];
   mood('speaking');
   status('Kiran is talking');
@@ -592,19 +594,25 @@ function onClip(blob) {
   });
 }
 
+function openEars() {
+  return talk.ears ??= new Ears(sound, { onClip, onLevel: (n) => { voiceLine.add(n); $('meter').firstElementChild.style.transform = `scaleX(${n})`; } });
+}
+
 async function startListening() {
   $('error').textContent = '';
   hush();
-  talk.ears ??= new Ears(sound, { onClip, onLevel: (n) => { voiceLine.add(n); $('meter').firstElementChild.style.transform = `scaleX(${n})`; } });
-  const { ears } = talk;
+  const ears = openEars();
+  if (!ears.node) status('Your browser is asking to use the microphone. Allow it, or type your answer.');
   try { await ears.start(); } catch {
+    if (talk?.ears !== ears) return;
     talk.ears = null;
     talk.noMic = true; // say it once, and do not try again by itself
     $('error').textContent = t('The microphone is not available. You can type your answer, or allow the microphone in your browser.');
     status('Your turn. Type your answer.');
     return $('answer').focus();
   }
-  if (!ears.on || talk?.ears !== ears) return ears.release(); // the person moved on while the browser asked for the microphone
+  if (talk?.ears !== ears) return ears.release(); // the interview ended while the browser asked for the microphone
+  if (!ears.on) return; // the person typed an answer instead
   beep(true);
   $('mic').textContent = t('Pause listening');
   $('mic').setAttribute('aria-pressed', true);
@@ -637,7 +645,11 @@ async function finishTurn() {
   if (!talk || turn !== talk.turn) return;
   talk.sending = false;
   const text = $('answer').value.trim();
-  if (!text) { status('I have no words yet. Speak or type your answer, or skip this question.'); return; }
+  if (!text) {
+    if (spoke) await startListening(); // still their turn, so what they say next must not be lost
+    if (turn === talk?.turn) status('I have no words yet. Speak or type your answer, or skip this question.');
+    return;
+  }
   if (settings.review && spoke) {
     status('Is this what you said? Fix anything, then press "{done}" to send it.');
     return $('answer').focus();
@@ -709,6 +721,12 @@ $('done').onclick = finishTurn;
 $('mic').onclick = () => {
   if (talk.speaking) { talk.jumpedIn = true; hush(); return; }
   if (talk.ears?.on) { stopListening(); status('Paused. Press "{speak}" to go on, or "{done}".'); } else startListening();
+};
+// typing and speaking at once would mix the words up, and the keys would be heard as sounds
+$('answer').oninput = () => {
+  if (!talk.ears?.on) return;
+  stopListening();
+  status('Paused. Press "{speak}" to go on, or "{done}".');
 };
 $('answer').onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && $('done').ariaDisabled !== 'true') finishTurn(); };
 $('again').onclick = () => { hush(); kiranSays(talk.lines.slice(-1), true); };
@@ -840,6 +858,7 @@ async function showNotes() {
   talk.turn += 1;
   stopListening();
   talk.ears?.release();
+  talk.ears = null;
   busy(true);
   mood('thinking');
   status('Writing your notes');

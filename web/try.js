@@ -34,7 +34,7 @@ const SCENES = {
     changes: ['There is no time limit, and a pause never ends your turn.', 'You see your words first, and can correct them before they are sent.', 'You can type at any time.'],
     async run(s) {
       await s.kiran(QUESTION, 'ask');
-      s.press('speak');
+      s.beep(true);
       s.now('hearing', LISTENING);
       await s.wait(3);
       await s.person(ANSWER, 'answer');
@@ -58,7 +58,7 @@ const SCENES = {
     changes: ['The question is shorter and plainer.', 'Kiran speaks more slowly.', 'Less moves on the screen.'],
     async run(s) {
       await s.kiran(PLAIN, 'plain');
-      s.press('speak');
+      s.beep(true);
       s.now('hearing', LISTENING);
       await s.wait(0.8);
       await s.person(ANSWER, 'answer');
