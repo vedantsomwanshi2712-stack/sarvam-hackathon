@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiran, interview practice coach</title>
-<meta name="description" content="Practise job interviews in your language, at your pace. It never cuts you off.">
+<meta name="description" content="Job interview practice for people with disabilities, in 11 languages. Speak, type, or take a long pause.">
 <meta name="theme-color" content="#cfe0d5">
-<meta property="og:title" content="Practise your job interview before the real one">
-<meta property="og:description" content="Kiran asks the questions in 11 languages, waits as long as you need, and tells you what worked in your answer.">
+<meta property="og:title" content="Interview practice that adapts to you">
+<meta property="og:description" content="Built for job seekers with disabilities. Kiran asks the questions in 11 languages, waits as long as you need, and tells you what worked in your answer.">
 <meta property="og:image" content="https://interview-practice-coach-7k6p.onrender.com/icons/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -35,7 +35,7 @@
 <header id="bar">
   <a id="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1d3b55"/><path d="M10.5 7.5h6l-1.5 7.5h-6zM18.5 7.5h6L23 15h-6zM8.600 17h6l-1.5 7.5h-6zM16.600 17h6l-1.5 7.5h-6z" fill="#f4f1dc"/></svg><span lang="en">Kiran</span></a>
   <nav aria-labelledby="brand">
-    <a href="#how" data-t>How it works</a>
+    <a href="#try" data-t>How it works</a>
     <a href="#questions" data-t>Common questions</a>
   </nav>
   <details id="display">
@@ -55,14 +55,14 @@
 <div id="home">
   <section id="hero" aria-labelledby="hero-title">
     <div class="words">
-      <h1 id="hero-title" tabindex="-1" data-t>Practise your job interview before the real one.</h1>
-      <p class="lead" data-t>I'm Kiran. I ask the questions, listen for as long as you need, and tell you what worked in your answers.</p>
+      <h1 id="hero-title" tabindex="-1" data-t>Interview practice that adapts to you.</h1>
+      <p class="lead" data-t>Built for job seekers with disabilities. Speak, type, or take a long pause.</p>
       <div class="buttons">
         <button id="begin" class="main" type="button" data-t>Start practising</button>
         <button id="hello" type="button" data-t>Hear me say hello</button>
       </div>
       <p id="hello-words" role="status"></p>
-      <p class="hint" data-t>Free, with no account. You can speak or type.</p>
+      <p class="hint" data-t>Free, with no account.</p>
     </div>
     <div class="tongues">
       <h2 id="language-title" data-t>Which language shall we use?</h2>
@@ -76,6 +76,30 @@
       <h2 id="kept-title" tabindex="-1" data-t>Your earlier practice</h2>
       <p class="hint" data-t>These notes are kept only on this device.</p>
       <ul id="kept-list"></ul>
+    </section>
+
+    <section id="try" tabindex="-1" aria-labelledby="try-title">
+      <h2 id="try-title" data-t>One question, set up for you</h2>
+      <p class="lead" data-t>Pick one, and see what changes. You can mix the settings, and change them at any time.</p>
+      <div class="trial">
+        <div id="ways" role="group" aria-labelledby="try-title"></div>
+        <div id="try-scene" data-now="listening" aria-hidden="true">
+          <div class="sheet">
+            <p id="try-question"></p>
+            <div class="turn">
+              <div class="strip"><p id="try-status"></p><canvas id="try-line"></canvas><div id="try-meter" class="meter on"><i></i></div></div>
+              <p id="try-answer"></p>
+              <p id="try-said"></p>
+            </div>
+            <p class="pretend"><span class="speak" data-t>Speak</span><span class="done" data-t>I'm done</span></p>
+          </div>
+        </div>
+        <ul id="try-changes" aria-live="polite"></ul>
+        <div class="buttons">
+          <button id="try-start" class="main" type="button" data-t>Start with these settings</button>
+          <button id="try-play" type="button" data-t>Watch it again</button>
+        </div>
+      </div>
     </section>
 
     <section id="how" class="panel" tabindex="-1" aria-labelledby="how-title">
@@ -129,12 +153,6 @@
       </div>
       <div id="wall"></div>
       <p id="wall-words" role="status"></p>
-    </section>
-
-    <section aria-labelledby="ways-title">
-      <h2 id="ways-title" data-t>It works the way you do</h2>
-      <p data-t>Pick one to begin with those settings. You can change everything later.</p>
-      <div id="ways"></div>
     </section>
 
     <section id="questions" aria-labelledby="questions-title">

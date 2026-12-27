@@ -225,7 +225,7 @@ def forget(interview_id: str):
 async def remember_big_files(request, call_next):
     """The character and the 3D library rarely change, so a phone downloads them once a day at most."""
     reply = await call_next(request)
-    if request.url.path.startswith(("/vendor/", "/fonts/anek-", "/fonts/names-", "/fonts/display-", "/fonts/bignames-", "/hello/", "/sample/", "/character/character.glb")) and reply.status_code == 200:
+    if request.url.path.startswith(("/vendor/", "/fonts/anek-", "/fonts/names-", "/fonts/display-", "/fonts/bignames-", "/hello/", "/sample/", "/try/", "/character/character.glb")) and reply.status_code == 200:
         reply.headers["Cache-Control"] = "public, max-age=86400"
     return reply
 

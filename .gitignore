@@ -24,3 +24,4 @@ signing/private/
 # computer voices for the home page, made by tools/home_voices.py
 !web/hello/*.mp3
 !web/sample/*.mp3
+!web/try/*.mp3
