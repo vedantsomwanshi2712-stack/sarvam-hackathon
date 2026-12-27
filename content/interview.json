@@ -40,8 +40,8 @@
         "strength": "Does the answer name a skill, a strength or something the candidate enjoys doing?"
       },
       "ask_about": {
-        "background": "What they have studied, or what work they have done.",
-        "strength": "Something they are good at or enjoy."
+        "background": "What have you studied?",
+        "strength": "What are you good at?"
       }
     },
     {
@@ -56,7 +56,7 @@
         "reason": "Does the answer give a reason for wanting this kind of work?"
       },
       "ask_about": {
-        "reason": "What they like about this kind of work."
+        "reason": "What do you like about this kind of work?"
       }
     },
     {
@@ -72,8 +72,8 @@
         "reason": "Does the answer say why they would like it?"
       },
       "ask_about": {
-        "work": "One kind of work or task they would like.",
-        "reason": "What they like about that work."
+        "work": "What is one kind of work you would like to do?",
+        "reason": "What do you like about that work?"
       }
     },
     {
@@ -89,8 +89,8 @@
         "offer": "Does the answer say what the candidate would bring, learn or do there?"
       },
       "ask_about": {
-        "reason": "What they like about this company or this work.",
-        "offer": "What they would like to do or learn there."
+        "reason": "What do you like about this company?",
+        "offer": "What would you like to learn here?"
       }
     },
     {
@@ -107,8 +107,8 @@
         "link": "Does the answer say what the candidate likes about it, or why it matters to them?"
       },
       "ask_about": {
-        "fact": "One thing they know about the company, or how they would find out.",
-        "link": "What they like about the company."
+        "fact": "What is one thing you know about our company?",
+        "link": "What do you like about our company?"
       }
     },
     {
@@ -125,8 +125,8 @@
         "fit": "Does the answer say how the candidate would do it, or why it suits them?"
       },
       "ask_about": {
-        "tasks": "One task in this job.",
-        "fit": "Which part of the job suits them."
+        "tasks": "What is one thing you would do in this job?",
+        "fit": "Which part of this job would suit you?"
       }
     },
     {
@@ -141,8 +141,8 @@
         "example": "Does the answer give an example of using it?"
       },
       "ask_about": {
-        "strength": "One thing they are good at.",
-        "example": "One time when they used it."
+        "strength": "What is one thing you are good at?",
+        "example": "Can you tell me about a time when that helped you?"
       }
     },
     {
@@ -152,8 +152,8 @@
       "only": "usual",
       "source": "real interviews, collected by a job coach",
       "ask_about": {
-        "challenge": "Something from school or college that took effort, only as much as they want to share.",
-        "own_part": "What they did about it, or what helped."
+        "challenge": "What took effort for you in school or college?",
+        "own_part": "What helped you with that?"
       },
       "ask": "What are some challenges you faced in school and college? How did you overcome them?",
       "easy": "What was hard in school or college? What helped you?",
@@ -169,8 +169,8 @@
       "only": "usual",
       "source": "real interviews, collected by a job coach",
       "ask_about": {
-        "honest": "One kind of work that takes them more effort, only if they want to share it.",
-        "way": "How they deal with it, or what helps."
+        "honest": "What kind of work takes you more effort?",
+        "way": "What helps you with that?"
       },
       "ask": "What do you find difficult or challenging?",
       "easy": "What is hard for you at work or in study?",
@@ -191,8 +191,8 @@
         "use": "Does the answer say how they used it, or how it would help at work?"
       },
       "ask_about": {
-        "learnt": "One thing they learnt.",
-        "use": "Where they have used it, or could use it at work."
+        "learnt": "What is one thing you learnt?",
+        "use": "How could you use that at work?"
       }
     },
     {
@@ -207,8 +207,8 @@
         "conditions": "Does the answer give a reason, or say which hours or arrangements suit them, or that any hours are fine?"
       },
       "ask_about": {
-        "answer": "Whether they can work in shifts.",
-        "conditions": "Which hours suit them."
+        "answer": "Would you be able to work in shifts?",
+        "conditions": "Which hours would suit you?"
       }
     },
     {
@@ -224,8 +224,8 @@
         "conditions": "Does the answer give a reason, or say when or how much overtime works for them, or that any amount is fine?"
       },
       "ask_about": {
-        "answer": "Whether they can work extra hours.",
-        "conditions": "How many extra hours, or which days, suit them."
+        "answer": "Would you be able to work extra hours?",
+        "conditions": "Which days would suit you?"
       }
     },
     {
@@ -241,8 +241,8 @@
         "example": "Does the answer give an example, a reason, or say how they like to talk with customers?"
       },
       "ask_about": {
-        "answer": "How they feel about working with customers.",
-        "example": "How they like to talk with customers."
+        "answer": "How do you feel about working with customers?",
+        "example": "How would you talk to a customer?"
       }
     },
     {
@@ -258,8 +258,8 @@
         "example": "Does the answer give an example, or say who they tell or ask?"
       },
       "ask_about": {
-        "first_step": "What they do first.",
-        "example": "Who they tell or ask."
+        "first_step": "What do you do first?",
+        "example": "Who do you ask for help?"
       }
     },
     {
@@ -274,7 +274,7 @@
         "work": "Does the answer name a kind of work or task that the candidate would be comfortable with?"
       },
       "ask_about": {
-        "work": "One kind of work that is easy for them."
+        "work": "What is one kind of work that is easy for you?"
       }
     },
     {
@@ -289,7 +289,7 @@
         "activity": "Does the answer name something that the candidate likes to do?"
       },
       "ask_about": {
-        "activity": "One thing they like to do."
+        "activity": "What is one thing you like to do?"
       }
     },
     {
@@ -297,8 +297,8 @@
       "kind": "hard",
       "source": "real interviews, collected by a job coach",
       "ask_about": {
-        "own_words": "What they would like an interviewer to know about how they work. They may keep anything private.",
-        "work": "How they like to work, or what helps."
+        "own_words": "What would you like me to know about how you work?",
+        "work": "What helps you do your work well?"
       },
       "ask": "Can you help me understand your disability?",
       "easy": "Can you tell me about your disability?",
@@ -312,8 +312,8 @@
       "kind": "hard",
       "source": "real interviews, collected by a job coach",
       "ask_about": {
-        "answer": "What they use, only if they want to say.",
-        "use": "How they use it when they work."
+        "answer": "Is there anything you use at work?",
+        "use": "How does it help you at work?"
       },
       "ask": "Do you use any assistive devices?",
       "easy": "Do you use anything that helps you, such as a hearing aid, a cane or computer software?",
@@ -327,8 +327,8 @@
       "kind": "hard",
       "source": "real interviews, collected by a job coach",
       "ask_about": {
-        "can_do": "How they do their work, step by step.",
-        "needs": "What tools or ways of working they like to use."
+        "can_do": "How do you do your work, step by step?",
+        "needs": "Which tools do you like to use for your work?"
       },
       "ask": "How will you perform your tasks with your specific condition?",
       "easy": "How will you do your work?",
@@ -342,8 +342,8 @@
       "kind": "hard",
       "source": "real interviews, collected by a job coach",
       "ask_about": {
-        "answer": "How they would come to work.",
-        "needs": "What makes the journey go well."
+        "answer": "How would you come to work?",
+        "needs": "What makes the journey go well for you?"
       },
       "ask": "Can you travel independently to work?",
       "easy": "How will you come to work?",
@@ -364,8 +364,8 @@
         "reason": "Does the answer say how the support would help the candidate do the work, or say that no support is needed?"
       },
       "ask_about": {
-        "request": "What would help them at work, if anything.",
-        "reason": "How that help makes the work easier."
+        "request": "What would help you at work?",
+        "reason": "How would that make the work easier?"
       }
     },
     {
@@ -381,9 +381,9 @@
         "calm": "Does the answer say that they would stay calm or polite?"
       },
       "ask_about": {
-        "rules": "What they would tell the customer about the baggage rules.",
-        "options": "What choices they would offer the customer.",
-        "calm": "How they would speak to the customer."
+        "rules": "What would you tell the customer about the baggage rules?",
+        "options": "What choices would you offer the customer?",
+        "calm": "How would you speak to the customer?"
       }
     },
     {
@@ -399,9 +399,9 @@
         "tell": "Does the answer say that they would tell the customer what they found out, or offer help?"
       },
       "ask_about": {
-        "calm": "How they would speak to the customer.",
-        "find_out": "How they would find out what is happening.",
-        "tell": "What they would tell the customer after that."
+        "calm": "How would you speak to the customer?",
+        "find_out": "How would you find out what is happening?",
+        "tell": "What would you tell the customer after that?"
       }
     },
     {
@@ -417,9 +417,9 @@
         "result": "Does the answer say what happened in the end, or what it would help with?"
       },
       "ask_about": {
-        "example": "One time when they used this skill.",
-        "own_part": "What they did themselves.",
-        "result": "What happened in the end."
+        "example": "Can you tell me about one time you used this skill?",
+        "own_part": "What did you do yourself?",
+        "result": "What happened in the end?"
       }
     },
     {
@@ -435,9 +435,9 @@
         "ending": "Does the answer say how the candidate would make sure it is solved, or stop it from happening again?"
       },
       "ask_about": {
-        "first_step": "What they would do first.",
-        "others": "Who they would tell or ask.",
-        "ending": "How they would check that it is solved."
+        "first_step": "What would you do first?",
+        "others": "Who would you tell?",
+        "ending": "How would you check that it is solved?"
       }
     },
     {
@@ -453,9 +453,9 @@
         "goal": "Does the answer say what kind of work the candidate wants, or why?"
       },
       "ask_about": {
-        "background": "What they do now, or what they have studied.",
-        "strength": "Something they are good at or enjoy.",
-        "goal": "What kind of work they want."
+        "background": "What have you studied?",
+        "strength": "What are you good at?",
+        "goal": "What kind of work do you want?"
       }
     },
     {
@@ -470,8 +470,8 @@
         "forward": "Does the answer say what the candidate learned or wants next?"
       },
       "ask_about": {
-        "reason": "Why they left, only if they want to say.",
-        "forward": "What they want next."
+        "reason": "Why did you leave, if you want to say?",
+        "forward": "What do you want to do next?"
       }
     },
     {
@@ -486,8 +486,8 @@
         "forward": "Does the answer connect that time to the work they want now?"
       },
       "ask_about": {
-        "activity": "What they did in that time, only if they want to say.",
-        "forward": "What work they want now."
+        "activity": "What did you do in that time, if you want to say?",
+        "forward": "What work do you want now?"
       }
     },
     {
@@ -502,8 +502,8 @@
         "fit": "Does the answer say what kind of work the candidate wants or is good at?"
       },
       "ask_about": {
-        "reason": "Why they want a job.",
-        "fit": "What kind of work they want."
+        "reason": "Why do you want a job?",
+        "fit": "What kind of work do you want?"
       }
     },
     {
@@ -518,8 +518,8 @@
         "offer": "Does the answer say what the candidate would bring to it?"
       },
       "ask_about": {
-        "reason": "What they like about this company.",
-        "offer": "What they would like to do there."
+        "reason": "What do you like about this company?",
+        "offer": "What would you like to do there?"
       }
     },
     {
@@ -534,8 +534,8 @@
         "reason": "Does the answer give a reason, such as experience, skills or the usual pay for the work?"
       },
       "ask_about": {
-        "amount": "What pay they have in mind.",
-        "reason": "Why that amount is right for them."
+        "amount": "What pay do you have in mind?",
+        "reason": "Why is that amount right for you?"
       }
     },
     {
@@ -550,8 +550,8 @@
         "conditions": "Does the answer say what makes shifts possible, or which hours suit them, or that any hours are fine?"
       },
       "ask_about": {
-        "answer": "Whether they can work in shifts.",
-        "conditions": "Which hours suit them."
+        "answer": "Would you be able to work in shifts?",
+        "conditions": "Which hours would suit you?"
       }
     },
     {
@@ -566,8 +566,8 @@
         "conditions": "Does the answer say what they would need in order to move, or why they can or cannot?"
       },
       "ask_about": {
-        "answer": "Whether they can move for work.",
-        "conditions": "What they would need in order to move."
+        "answer": "Would you be able to move for work?",
+        "conditions": "What would you need in order to move?"
       }
     }
   ]

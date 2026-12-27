@@ -10,7 +10,7 @@ Example: in EnAble India's video, the signer turns both palms up and lowers thei
 
 1. `track.py` watches a video and saves points on the hands, body and face. It saves no picture.
 2. `solve.py` turns those points into joint movements for Kiran, using `fit.py` for the hands and the hand shapes written down in `shapes.json`.
-3. `web/signing/motion.js` plays the result on Kiran. See it at `web/signing/index.html`.
+3. `web/signing/motion.js` plays the result on Kiran. See it at `/signing/index.html` when the app is started with `SHOW_UNCHECKED_SIGNS=1`. Without that, the pages in this folder stay closed, so visitors never see signs nobody has checked.
 
 ```
 python signing/track.py question.mov tracked.json --models models

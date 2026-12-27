@@ -6,9 +6,20 @@ import unittest
 from unittest.mock import patch
 
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
 
 from coach import server
 from coach.interview import Interview
+
+
+class TheSigningPages(unittest.TestCase):
+    def test_visitors_cannot_open_the_pages_with_unchecked_signs(self):
+        site = TestClient(server.app)
+        for shown, status in (("", 404), ("1", 200)):
+            with patch.dict("os.environ", {"SHOW_UNCHECKED_SIGNS": shown}):
+                for page in ("/signing/", "/signing/index.html", "/signing/check.html", "/signing/words.html"):
+                    self.assertEqual(site.get(page).status_code, status, page)
+                self.assertEqual(site.get("/signing/motion.js").status_code, 200)
 
 
 class TheLimits(unittest.TestCase):
