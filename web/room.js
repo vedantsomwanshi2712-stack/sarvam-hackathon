@@ -76,7 +76,8 @@ export class Room {
     scene.add(this.group);
 
     this.sun = scene.children.find((c) => c.isDirectionalLight && c.castShadow);
-    this.morning = { color: this.sun.color.clone(), place: this.sun.position.clone() };
+    this.sky = scene.children.find((c) => c.isHemisphereLight);
+    this.morning = { color: this.sun.color.clone(), place: this.sun.position.clone(), sky: this.sky.intensity };
   }
 
   /** On a phone the picture is low and wide, so the things on the desk stand beside Kiran instead of in front. */
@@ -111,5 +112,11 @@ export class Room {
   day(part) {
     this.sun.color.copy(this.morning.color).lerp(new THREE.Color('#ffbf7d'), part * 0.8);
     this.sun.position.set(this.morning.place.x + part * 0.9, this.morning.place.y - part * 0.7, this.morning.place.z);
+  }
+
+  /** The end of the home page: the sky is dark, and a warm light stays on Kiran and the desk. */
+  evening(part) {
+    this.day(part);
+    this.sky.intensity = this.morning.sky * (1 - part * 0.5);
   }
 }

@@ -71,20 +71,19 @@
     </div>
   </section>
 
-  <div class="story">
+  <div class="room">
     <section id="kept" aria-labelledby="kept-title" hidden>
       <h2 id="kept-title" tabindex="-1" data-t>Your earlier practice</h2>
       <p class="hint" data-t>These notes are kept only on this device.</p>
       <ul id="kept-list"></ul>
     </section>
-
     <section id="try" tabindex="-1" aria-labelledby="try-title">
       <h2 id="try-title" data-t>One question, set up for you</h2>
       <p class="lead" data-t>Pick one, and see what changes. You can mix the settings, and change them at any time.</p>
       <div class="trial">
         <div id="ways" role="group" aria-labelledby="try-title"></div>
         <div id="try-scene" data-now="listening" aria-hidden="true">
-          <div class="sheet">
+          <div>
             <p id="try-question"></p>
             <div class="turn">
               <div class="strip"><p id="try-status"></p><canvas id="try-line"></canvas><div id="try-meter" class="meter on"><i></i></div></div>
@@ -101,7 +100,9 @@
         </div>
       </div>
     </section>
+  </div>
 
+  <div class="story">
     <section id="how" class="panel" tabindex="-1" aria-labelledby="how-title">
       <div class="top">
         <h2 id="how-title" data-t>A pause never ends your turn</h2>
@@ -162,17 +163,17 @@
       <details><summary data-t>What do I need?</summary><p data-t>A phone or a computer with internet. A microphone helps, but you can type every answer.</p></details>
       <details><summary data-t>Is Kiran a real person?</summary><p data-t>No. Kiran is a computer interviewer made with AI, and AI can be wrong. A job coach or someone you trust can tell you more.</p></details>
     </section>
-
-    <section class="panel last">
-      <h2 data-t>I'm ready when you are.</h2>
-      <button id="begin-too" class="main" type="button" data-t>Start practising</button>
-    </section>
-    <footer>
-      <p data-t>Interview practice coach</p>
-      <p data-t>Voice and language by Sarvam AI</p>
-      <p><a href="https://github.com/vedantsomwanshi2712-stack/sarvam-hackathon" data-t>How it is made</a></p>
-    </footer>
   </div>
+
+  <section id="ending" aria-labelledby="ending-title">
+    <h2 id="ending-title" data-t>I'm ready when you are.</h2>
+    <button id="begin-too" class="main" type="button" data-t>Start practising</button>
+  </section>
+  <footer>
+    <p data-t>Interview practice coach</p>
+    <p data-t>Voice and language by Sarvam AI</p>
+    <p><a href="https://github.com/vedantsomwanshi2712-stack/sarvam-hackathon" data-t>How it is made</a></p>
+  </footer>
 </div>
 
 <div id="panel" hidden>

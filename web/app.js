@@ -212,7 +212,7 @@ $('name').oninput = () => face?.name(personName()); // the card on Kiran's desk 
 
 function bringKiran() {
   if (face) return;
-  face = { mood() {}, talk() {}, nod() {}, shot() {}, name() {}, day() {}, async sign() {}, stopSigning() {} }; // everything works even if 3D does not
+  face = { mood() {}, talk() {}, nod() {}, wave() {}, lookAt() {}, evening() {}, rest() {}, shot() {}, name() {}, day() {}, async sign() {}, stopSigning() {} }; // everything works even if 3D does not
   faceReady = import('./face.js').then((m) => m.showFace($('stage'), settings.calm, $('panel')))
     .then((f) => {
       face = f;
@@ -221,7 +221,8 @@ function bringKiran() {
       face.shot(document.body.dataset.screen);
       face.name(personName());
       $('stage').classList.add('ready');
-      if (!talk) face.nod(); // a small hello
+      watchRoom();
+      if (!talk) face.wave();
     })
     .catch((e) => { console.warn('No 3D here:', e); });
 }
@@ -246,6 +247,7 @@ function show(id) {
   document.body.dataset.screen = id;
   face?.shot(id);
   scrollTo(0, 0);
+  watchRoom();
 }
 
 // ------------------------------------------------------------ moving between pages
@@ -285,6 +287,7 @@ async function sayHello(words) {
   hush();
   sound ??= new AudioContext();
   sound.resume();
+  face?.wave();
   words.textContent = t("Hi, I'm Kiran. Let's practise your interview.");
   const { code } = language;
   try {
@@ -315,6 +318,27 @@ new ResizeObserver(([{ target }]) => {
   if (!$('home').hidden) target.classList.toggle('sheet', end > innerHeight * 0.79);
 }).observe(document.querySelector('#hero .words'));
 
+/** On the home page, the paper slides over Kiran's room and away again at the end, where it is evening. */
+function watchRoom() {
+  const home = !$('home').hidden, wide = innerWidth > 800;
+  const paper = document.querySelector('.story').getBoundingClientRect();
+  const evening = home && wide && paper.bottom < innerHeight * 0.7;
+  if (evening !== document.body.classList.contains('evening')) {
+    document.body.classList.toggle('evening', evening);
+    face?.evening(evening);
+    face?.shot(evening ? 'evening' : document.body.dataset.screen);
+  }
+  face?.rest(home && (wide ? paper.top <= 0 && paper.bottom >= innerHeight : $('stage').getBoundingClientRect().bottom < 0));
+}
+addEventListener('scroll', watchRoom, { passive: true });
+addEventListener('resize', watchRoom);
+// Kiran looks where the person is: at the pointer, or at what the keyboard has reached
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !$('home').hidden) face?.lookAt(e.clientX, e.clientY); }, { passive: true });
+$('home').addEventListener('focusin', ({ target }) => {
+  const box = target.getBoundingClientRect();
+  if (target.matches(':focus-visible') && target.id !== 'hero-title') face?.lookAt(box.left + box.width / 2, box.top + box.height / 2);
+});
+
 const markWall = () => [...$('wall').children].forEach((b, i) => b.setAttribute('aria-pressed', options.languages[i] === language));
 
 const sample = new Sample({ canvas: $('sample-line'), list: $('sample-words'), button: $('sample-play'), onChange(on) {
@@ -329,6 +353,11 @@ const trial = new Try({
   still: () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches,
   phrase: () => language.done,
   setups: () => options.setups.slice(1),
+  // Kiran in the room behind acts the scene as well
+  talk(buffer, seconds) { face?.talk(buffer, seconds); },
+  mood(name) { face?.mood(name); },
+  nod() { face?.nod(); },
+  still3d(id) { face?.calm?.(settings.calm || Boolean(id && options.setups.find((s) => s.id === id).settings.calm)); },
   start(id) { hush(); pick(options.setups.find((s) => s.id === id)); showSetups(); goTo(0); },
 });
 
