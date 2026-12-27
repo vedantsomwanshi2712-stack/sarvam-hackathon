@@ -69,6 +69,13 @@
       <div id="languages" role="radiogroup" aria-labelledby="language-title"></div>
       <p id="home-error" class="error" role="alert"></p>
     </div>
+    <div id="play">
+      <p id="play-title" class="tag" data-t>Something to fiddle with</p>
+      <p id="play-how" class="tag" data-t>Move across the water. Press to drop a pebble.</p>
+      <p id="pond-keys" class="tag" data-t>On a keyboard, use the arrow keys and Space.</p>
+      <p id="pond-about" class="only-read-aloud" data-t>This is a moving picture of water. It makes no sound.</p>
+      <div id="bowl"><canvas id="pond" tabindex="0" role="application" aria-labelledby="play-title play-how" aria-describedby="pond-about pond-keys"></canvas></div>
+    </div>
   </section>
 
   <div class="room">
@@ -169,14 +176,6 @@
       </div>
       <div id="wall"></div>
       <p id="wall-words" role="status"></p>
-    </section>
-
-    <section id="play" aria-labelledby="play-title play-how">
-      <h2 id="play-title" data-t>Something to fiddle with</h2>
-      <p id="play-how" data-t>Move across the water. Press to drop a pebble.</p>
-      <canvas id="pond" tabindex="0" role="application" aria-labelledby="play-title play-how" aria-describedby="pond-about pond-keys"></canvas>
-      <p id="pond-about" class="only-read-aloud" data-t>This is a moving picture of water. It makes no sound.</p>
-      <p id="pond-keys" class="hint" data-t>On a keyboard, use the arrow keys and Space.</p>
     </section>
 
     <section id="questions" aria-labelledby="questions-title">

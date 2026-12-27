@@ -1,4 +1,4 @@
-// A pond to play with: ripples follow the finger, the pointer or the arrow keys, and a press drops a pebble.
+// A bowl of water to play with: ripples follow the finger, the pointer or the arrow keys, and a press drops a pebble.
 // There is no score, no timer and no sound. Still water is not drawn again until the next touch.
 
 /** dropped: called with the place on the screen where a pebble fell in. */
@@ -7,22 +7,25 @@ export function makePond(pond, dropped) {
   const dpr = Math.min(devicePixelRatio || 1, 2);
   const small = document.createElement('canvas'), s = small.getContext('2d');
   let wide = 0; // 0 while the pond is hidden
-  let W, H, now, before, bed, picture, floats, running = false;
+  let W, H, now, before, bed, wet, picture, floats, running = false;
   const finger = { x: .5, y: .5, shown: false };
   const noise = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
 
   function setUp() {
     const box = pond.getBoundingClientRect();
     if (!box.width) return;
-    pond.width = box.width * dpr; pond.height = box.height * dpr;
-    W = 240; H = Math.round(W * box.height / box.width);
+    // the water is round. On a laptop the page shows it flatter, because it is seen from the side
+    pond.width = pond.height = box.width * dpr;
+    W = H = 160;
     small.width = W; small.height = H;
     now = new Float32Array(W * H); before = new Float32Array(W * H);
     // the bed: green-blue water, deeper in the middle, with stones on the bottom
     bed = new Float32Array(W * H * 3);
-    const stones = Array.from({ length: 34 }, (_, i) => ({ x: noise(i, 1) * W, y: noise(i, 2) * H, r: 5 + noise(i, 3) * 9, t: noise(i, 4) }));
+    wet = new Uint8Array(W * H); // 1 inside the bowl, so that waves come back from its side
+    const stones = Array.from({ length: 26 }, (_, i) => ({ x: noise(i, 1) * W, y: noise(i, 2) * H, r: 4 + noise(i, 3) * 7, t: noise(i, 4) }));
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const edge = Math.min(x, W - x, y, H - y) / (H / 2), deep = Math.min(1, edge * 1.3);
+      const edge = 1 - Math.hypot(x / W - .5, y / H - .5) * 2, deep = Math.min(1, Math.max(0, edge * 1.6));
+      wet[y * W + x] = edge > .01 ? 1 : 0;
       let c = [92 - 50 * deep, 158 - 42 * deep, 150 - 24 * deep];
       for (const o of stones) {
         const d = Math.hypot((x - o.x) * .8, y - o.y) / o.r;
@@ -31,7 +34,7 @@ export function makePond(pond, dropped) {
       bed.set(c, (y * W + x) * 3);
     }
     picture = s.createImageData(W, H);
-    floats = [[.16, .24, .115, 'pad'], [.27, .36, .08, 'pad'], [.21, .27, .06, 'lotus'], [.84, .74, .125, 'pad'], [.73, .84, .075, 'pad'], [.8, .77, .065, 'lotus'], [.62, .2, .024, 'petal'], [.44, .72, .022, 'petal'], [.35, .58, .026, 'petal'], [.9, .3, .024, 'petal']]
+    floats = [[.28, .3, .125, 'pad'], [.42, .19, .085, 'pad'], [.3, .28, .085, 'lotus'], [.73, .7, .135, 'pad'], [.6, .83, .085, 'pad'], [.72, .71, .09, 'lotus'], [.64, .28, .035, 'petal'], [.4, .66, .032, 'petal'], [.2, .54, .034, 'petal'], [.83, .43, .034, 'petal']]
       .map(([x, y, r, kind], i) => ({ x, y, r, kind, homeX: x, homeY: y, vx: 0, vy: 0, turn: noise(i, 9) * 6, spin: 0 }));
     draw();
   }
@@ -39,13 +42,14 @@ export function makePond(pond, dropped) {
     const cx = px * W, cy = py * H;
     for (let y = Math.max(1, cy - r | 0); y < Math.min(H - 1, cy + r + 1); y++) for (let x = Math.max(1, cx - r | 0); x < Math.min(W - 1, cx + r + 1); x++) {
       const d = Math.hypot(x - cx, y - cy) / r;
-      if (d < 1) now[y * W + x] += force * (Math.cos(d * Math.PI) + 1) / 2;
+      if (d < 1 && wet[y * W + x]) now[y * W + x] += force * (Math.cos(d * Math.PI) + 1) / 2;
     }
     if (!running) { running = true; requestAnimationFrame(tick); }
   }
   function step() {
     let most = 0;
     for (let y = 1; y < H - 1; y++) for (let x = 1, i = y * W + 1; x < W - 1; x++, i++) {
+      if (!wet[i]) continue;
       const v = (now[i - 1] + now[i + 1] + now[i - W] + now[i + W]) / 2 - before[i];
       before[i] = v * .984;
       if (before[i] > most) most = before[i];
@@ -102,7 +106,7 @@ export function makePond(pond, dropped) {
       f.vx = (f.vx - dx * .00016 * ease + (f.homeX - f.x) * .0004) * .965;
       f.vy = (f.vy - dy * .00026 * ease + (f.homeY - f.y) * .0004) * .965;
       f.spin = (f.spin + (dx - dy) * .00035 * ease) * .96;
-      f.x = Math.min(.97, Math.max(.03, f.x + f.vx)); f.y = Math.min(.96, Math.max(.04, f.y + f.vy)); f.turn += f.spin;
+      f.x = Math.min(.9, Math.max(.1, f.x + f.vx)); f.y = Math.min(.9, Math.max(.1, f.y + f.vy)); f.turn += f.spin;
       moving += Math.abs(f.vx) + Math.abs(f.vy);
     }
     draw();
@@ -126,7 +130,11 @@ export function makePond(pond, dropped) {
   for (const end of ['pointerleave', 'pointercancel']) pond.addEventListener(end, () => { from = null; });
   pond.addEventListener('keydown', (e) => {
     const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-    if (way) { finger.x = Math.min(.96, Math.max(.04, finger.x + way[0] * .035)); finger.y = Math.min(.94, Math.max(.06, finger.y + way[1] * .055)); push(finger.x, finger.y, 6, -5); }
+    if (way) {
+      const x = finger.x + way[0] * .05, y = finger.y + way[1] * .05;
+      if (Math.hypot(x - .5, y - .5) < .43) { finger.x = x; finger.y = y; }
+      push(finger.x, finger.y, 6, -5);
+    }
     else if (e.key === ' ' || e.key === 'Enter') pebble(finger.x, finger.y);
     else return;
     finger.shown = true; e.preventDefault();
