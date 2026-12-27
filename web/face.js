@@ -24,14 +24,15 @@ export async function showFace(stage, calm, panel) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); // see-through: the page draws the wall behind Kiran
   renderer.shadowMap.enabled = true;
   stage.append(renderer.domElement);
+  const room = new Room(scene);
   let signer = null, sharp = Math.min(devicePixelRatio, 2);
   let shot = 'setup', aim, eye;
   const fit = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
     const free = panel.getBoundingClientRect().left - stage.getBoundingClientRect().left;
-    const room = free > 240 ? Math.min(free, w) : w;
-    camera.aspect = room / h;
+    const wide = free > 240 ? Math.min(free, w) : w;
+    camera.aspect = wide / h;
     // signing needs space: hands go from the hips to above the head and past the shoulders
     if (signer) {
       const slope = Math.tan(THREE.MathUtils.degToRad(13));
@@ -41,10 +42,11 @@ export async function showFace(stage, calm, panel) {
     } else {
       const [near, look] = SHOTS[shot];
       const strip = camera.aspect > 1.35; // a phone: a low, wide picture, so mostly the face
+      room.spread(strip);
       aim = strip ? { away: 2.2, high: 1.54, look: 1.35 } : { away: Math.max(2.5, 1.78 / camera.aspect) * near, high: 1.56, look };
     }
     if (!eye || calm || signer) eye = { ...aim, away: aim.away * (eye || calm ? 1 : 1.22) }; // the first time, the camera comes in from further back
-    if (room < w) camera.setViewOffset(room, h, 0, 0, w, h); else camera.clearViewOffset();
+    if (wide < w) camera.setViewOffset(wide, h, 0, 0, w, h); else camera.clearViewOffset();
     renderer.setPixelRatio(sharp);
     renderer.setSize(w, h, false);
     look();
@@ -60,7 +62,6 @@ export async function showFace(stage, calm, panel) {
   fit();
   const kiran = await Character.load(scene);
   kiran.calm = calm;
-  const room = new Room(scene);
   let slow = 0;
   const timer = new THREE.Timer();
   let current = 'resting', voice = null, now = null, nod = 0;

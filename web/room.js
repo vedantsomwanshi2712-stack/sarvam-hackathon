@@ -57,7 +57,7 @@ export class Room {
     const front = new THREE.Mesh(new THREE.BoxGeometry(7, 0.8, 0.02), new THREE.MeshStandardMaterial({ color: '#7d5130', roughness: 0.8 }));
     front.position.set(0, DESK - 0.436, 0.7);
     const chai = glassOfChai();
-    chai.position.set(0.255, DESK, 0.47);
+    this.chai = chai;
 
     this.card = new THREE.Group();
     const paper = new THREE.MeshStandardMaterial({ color: '#e9e6dc', roughness: 0.9, side: THREE.DoubleSide });
@@ -69,7 +69,7 @@ export class Room {
     near.position.set(0, 0.035, 0.0155); far.position.set(0, 0.035, -0.0155);
     near.castShadow = far.castShadow = true;
     this.card.add(near, far);
-    this.card.position.set(-0.115, DESK, 0.6);
+    this.spread(false);
     this.card.rotation.y = 0.16;
     this.card.visible = false;
     this.group.add(top, front, chai, this.card);
@@ -77,6 +77,12 @@ export class Room {
 
     this.sun = scene.children.find((c) => c.isDirectionalLight && c.castShadow);
     this.morning = { color: this.sun.color.clone(), place: this.sun.position.clone() };
+  }
+
+  /** On a phone the picture is low and wide, so the things on the desk stand beside Kiran instead of in front. */
+  spread(wide) {
+    this.card.position.set(wide ? -0.47 : -0.115, DESK, wide ? 0.27 : 0.6);
+    this.chai.position.set(wide ? 0.45 : 0.255, DESK, wide ? 0.27 : 0.47);
   }
 
   /** Writes the name on the card. No name, no card. */
