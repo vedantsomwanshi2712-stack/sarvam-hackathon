@@ -320,7 +320,8 @@ def write_job_question(which, job, language, easy, advert=""):
     )
     about = f"Job: {job}" + (f"\n\nThe advert:\n{advert[:4000]}" if advert else "")
     for _ in range(3):
-        said = clean(think(about, system=system, effort="medium", temperature=0.6, max_tokens=3000))
+        # Reasoning counts towards max_tokens. With 3000 it often ran out before it wrote the question.
+        said = clean(think(about, system=system, effort="medium", temperature=0.6, max_tokens=8000))
         if not any(mark in said for mark in "?\uff1f\u061f") or len(said.split()) > 24:
             continue
         answer = decide(f"Job: {job}\nInterview question: {said}", {k: {"type": "noul", "instructions": v} for k, v in BAD_QUESTION.items()})
