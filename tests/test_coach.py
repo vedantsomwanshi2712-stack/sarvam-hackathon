@@ -140,7 +140,7 @@ class HelpToStart(InterviewCase):
     def test_after_a_follow_up_the_help_is_about_that(self):
         self.reply("I study", judged(background=0.1, strength=0.9))
         found = self.interview.help()
-        self.assertEqual([w["start"] for w in found["ways"]], ["The subjects I studied are …"])
+        self.assertEqual([w["start"] for w in found["ways"]], ["My studies and work so far are …"])
 
     def test_every_question_has_a_way_to_start_for_every_point(self):
         for q in brain.SCRIPT["questions"]:
@@ -193,7 +193,7 @@ class TheJob(InterviewCase):
 
     def test_kiran_asks_which_job_first_and_it_is_not_counted_as_a_question(self):
         first = self.interview.start()[-1]
-        self.assertEqual((first["question"], first["step"], first["steps"]), ("what-job", 0, 6))
+        self.assertEqual((first["question"], first["step"], first["steps"]), ("what-job", 0, 8))
         self.assertEqual(self.name_a_job("A shelf is empty. What would you do?")[-1]["step"], 1)
 
     def test_a_situation_from_the_job_replaces_a_general_question(self):
@@ -202,16 +202,15 @@ class TheJob(InterviewCase):
             self.reply("", judged(doing="skip"))
         lines = self.reply("", judged(doing="skip"))
         self.assertTrue(lines[-1]["text"].endswith(" A shelf is empty. What would you do?"))
-        self.assertEqual(lines[-1]["steps"], 6)
+        self.assertEqual(lines[-1]["steps"], 8)
 
     def test_a_pasted_job_description_gives_two_questions_and_is_not_an_answer(self):
         with patch.object(brain, "is_job_description", return_value=True):
             self.name_a_job("A question from the job description?")
-        for _ in range(2):
+        for _ in range(3):
             self.reply("", judged(doing="skip"))
         self.assertEqual(self.interview.question, "job-skill")
-        for _ in range(2):
-            self.reply("", judged(doing="skip"))
+        self.reply("", judged(doing="skip"))
         self.assertEqual(self.interview.question, "on-the-job")
         self.assertEqual("".join(self.interview.answers.values()), "")
 
@@ -219,7 +218,7 @@ class TheJob(InterviewCase):
         self.name_a_job("")
         for _ in range(3):
             self.reply("", judged(doing="skip"))
-        self.assertEqual(self.reply("", judged(doing="skip"))[-1]["question"], "handle-a-problem")
+        self.assertEqual(self.reply("", judged(doing="skip"))[-1]["question"], "solved-a-problem")
 
     def test_an_airline_job_gets_a_real_airline_question(self):
         with patch.object(brain, "name_job", return_value="airport customer service"):
@@ -240,7 +239,7 @@ class Questions(unittest.TestCase):
     def test_a_whole_interview_has_one_question_for_each_place(self):
         for _ in range(20):
             order = Interview("en-IN").order
-            self.assertEqual([brain.QUESTIONS[q]["place"] for q in order], [1, 2, 3, 4, 5, 6])
+            self.assertEqual([brain.QUESTIONS[q]["place"] for q in order], [1, 2, 3, 4, 5, 6, 7, 8])
 
     def test_questions_about_disability_come_only_from_real_interviews(self):
         for q in brain.SCRIPT["questions"]:
@@ -278,12 +277,12 @@ class QuestionsThatMakeSense(unittest.TestCase):
         return found
 
     def test_the_company_and_customers_come_up_only_when_the_job_has_them(self):
-        self.assertFalse(self.ids(job="data entry") & {"know-our-company", "why-work-with-us", "customer-facing", "work-you-would-like"})
-        self.assertLessEqual({"know-our-company", "customer-facing"}, self.ids(job="bank clerk", facts=("company", "customers")))
+        self.assertFalse(self.ids(job="data entry") & {"know-our-company", "why-work-with-us", "good-customer-service", "work-you-would-like"})
+        self.assertLessEqual({"know-our-company", "good-customer-service"}, self.ids(job="bank clerk", facts=("company", "customers")))
 
     def test_the_simple_wording_leaves_out_hard_questions_and_situations(self):
         found = self.ids(easy=True, job="data entry")
-        self.assertFalse(found & {"handle-a-problem", "find-challenging", "challenges-overcome", "understand-the-job"})
+        self.assertFalse(found & {"solved-a-problem", "get-better-at", "work-with-others", "understand-the-job"})
         interview = Interview("en-IN", True)
         with patch.object(brain, "check", return_value=judged(job=0.9)), patch.object(brain, "name_job", return_value="airport staff"):
             interview.answer("Airport job")
@@ -301,10 +300,60 @@ class QuestionsThatMakeSense(unittest.TestCase):
         self.assertFalse([q["id"] for q in brain.QUESTIONS.values() if "salary" in q["ask"].lower()])
 
 
+class ChosenFromTheirAnswers(InterviewCase):
+    """What someone says about themselves decides which questions make sense."""
+
+    def introduce(self, practice, *learnt, job=""):
+        interview = Interview("en-IN", practice=practice)
+        interview.asking_job, interview.job = False, job
+        with patch.object(brain, "check", return_value=judged(background=0.9, strength=0.9) | {"learnt": dict.fromkeys(learnt, True)}):
+            interview.answer("About me")
+        return interview
+
+    def test_the_last_job_comes_up_only_for_people_who_had_one(self):
+        self.assertEqual(self.introduce("all").order[2], "learnt-in-course")
+        self.assertEqual(self.introduce("all", "worked").order[2], "last-job")
+
+    def test_a_question_written_for_their_job_keeps_its_place(self):
+        interview = self.interview
+        interview.order[3] = "job-skill"
+        self.reply("I worked in a shop", judged(background=0.9, strength=0.9) | {"learnt": {"worked": True}})
+        self.assertEqual((interview.order[2], interview.order[3], len(interview.order)), ("last-job", "job-skill", 8))
+
+    def test_a_signed_interview_skips_questions_that_do_not_fit(self):
+        last_job = {"signed-why-left-job", "signed-after-last-job"}
+        self.assertFalse(last_job & set(self.introduce("signed").order))
+        self.assertLessEqual(last_job, set(self.introduce("signed", "worked", "left").order))
+        self.assertNotIn("signed-after-last-job", self.introduce("signed", "worked", "left", "told_after").order)
+        self.assertNotIn("signed-why-this-company", self.introduce("signed").order)
+
+    def test_every_need_is_something_kiran_can_find_out(self):
+        known = {"job", "no job", "not worked", "company", "customers"} | {k for q in brain.QUESTIONS.values() for k in q.get("learns", {})}
+        for q in brain.QUESTIONS.values():
+            self.assertLessEqual({q[k] for k in ("needs", "unless") if k in q}, known, q["id"])
+
+    def test_a_follow_up_that_was_not_understood_is_asked_in_plain_words(self):
+        self.reply("I study", judged(background=0.1, strength=0.9))
+        lines = self.reply("I don't understand", judged(doing="repeat"))
+        self.assertEqual(lines[0]["text"], brain.QUESTIONS["introduce-yourself"]["ask_about"]["background"])
+
+    def test_a_question_back_is_an_answer_at_the_end(self):
+        self.interview.at = 7
+        lines = self.reply("What are the hours?", judged(question=0.9))
+        self.assertIn("real interview", lines[-1]["text"])
+        self.assertTrue(lines[-1]["finished"])
+
+    def test_nobody_is_pressed_to_explain_the_support_they_need(self):
+        self.interview.at = 6
+        self.assertEqual(set(brain.QUESTIONS["ask-for-support"]["points"]), {"request"})
+        self.reply("Captions, please", judged(request=0.9))
+        self.assertEqual(self.interview.question, "questions-for-us")
+
+
 class PractiseNext(InterviewCase):
     def test_the_answer_with_most_missing_comes_first_and_a_full_one_never(self):
         i = self.interview
-        i.at = 5
+        i.at = 7
         for q, points in (("introduce-yourself", {"a": 0.9, "b": 0.9}), ("work-you-would-like", {"a": 0.1, "b": 0.9}), ("ask-for-support", {"a": 0.9, "b": 0.1})):
             i.answers[q], i.points[q], i.written[q] = "words", points, {"note": {"add_next": "x"}}
         self.assertEqual(i.practise_next(), "ask-for-support")
@@ -386,7 +435,7 @@ class TheWordsOnScreen(unittest.TestCase):
         needed |= {s[k] for s in brain.SETUPS["setups"] for k in ("name", "about")}
         needed |= {q[k] for q in brain.SCRIPT["questions"] for k in ("ask", "easy") if k in q}
         needed |= {x for q in brain.SCRIPT["questions"] for k in ("ask_about", "start") for x in q.get(k, {}).values()}
-        needed |= {brain.SCRIPT[k] for k in ("help", "greeting", "greeting_named", "hard_greeting", "closing", "skip", "thanks", "tried")}
+        needed |= {brain.SCRIPT[k] for k in ("help", "asked_back", "greeting", "greeting_named", "hard_greeting", "closing", "skip", "thanks", "tried")}
         for code in set(brain.LANGUAGES) - {"en-IN"}:
             words = brain.WORDS[code]
             self.assertEqual(needed - set(words), set(), code)

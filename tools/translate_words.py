@@ -163,7 +163,7 @@ CLEARER = {
 def english():
     screen = json.loads((CONTENT / "words" / "en-IN.json").read_text(encoding="utf-8"))["screen"]
     setups = [s[k] for s in SETUPS["setups"] for k in ("name", "about")]
-    said = [SCRIPT[k] for k in ("greeting", "greeting_named", "hard_greeting", "closing", "skip", "thanks", "thanks_2", "thanks_3", "tried", "care", "question", "upset", "unclear", "job_known", "job_open", "help")]
+    said = [SCRIPT[k] for k in ("greeting", "greeting_named", "hard_greeting", "closing", "skip", "thanks", "thanks_2", "thanks_3", "asked_back", "tried", "care", "question", "upset", "unclear", "job_known", "job_open", "help")]
     said += [q[k] for q in SCRIPT["questions"] for k in ("ask", "easy") if k in q]
     said += [x for q in SCRIPT["questions"] for x in q.get("ask_about", {}).values()]
     starts = [x for q in SCRIPT["questions"] for x in q["start"].values()]

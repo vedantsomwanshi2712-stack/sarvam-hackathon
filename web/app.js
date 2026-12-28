@@ -380,8 +380,9 @@ $('setup').onsubmit = async (event) => {
       language: code, easy: settings.easy, practice: new FormData($('setup')).get('practice'), name: personName(),
     });
     talk = { id, language, clips: Promise.resolve(), turn: 0, lines: [] };
-    $('interview').classList.toggle('signed', lines.some((l) => l.clip));
-    if (lines.some((l) => l.clip)) settings.captions = true; // signs always start with the words beside them
+    const signed = new FormData($('setup')).get('practice') === 'signed'; // Kiran first asks about the job in writing, so no line has a clip yet
+    $('interview').classList.toggle('signed', signed);
+    if (signed) settings.captions = true; // signs always start with the words beside them
     $('captions').replaceChildren();
     for (const part of ['captions', 'answer', 'signed-words']) $(part).lang = spoken(code);
     $('pace').value = settings.pace;

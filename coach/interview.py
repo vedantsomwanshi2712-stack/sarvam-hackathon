@@ -27,10 +27,10 @@ class Interview:
         self.practice = practice
         self.name = tidy_name(name)
         self.job = ""
-        self.facts = set()  # what else Kiran knows about the job: "company", "customers"
+        self.facts = {"not worked"}  # what else Kiran knows: "company" and "customers" about the job, "worked" and "left" about their last one
         self.order = self._choose()
         self.at = 0
-        self.asking_job = practice == "all"  # a whole interview opens by asking which job
+        self.asking_job = practice in ("all", "signed")  # a whole interview opens by asking which job
         self.coming = {}  # general question: (the one that takes its place, its wording being written)
         self.own = {}  # questions written for this interview
         self.follow_ups = []
@@ -52,19 +52,41 @@ class Interview:
         self.spent = 0.0  # rupees
         self.lock = Lock()
 
+    def _fits(self, q):
+        """Does this question make sense for this person and job?"""
+        known = {"job" if self.job else "no job", *self.facts}
+        return q.get("needs") in {None, *known} and q.get("unless") not in known
+
     def _choose(self):
         """The questions for this interview. In a whole one, each place gets one of the questions written for it, by chance."""
-        questions = brain.SCRIPT["questions"]
+        questions = [q for q in brain.SCRIPT["questions"] if self._fits(q)]
         if self.practice == "signed":
             return [q["id"] for q in questions if q.get("clip") in brain.signed_clips()]
         if self.practice == "hard":
             return [q["id"] for q in questions if q["kind"] == "hard"]
         if self.practice == "short":
             return list(SHORT)
-        makes_sense = {None, "job" if self.job else "no job", *self.facts}
         left_out = "usual" if self.easy else "easy"
-        fitting = [q for q in questions if "place" in q and q.get("only") != left_out and q.get("needs") in makes_sense]
+        fitting = [q for q in questions if "place" in q and q.get("only") != left_out]
         return [random.choice([q["id"] for q in fitting if q["place"] == place]) for place in sorted({q["place"] for q in fitting})]
+
+    def _learn(self, learnt):
+        """Choose again among the questions still to come, now that Kiran knows, for example, whether they have worked before."""
+        before = set(self.facts)
+        self.facts |= {k for k, yes in learnt.items() if yes}
+        if "worked" in self.facts:
+            self.facts.discard("not worked")
+        if self.facts == before or self.practice not in ("all", "signed"):
+            return
+        asked, chosen = self.order[: self.at + 1], self._choose()
+        if self.practice == "signed":
+            self.order = asked + [q for q in chosen if q not in asked]
+        else:  # only what no longer fits, because a question for their job may already be on its way for the others
+            possible = {q["id"] for q in brain.SCRIPT["questions"] if self._fits(q)}
+            self.order = asked + [q if q in possible else new for q, new in zip(self.order[len(asked):], chosen[len(asked):])]
+        for q in self.order:
+            self.answers.setdefault(q, "")
+            self.points.setdefault(q, {})
 
     @property
     def question(self):
@@ -179,14 +201,14 @@ class Interview:
             self.asking_job = False
             return self._finish()
         if result["points"].get("job", 0) >= brain.COVERED:
-            self.job = brain.name_job(text)
+            self.job = brain.name_job(text) or brain.name_job(text)  # Prism saw a job, so an empty reply is worth a second try
         if self.job:
-            self.facts = {k for k in ("company", "customers") if result["points"].get(k, 0) >= brain.COVERED}
+            self.facts |= {k for k in ("company", "customers") if result["points"].get(k, 0) >= brain.COVERED}
             self.order = self._choose()  # now with questions that make sense for this job
             self.answers = {q: "" for q in self.order}
             self.points = {q: {} for q in self.order}
-        if self.job and not self.easy:  # a situation to imagine is hard work, so the simple wording leaves it out
-            swaps = {"on-the-job": 5} | ({"job-skill": 3} if description else {})  # which question, and the place it takes
+        if self.job and not self.easy and self.practice == "all":  # a situation to imagine is hard work, so the simple wording leaves it out
+            swaps = {"on-the-job": 5} | ({"job-skill": 4} if description else {})  # which question, and the place it takes
             if ready := brain.ready_situations(self.job):
                 self.order[swaps.pop("on-the-job") - 1] = chosen = random.choice(ready)
                 self.answers[chosen], self.points[chosen] = "", {}
@@ -245,7 +267,8 @@ class Interview:
         if doing == "repeat":
             simpler = brain.question_text(asked, self.language, True)
             if self.follow_ups:
-                return [self.say(self.follow_ups[-1], asks=(self.follow_ups[-1], self.language))]
+                simpler = brain.in_language(brain.QUESTIONS[q]["ask_about"][self.asking], self.language)  # written in advance, so it is clear on its own
+                return [self.say(simpler, asks=(simpler, self.language))]
             return [self.say(simpler, q, self._original(easy=True))]
         if doing == "stop":
             return self._finish()
@@ -254,8 +277,9 @@ class Interview:
 
         if doing == "enough" and self.answers[q]:
             return self._move_on(self._fixed("thanks_2"))  # no more pushing
-        elsewhere = {} if self.trying else brain.QUESTIONS[q].get("asked_in", {})  # {point: the question that asks about it}
-        missing = brain.next_missing({k: v for k, v in result["points"].items() if elsewhere.get(k) not in self.order})
+        elsewhere = brain.QUESTIONS[q].get("asked_in", {})  # {point: the question that asks about it}
+        known = [*self.order, *(["what-job"] if self.job else [])]
+        missing = brain.next_missing({k: v for k, v in result["points"].items() if elsewhere.get(k) not in known})
         words = ""
         if missing and len(self.follow_ups) < brain.MAX_FOLLOW_UPS:
             earlier = [self.answers[x] for x in self.order[: self.at] if self.answers[x]]
@@ -263,10 +287,13 @@ class Interview:
         # kept only now, so that sending again after a failure does not save the answer twice
         self.answers[q] = so_far
         self.points[q] = result["points"]
+        self._learn(result.get("learnt", {}))
         if words:
             self.follow_ups.append(words)
             self.asking = missing
             return [self.say(words, asks=(words, self.language))]
+        if brain.QUESTIONS[q].get("asks_back") and result["points"].get("question", 0) >= brain.COVERED:
+            return self._move_on(self._fixed("asked_back"))
         return self._move_on(self._fixed(("thanks", "thanks_2", "thanks_3")[self.at % 3]))
 
     def _move_on(self, lead):

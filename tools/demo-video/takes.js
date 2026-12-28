@@ -243,7 +243,7 @@ exports.deaf = async (t) => {
   await t.click('#done', { wait: 0.6 });
   t.cut();
   await t.yourTurn();
-  while (!(await t.page.evaluate(() => document.querySelector('#captions').textContent.includes('hat support or help')))) {
+  while (!(await t.page.evaluate(() => document.querySelector('#captions').textContent.includes('anything you need from us')))) {
     await t.click('#skip');
     await t.yourTurn();
   }
@@ -279,9 +279,15 @@ exports.signed = async (t) => {
   await t.click('input[value=signed]', { at: [0.88, 0.6] });
   await t.run(0.6);
   await t.click('#next', { wait: 0 });
+  t.cut();
+  await t.yourTurn(); // Kiran first asks about the job, in writing
+  const jobAsked = await t.page.evaluate(() => document.querySelector('#signed-words').textContent);
+  await t.type('Data entry work', 1e5);
+  await t.click('#done', { wait: 0 });
+  t.filming = true;
   const signs = (before) => t.until((b) => ![b, ''].includes(document.querySelector('#signed-words').textContent), 3600, before);
   const words = () => t.page.evaluate(() => document.querySelector('#signed-words').textContent);
-  await signs('');
+  await signs(jobAsked);
   const first = await words();
   t.quiet(); // the app writes the words under Kiran itself
   await t.yourTurn();
