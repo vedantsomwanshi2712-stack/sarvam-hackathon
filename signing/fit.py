@@ -180,6 +180,9 @@ def fit_hand(views, solid, solid_ok, forearm, start, start_ok, wrist_at, fps=25,
             on = noted["bend_w"]
             loss = loss + 6 * (on * (noted["firm"] * (fingers[..., 1:] - noted["bend"]) ** 2).sum(-1)).sum()
             loss = loss + 2 * (noted["closed"] * fingers[..., 0] ** 2).sum() + 6 * fold_thumb(pts / size.exp(), noted["thumb_w"])
+            tips = pts[:, 4::4] / size.exp()  # skin touches when the bones end about 13 mm from the middle
+            apart = torch.relu((tips - tips.mean(1, keepdim=True)).norm(dim=-1) - 0.013)
+            loss = loss + 6 * (noted["bunched"][:, None] * (apart / 0.02) ** 2).sum()
             point = torch.nn.functional.normalize(pts[:, 8] - pts[:, 5], dim=-1)
             loss = loss + 10 * (noted["aim_w"] * (1 - (point * noted["aim"]).sum(-1))).sum()
         opt.zero_grad()

@@ -6,7 +6,7 @@ You can say no. "No" helps us.
 
 ## The easy way
 
-Use the check page (`web/signing/check.html`, or the link Vedant sends you). It shows one clip at a time, asks these questions, and gives you your answers to copy and send. It also has 45 single words and short phrases, if you have more time. The questions matter most.
+Use the check page (`web/signing/check.html`, or the link Vedant sends you). It shows one clip at a time, asks these questions, and gives you your answers to copy and send. It also has 48 single words and short phrases, if you have more time. The questions matter most.
 
 ## On paper
 

@@ -1,4 +1,5 @@
 /* The word page and the check page. Colours and type come from ../style.css. */
+#stage { opacity: 1; }
 #stage canvas { width: 100%; height: 100%; }
 #panel { padding-top: clamp(24px, 6dvh, 64px); }
 .bar { position: sticky; top: 0; z-index: 1; background: var(--paper); padding: 12px 0; margin-bottom: 8px; }
@@ -18,4 +19,5 @@ legend { padding: 0; margin: 0 0 8px; font-weight: 600; }
 #saw { display: block; width: 100%; min-height: 52px; padding: 8px 16px; margin-top: 4px; }
 #words-shown { font-size: 1.4em; font-weight: 500; }
 @media (max-width: 800px) { #stage { height: 38dvh; position: sticky; top: 0; z-index: 2; } .bar { position: static; } }
-@media (min-width: 801px) { main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } #panel { padding-inline: 48px; } }
+@media (min-width: 801px) { main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } #panel { padding-inline: 48px; }
+  #stage { inset: 0 50% 0 0; } }

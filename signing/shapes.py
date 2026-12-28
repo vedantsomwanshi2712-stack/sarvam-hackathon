@@ -11,6 +11,7 @@ as x (right in the picture), y (up) and z (towards the camera). Frames are count
 A shape is five letters: thumb, index, middle, ring, little.
   fingers  1 straight   b slightly bent   c curved   h hooked   p bent to meet the thumb
            f folded into the palm   . leave to the trackers
+           "tpppp" is a bunched hand: all five fingertips together
   thumb    s on the side of a fist   a across the folded fingers   o held out   t touching the index tip
 """
 import json
@@ -52,6 +53,7 @@ def held(lines, numbers, flip):
     bend, bend_w = np.zeros((n, 4, 3)), np.zeros((n, 4))
     firm = np.ones((n, 4, 3))  # how strictly each joint follows the note
     closed = np.zeros((n, 4))  # folded fingers lie side by side, open ones may spread
+    bunched = np.zeros(n)  # all five fingertips together
     thumb_w = np.zeros((n, len(THUMBS)))
     aim, aim_w = np.zeros((n, 3)), np.zeros(n)
     for first, last, shape, *point in lines:
@@ -66,11 +68,14 @@ def held(lines, numbers, flip):
                     firm[on] *= np.where(np.arange(4)[:, None] == k, 0.1, 1)
                 if point and k == 0:  # the knuckle is free, so the finger can point where it should
                     firm[on, 0, 0] = 0.05
-        if shape[0] != ".":
+        if shape == "tpppp":
+            bunched[on], closed[on] = 1, 0
+            thumb_w[on, THUMBS["o"]] = 1  # bunching already brings the thumb in
+        elif shape[0] != ".":
             thumb_w[on, THUMBS[shape[0]]] = 1
         if point:
             way = np.array(point[0], float) * ([-1, 1, 1] if flip else 1)
-            aim[(numbers >= first - 6) & (numbers <= last + 6)] = way / np.linalg.norm(way)
+            aim[on | (numbers >= first - 6) & (numbers <= last + 6) & (aim_w == 0)] = way / np.linalg.norm(way)
             aim_w[on] = 1
     soft = lambda w: gaussian_filter1d(w, 1.5, axis=0)
-    return {"bend": bend, "firm": firm, "closed": soft(closed), "bend_w": soft(bend_w), "thumb_w": soft(thumb_w), "aim": aim, "aim_w": soft(aim_w)}
+    return {"bend": bend, "firm": firm, "closed": soft(closed), "bunched": gaussian_filter1d(bunched, 0.6), "bend_w": soft(bend_w), "thumb_w": soft(thumb_w), "aim": aim, "aim_w": soft(aim_w)}
