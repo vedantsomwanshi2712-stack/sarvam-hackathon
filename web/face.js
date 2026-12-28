@@ -19,8 +19,9 @@ const MOODS = {
 const SHOTS = { home: [0.97, 1.4], evening: [1.02, 1.31], setup: [1, 1.345], interview: [0.95, 1.34], notes: [1.04, 1.34] };
 
 /** panel: the sheet of paper beside Kiran. The room fills the stage, and Kiran sits in the space the paper leaves free.
+    words: the strip under Kiran with the words of a signed question. The picture ends above it, so it never covers a hand.
     tired: called when even the softer picture is too much for this computer. */
-export async function showFace(stage, calm, panel, tired = () => {}) {
+export async function showFace(stage, calm, panel, words, tired = () => {}) {
   const scene = new THREE.Scene();
   light(scene);
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
@@ -31,9 +32,10 @@ export async function showFace(stage, calm, panel, tired = () => {}) {
   let signer = null, sharp = Math.min(devicePixelRatio, 2);
   let shot = document.body.dataset.screen, aim, eye;
   const edge = new THREE.Vector3();
+  const height = () => stage.clientHeight - words.offsetHeight;
   const fit = () => {
-    const w = stage.clientWidth, h = stage.clientHeight;
-    if (!w || !h) return;
+    const w = stage.clientWidth, h = height();
+    if (!w || h <= 0) return;
     const free = panel.getBoundingClientRect().left - stage.getBoundingClientRect().left;
     let left = 0, wide = w; // the part of the picture that is free for Kiran
     if ((shot === 'home' || shot === 'evening') && w > 800) { left = w * 0.5; wide = w - left; } else if (free > 240) wide = Math.min(free, w);
@@ -51,14 +53,14 @@ export async function showFace(stage, calm, panel, tired = () => {}) {
       aim = strip ? { away: 2.2, high: 1.54, look: 1.35 } : { away: Math.max(2.5, 1.78 / camera.aspect) * near, high: 1.56, look };
     }
     Object.assign(aim, { left, wide });
-    stage.style.setProperty('--free', `${wide}px`); // the words under a signed question stay beside the panel, not behind it
+    stage.style.setProperty('--free', `${wide}px`); // the words of a signed question stay beside the panel, not behind it
     if (!eye || calm || signer) eye = { ...aim, away: aim.away * (eye || calm ? 1 : 1.22) }; // the first time, the camera comes in from further back
     renderer.setPixelRatio(sharp);
-    renderer.setSize(w, h, false);
+    renderer.setSize(w, h);
     look();
   };
   const look = () => {
-    const w = stage.clientWidth, h = stage.clientHeight;
+    const w = stage.clientWidth, h = height();
     camera.aspect = eye.wide / h;
     camera.setViewOffset(eye.wide, h, -eye.left, 0, w, h);
     camera.position.set(0, eye.high, eye.away);
@@ -71,6 +73,7 @@ export async function showFace(stage, calm, panel, tired = () => {}) {
   const watch = new ResizeObserver(fit);
   watch.observe(stage);
   watch.observe(panel);
+  watch.observe(words);
   fit();
   const kiran = await Character.load(scene);
   kiran.calm = calm;
