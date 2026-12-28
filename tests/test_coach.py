@@ -204,9 +204,9 @@ class TheJob(InterviewCase):
         self.assertTrue(lines[-1]["text"].endswith(" A shelf is empty. What would you do?"))
         self.assertEqual(lines[-1]["steps"], 6)
 
-    def test_a_pasted_advert_gives_two_questions_and_is_not_an_answer(self):
-        with patch.object(brain, "is_advert", return_value=True):
-            self.name_a_job("A question from the advert?")
+    def test_a_pasted_job_description_gives_two_questions_and_is_not_an_answer(self):
+        with patch.object(brain, "is_job_description", return_value=True):
+            self.name_a_job("A question from the job description?")
         for _ in range(2):
             self.reply("", judged(doing="skip"))
         self.assertEqual(self.interview.question, "job-skill")

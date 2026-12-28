@@ -21,8 +21,8 @@
       "id": "what-job",
       "kind": "job",
       "source": "written by us, not from a real interview",
-      "ask": "First, which job are you preparing for? If you know the company, tell me that too. You can also paste a job advert.",
-      "easy": "What job do you want? You can also paste a job advert.",
+      "ask": "First, which job are you preparing for? If you know the company, tell me that too. You can also paste a job description.",
+      "easy": "What job do you want? You can also paste a job description.",
       "points": {
         "job": "Does the answer name a kind of job or work that the candidate would like?",
         "company": "Does the answer name a company or employer that the candidate is applying to?",
@@ -506,7 +506,7 @@
       "id": "job-skill",
       "kind": "job",
       "source": "written by Kiran during the interview",
-      "_note": "Used only when someone pastes a job advert. Kiran replaces this wording with a question about one thing the advert asks for.",
+      "_note": "Used only when someone pastes a job description. Kiran replaces this wording with a question about one thing it asks for.",
       "ask": "Tell me about a time when you used a skill that this job needs.",
       "easy": "Tell me about one skill you have for this job.",
       "points": {
