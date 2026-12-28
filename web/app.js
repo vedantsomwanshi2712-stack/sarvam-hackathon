@@ -381,8 +381,9 @@ $('setup').onsubmit = async (event) => {
     });
     talk = { id, language, clips: Promise.resolve(), turn: 0, lines: [] };
     $('interview').classList.toggle('signed', lines.some((l) => l.clip));
+    if (lines.some((l) => l.clip)) settings.captions = true; // signs always start with the words beside them
     $('captions').replaceChildren();
-    for (const part of ['captions', 'answer']) $(part).lang = spoken(code);
+    for (const part of ['captions', 'answer', 'signed-words']) $(part).lang = spoken(code);
     $('pace').value = settings.pace;
     showSecondLanguages();
     toggles();
@@ -399,6 +400,7 @@ $('setup').onsubmit = async (event) => {
 
 function toggles() {
   $('captions').hidden = !settings.captions;
+  $('stage').classList.toggle('no-words', !settings.captions);
   $('also').hidden = !settings.captions || !$('also-text').textContent;
   $('captions-toggle').setAttribute('aria-pressed', settings.captions);
   $('voice-toggle').setAttribute('aria-pressed', settings.voice);
@@ -494,8 +496,15 @@ function play(buffer, caption) {
   });
 }
 
+/** Nobody can read and watch hands at the same moment, so a written line gets its own time before the signing starts. */
+async function timeToRead(text, turn) {
+  const end = performance.now() + Math.min(9000, 1000 + text.length * 55);
+  while (performance.now() < end && turn === talk?.turn && !talk.jumpedIn) await new Promise((go) => setTimeout(go, 100));
+}
+
 async function kiranSays(lines, repeat = false) {
   const turn = ++talk.turn; // a newer turn stops this one
+  $('signed-words').hidden = true;
   talk.sending = false;
   stopListening();
   busy(true);
@@ -533,10 +542,14 @@ async function kiranSays(lines, repeat = false) {
       await faceReady;
       if (turn !== talk?.turn) return;
       status('Kiran is signing');
+      $('signed-words').textContent = said.text; // close to the hands, so nobody has to look away to read
+      $('signed-words').hidden = false;
       signing = face.sign(said.clip).catch((e) => console.warn('Could not sign:', e)); // the caption is there too
     }
     if (buffer) await play(buffer, repeat ? null : $('captions').lastElementChild);
+    else if (!settings.voice && lines[i + 1]?.clip) await timeToRead(said.text, turn);
     await signing;
+    if (turn === talk?.turn) $('signed-words').hidden = true;
     if (!buffer && settings.voice) { settings.captions = true; toggles(); }
     if (turn !== talk?.turn) return;
   }
