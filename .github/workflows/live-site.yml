@@ -1,11 +1,11 @@
 # Is the live site up? Render's free plan puts it to sleep after 15 quiet minutes, and waking takes over a minute.
 # During that time an automatic link check gets an error page. A visit every 10 minutes also keeps it awake.
-# GitHub sometimes starts these late, so the site can still fall asleep now and then.
+# GitHub often starts these late or skips them, so an outside monitor on a 5-minute timer is the reliable way.
 name: Live site
 
 on:
   schedule:
-    - cron: "*/10 * * 12,1 *" # December and January only: the hackathon and its judging
+    - cron: "3-59/10 * * 12,1 *" # not on the hour, when GitHub is busiest. December and January only: the hackathon and its judging
   workflow_dispatch:
 
 permissions: {}
