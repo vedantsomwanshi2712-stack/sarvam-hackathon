@@ -467,10 +467,10 @@ button.switch { display: inline-flex; align-items: center; gap: 10px; text-decor
 .request h3 + p, .request p + p { margin-bottom: 8px; }
 .request [role=status] { font-weight: 500; }
 
-/* the words of a signed question, close to the hands */
-#signed-words { position: absolute; z-index: 1; bottom: 16px; left: calc(var(--free, 100%) / 2); translate: -50%; margin: 0; width: max-content; max-width: calc(var(--free, 100%) - 32px);
-  padding: 8px 18px; border-radius: 14px; background: var(--night); color: #fff; font-size: clamp(1.2em, 1em + .8vw, 1.7em); font-weight: 500; line-height: 1.25; text-align: center; text-wrap: balance; }
-.no-words #signed-words { display: none; }
+/* the words of a signed question: a strip under Kiran, never over the hands */
+#signed-words { position: absolute; inset: auto auto 0 0; width: var(--free, 100%); max-width: none; display: none; margin: 0; min-height: 3.6em; padding: 10px 16px;
+  background: var(--night); box-shadow: 100vw 0 var(--night); /* goes on behind the panel */ color: #fff; font-size: clamp(1.2em, 1em + .8vw, 1.7em); font-weight: 500; line-height: 1.25; text-align: center; text-wrap: balance; place-content: center; }
+body:has(#interview.signed:not([hidden])) #stage:not(.no-words) #signed-words { display: grid; }
 
 /* signing needs width for the arms, not height */
 [data-screen=interview] main:has(#interview.signed) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
@@ -479,7 +479,8 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
 @media (max-width: 1100px) { #panel { padding-inline: 36px; } }
 @media (max-width: 800px) {
   main, [data-screen=interview] main:has(#interview.signed) { grid-template-columns: minmax(0, 1fr); align-content: start; }
-  #stage { height: 30dvh; position: static; background: linear-gradient(var(--wall) 64%, var(--wall-line) 64%, var(--wall-line) calc(64% + 3px), var(--wall-low) calc(64% + 3px)); }
+  #stage { height: 30dvh; position: relative; top: auto; background: linear-gradient(var(--wall) 64%, var(--wall-line) 64%, var(--wall-line) calc(64% + 3px), var(--wall-low) calc(64% + 3px)); }
+  body:has(#interview.signed:not([hidden])) #stage { height: max(56dvh, 300px); } /* hands and face must be big enough to read */
   #light { display: none; }
   #bar { padding: 6px 16px; }
   #brand { font-size: 1.15em; min-height: 44px; }
@@ -531,10 +532,9 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
 @media (max-width: 800px) and (min-height: 700px) {
   body:not([data-screen=home]) #stage { height: 24dvh; position: sticky; top: 0; z-index: 2; }
   html:has([data-screen=setup], [data-screen=interview]) { scroll-padding-top: 26dvh; }
-  /* hands and face must be big enough to read */
-  body:has(#interview.signed:not([hidden])) #stage { height: 42dvh; }
-  html:has(#interview.signed:not([hidden])) { scroll-padding-top: 44dvh; }
-  .large #stage { position: static; }
+  body:has(#interview.signed:not([hidden])) #stage { height: 48dvh; }
+  html:has(#interview.signed:not([hidden])) { scroll-padding-top: 50dvh; }
+  .large #stage { position: relative; top: auto; }
   html:has(.large) { scroll-padding-top: 0; }
   html:has([data-screen=home]) { scroll-padding: 0; }
 }
