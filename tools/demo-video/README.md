@@ -1,6 +1,6 @@
 # Demo video
 
-Films the real app and turns it into a video of about 5 minutes.
+Films the real app and turns it into a video of about 5 and a half minutes.
 
 | File | What it does |
 |---|---|
@@ -21,6 +21,6 @@ node film.js film      # films with the same replies, and costs no credits (abou
 python edit.py         # writes build/demo-video.mp4
 ```
 
-The film has five parts: `start` (the home page and setup), `hindi`, `advert` (a pasted job advert, with a second language under each question), `ways` (setup for a deaf person) and `deaf`. After a change to one screen, name the part to redo it alone, such as `node film.js film start`.
+The film has six parts: `start` (the home page and setup), `hindi`, `advert` (a pasted job description, with a second language under each question), `ways` (setup for a deaf person), `deaf` and `signed` (two questions in Indian Sign Language). After a change to one screen, name the part to redo it alone, such as `node film.js film start`.
 
 **What is real.** The app, Kiran, and every reply, note and message come from the running app and Sarvam. Parts of the interview are left out between questions. The answers are made up, and the candidate's voice is a computer voice. To use a real person, save their recordings over `build/voices/c_*.wav`, delete `build/replies` and record again. Kiran may then reply differently, so check `english.json` and the three notes at the top of `edit.py`.

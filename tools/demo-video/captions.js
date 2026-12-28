@@ -37,7 +37,7 @@ h1{font-family:Display;font-size:220px;line-height:.95;letter-spacing:-.01em}#en
   await p.setContent(page(`<div id="end"><h1>Kiran</h1><p style="margin-top:26px;font-size:46px">Interview practice for people with disabilities in India, in 11 languages.</p>
 <p style="margin-top:90px;font-weight:650;font-size:50px">interview-practice-coach-7k6p.onrender.com</p><p>github.com/vedantsomwanshi2712-stack/sarvam-hackathon</p>
 <p style="margin-top:auto">Built with Sarvam: Saaras listens, Prism checks, Sarvam 105B replies, Bulbul speaks, Sarvam Translate shows a second language.</p>
-<p style="font-size:30px;color:#4a5459;margin-top:14px">The answers in this video are made up, and every voice is a Bulbul computer voice.</p></div>`));
+<p style="font-size:30px;color:#4a5459;margin-top:14px">The answers in this video are made up, and every voice is a Bulbul computer voice.<br>Signs copied from EnAble India and ISLRTC (Government of India) videos.</p></div>`));
   await p.evaluate(() => document.fonts.load('600 30px Anek'));
   await p.screenshot({ path: `${BUILD}/end.png` });
   await b.close();

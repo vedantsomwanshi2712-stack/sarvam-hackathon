@@ -48,7 +48,7 @@
     "say": "You can keep the notes on your own device, or print them."
   },
   "n_advert": {
-    "say": "You can also paste a job advert. Kiran asks about the skills in it."
+    "say": "You can also paste a job description. Kiran asks about the skills in it."
   },
   "n_also": {
     "say": "And with Sarvam Translate, each question can also appear in a second language."
@@ -61,6 +61,9 @@
   },
   "n_message": {
     "say": "Kiran turns what you asked for into a message you can send to an employer, and asks for nothing else."
+  },
+  "n_sign": {
+    "say": "Kiran can also sign seven interview questions in Indian Sign Language. The movement is copied from real signers, and the words stay on screen."
   },
   "n_end": {
     "say": "Practise your interview, at your own pace."
