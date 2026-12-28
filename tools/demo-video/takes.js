@@ -283,14 +283,13 @@ exports.signed = async (t) => {
   const words = () => t.page.evaluate(() => document.querySelector('#signed-words').textContent);
   await signs('');
   const first = await words();
-  t.caption('Kiran, signing', first);
+  t.quiet(); // the app writes the words under Kiran itself
   await t.yourTurn();
   await t.run(1.2);
   t.cut();
   await t.click('#skip');
   await signs(first); // the next question, from the moment Kiran signs it
   t.filming = true;
-  t.caption('Kiran, signing', await words());
   await t.yourTurn();
   await t.run(1.6);
 };
