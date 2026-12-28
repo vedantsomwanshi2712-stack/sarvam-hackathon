@@ -17,5 +17,5 @@ Everything said is also written: English captions run under the app for the whol
 ## Still to come
 
 - A real person's voice for the answers. It is a computer voice now, and the video says so. Ask before using anyone's voice.
-- Signed questions, only after a deaf person or a signer has checked them.
+- The signed interview. The eight questions were approved on 28 December 2026, so it can be filmed now. The single words and greetings are not approved, so leave them out.
 - Words from testers, named only the way each person chose.

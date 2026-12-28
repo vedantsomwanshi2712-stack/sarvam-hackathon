@@ -51,6 +51,7 @@ export async function showFace(stage, calm, panel, tired = () => {}) {
       aim = strip ? { away: 2.2, high: 1.54, look: 1.35 } : { away: Math.max(2.5, 1.78 / camera.aspect) * near, high: 1.56, look };
     }
     Object.assign(aim, { left, wide });
+    stage.style.setProperty('--free', `${wide}px`); // the words under a signed question stay beside the panel, not behind it
     if (!eye || calm || signer) eye = { ...aim, away: aim.away * (eye || calm ? 1 : 1.22) }; // the first time, the camera comes in from further back
     renderer.setPixelRatio(sharp);
     renderer.setSize(w, h, false);
