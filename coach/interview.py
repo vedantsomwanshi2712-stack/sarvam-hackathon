@@ -167,9 +167,9 @@ class Interview:
 
     def _job_answer(self, text):
         """Kiran asked which job. Any answer is fine, and no answer is fine too."""
-        advert = text if brain.is_advert(text) else ""
+        description = text if brain.is_job_description(text) else ""
         result = brain.check("what-job", text)
-        if advert:
+        if description:
             result |= {"doing": "answer", "points": result["points"] | {"job": 1}}
         if pause := self._pause(result):
             return pause
@@ -186,12 +186,12 @@ class Interview:
             self.answers = {q: "" for q in self.order}
             self.points = {q: {} for q in self.order}
         if self.job and not self.easy:  # a situation to imagine is hard work, so the simple wording leaves it out
-            swaps = {"on-the-job": 5} | ({"job-skill": 3} if advert else {})  # which question, and the place it takes
+            swaps = {"on-the-job": 5} | ({"job-skill": 3} if description else {})  # which question, and the place it takes
             if ready := brain.ready_situations(self.job):
                 self.order[swaps.pop("on-the-job") - 1] = chosen = random.choice(ready)
                 self.answers[chosen], self.points[chosen] = "", {}
             self.coming = {
-                self.order[place - 1]: (new, background.submit(brain.write_job_question, new, self.job, self.language, self.easy, advert))
+                self.order[place - 1]: (new, background.submit(brain.write_job_question, new, self.job, self.language, self.easy, description))
                 for new, place in swaps.items()
             }
         thanks = self._fixed("job_known" if self.job else "job_open")

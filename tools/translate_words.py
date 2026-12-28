@@ -31,7 +31,10 @@ def think(*args, **options):
     return ask_105b(*args, **options)
 
 
+JOB_DESCRIPTION = "Kiran, a woman, asks this. A job description is the text where a company explains a job. Use the words that job seekers use every day, or the English term in the language's own script. Do not use the word for an advertisement"
 HINTS = {
+    "First, which job are you preparing for? If you know the company, tell me that too. You can also paste a job description.": JOB_DESCRIPTION,
+    "What job do you want? You can also paste a job description.": JOB_DESCRIPTION,
     "Voice and language by Sarvam AI": "a short label, like 'Photos by Asha'",
     "I am careful with numbers.": "a man answers an interview question about his strengths",
     "I kept the accounts for our college festival, and I found a mistake in a bill.": "a man answers an interview question",
