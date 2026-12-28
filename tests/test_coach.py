@@ -298,7 +298,7 @@ class QuestionsThatMakeSense(unittest.TestCase):
                     self.assertTrue(ask.endswith("?") and ask.count("?") == 1, ask)
 
     def test_nobody_is_asked_about_salary(self):
-        self.assertNotIn("salary-expectation", brain.QUESTIONS)
+        self.assertFalse([q["id"] for q in brain.QUESTIONS.values() if "salary" in q["ask"].lower()])
 
 
 class PractiseNext(InterviewCase):
@@ -326,10 +326,10 @@ class SignedQuestions(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             clips = Path(folder) / "web" / "signing" / "clips"
             clips.mkdir(parents=True)
-            (clips / "index.json").write_text('[{"id": "salary", "checked": true}, {"id": "shifts", "checked": false}]')
+            (clips / "index.json").write_text('[{"id": "relocate", "checked": true}, {"id": "shifts", "checked": false}]')
             with patch.object(brain, "CONTENT", Path(folder) / "content"), patch.dict("os.environ", {"SHOW_UNCHECKED_SIGNS": ""}):
                 interview = Interview("en-IN", practice="signed")
-        self.assertEqual(interview.order, ["signed-salary"])
+        self.assertEqual(interview.order, ["signed-relocate"])
 
 
 class PractisingAgain(InterviewCase):

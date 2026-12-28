@@ -661,26 +661,6 @@
       }
     },
     {
-      "id": "signed-salary",
-      "kind": "standard",
-      "clip": "salary",
-      "source": "EnAble India's sign language interview videos",
-      "ask": "How much salary do you want?",
-      "easy": "How much salary do you want?",
-      "points": {
-        "amount": "Does the answer give an amount, a range, or a polite way of leaving it open?",
-        "reason": "Does the answer give a reason, such as experience, skills or the usual pay for the work?"
-      },
-      "ask_about": {
-        "amount": "What pay do you have in mind?",
-        "reason": "Why is that amount right for you?"
-      },
-      "start": {
-        "amount": "The pay I have in mind is …",
-        "reason": "This is right for me because …"
-      }
-    },
-    {
       "id": "signed-shifts",
       "kind": "standard",
       "clip": "shifts",

@@ -286,7 +286,6 @@
     "What did you do after you left your last job?": "আগের চাকরি ছাড়ার পর আপনি কী করেছিলেন?",
     "Why do you want a job?": "আপনি কেন চাকরি করতে চান?",
     "Why do you want to work in this company?": "আপনি এই কোম্পানিতে কেন কাজ করতে চান?",
-    "How much salary do you want?": "আপনি কত বেতন আশা করছেন?",
     "Are you ready to work in shifts?": "আপনি কি শিফটে কাজ করতে প্রস্তুত?",
     "Are you ready to relocate for work?": "কাজের জন্য আপনি কি অন্য জায়গায় যেতে প্রস্তুত?",
     "What have you studied?": "আপনি কী কী পড়েছেন?",
@@ -344,8 +343,6 @@
     "What did you do in that time, if you want to say?": "আপনি চাইলে বলতে পারেন, ওই সময়ে আপনি কী করেছিলেন?",
     "What work do you want now?": "এখন আপনি কী কাজ করতে চান?",
     "What would you like to do there?": "সেখানে আপনি কী করতে পছন্দ করবেন?",
-    "What pay do you have in mind?": "আপনার মনে কত বেতন ধরা আছে?",
-    "Why is that amount right for you?": "এই পরিমাণ টাকা আপনার জন্য কেন সঠিক?",
     "Would you be able to move for work?": "কাজের জন্য আপনি অন্য জায়গায় যেতে পারবেন?",
     "What would you need in order to move?": "অন্য জায়গায় যাওয়ার জন্য আপনার কী প্রয়োজন হবে?",
     "My job goal is …": "আমার চাকরির লক্ষ্য হলো …",
@@ -405,8 +402,6 @@
     "A job matters to me because …": "একটি চাকরি আমার কাছে গুরুত্বপূর্ণ কারণ …",
     "What I like about this company is …": "এই কোম্পানির যে বিষয়টা আমার পছন্দ তা হলো …",
     "One thing for me to do there is …": "সেখানে আমার করার মতো একটি কাজ হলো …",
-    "The pay I have in mind is …": "আমি যে বেতন আশা করছি তা হলো …",
-    "This is right for me because …": "এটা আমার জন্য সঠিক কারণ …",
     "About moving for work, my answer is …": "কাজের জন্য অন্য জায়গায় যাওয়ার বিষয়ে আমার উত্তর হলো …",
     "To live in a new city, this would help me: …": "নতুন শহরে থাকার জন্য, এটি আমাকে সাহায্য করবে: …"
   }

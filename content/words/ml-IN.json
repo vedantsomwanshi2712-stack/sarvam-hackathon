@@ -289,7 +289,6 @@
     "What did you do after you left your last job?": "അവസാനത്തെ ജോലി ഉപേക്ഷിച്ചതിന് ശേഷം നിങ്ങൾ എന്താണ് ചെയ്തത്?",
     "Why do you want a job?": "നിങ്ങൾക്ക് എന്തിനാണ് ഒരു ജോലി വേണ്ടത്?",
     "Why do you want to work in this company?": "എന്തുകൊണ്ടാണ് ഈ കമ്പനിയിൽ ജോലി ചെയ്യാൻ ആഗ്രഹിക്കുന്നത്?",
-    "How much salary do you want?": "നിങ്ങൾക്ക് എത്ര ശമ്പളമാണ് വേണ്ടത്?",
     "Are you ready to work in shifts?": "ഷിഫ്റ്റുകളിൽ ജോലി ചെയ്യാൻ നിങ്ങൾ തയ്യാറാണോ?",
     "Are you ready to relocate for work?": "ജോലിക്കായി താമസം മാറാൻ നിങ്ങൾ തയ്യാറാണോ?",
     "What have you studied?": "നിങ്ങൾ എന്തൊക്കെയാണ് പഠിച്ചിട്ടുള്ളത്?",
@@ -347,8 +346,6 @@
     "What did you do in that time, if you want to say?": "ആ സമയത്ത് നിങ്ങൾ എന്താണ് ചെയ്തതെന്ന് പറയാനുണ്ടോ?",
     "What work do you want now?": "ഇപ്പോൾ നിങ്ങൾക്ക് എന്ത് ജോലിയാണ് വേണ്ടത്?",
     "What would you like to do there?": "അവിടെ നിങ്ങൾക്ക് എന്ത് ചെയ്യാനാണ് ഇഷ്ടം?",
-    "What pay do you have in mind?": "നിങ്ങൾക്ക് എത്ര ശമ്പളമാണ് മനസ്സിലുള്ളത്?",
-    "Why is that amount right for you?": "ആ തുക നിങ്ങൾക്ക് അനുയോജ്യമാകാൻ കാരണം എന്താണ്?",
     "Would you be able to move for work?": "ജോലിയുടെ ഭാഗമായി മാറിത്താമസിക്കാൻ നിങ്ങൾക്ക് സാധിക്കുമോ?",
     "What would you need in order to move?": "മാറിത്താമസിക്കാൻ നിങ്ങൾക്ക് എന്തൊക്കെ ആവശ്യമാണ്?",
     "My job goal is …": "എന്റെ ജോലി ലക്ഷ്യം …",
@@ -408,8 +405,6 @@
     "A job matters to me because …": "ഒരു ജോലി എനിക്ക് പ്രധാനമാകുന്നത് എന്തുകൊണ്ടെന്നാൽ …",
     "What I like about this company is …": "ഈ കമ്പനിയെക്കുറിച്ച് എനിക്ക് ഇഷ്ടമുള്ളത് …",
     "One thing for me to do there is …": "അവിടെ എനിക്ക് ചെയ്യേണ്ട ഒരു കാര്യം ഇതാണ്: …",
-    "The pay I have in mind is …": "ഞാൻ പ്രതീക്ഷിക്കുന്ന ശമ്പളം …",
-    "This is right for me because …": "ഇത് എനിക്ക് അനുയോജ്യമാണ് കാരണം …",
     "About moving for work, my answer is …": "ജോലിയുടെ ആവശ്യത്തിനായി താമസം മാറുന്നതിനെക്കുറിച്ച്, എന്റെ മറുപടി …",
     "To live in a new city, this would help me: …": "ഒരു പുതിയ നഗരത്തിൽ ജീവിക്കാൻ, ഇത് എന്നെ സഹായിക്കും: …"
   }

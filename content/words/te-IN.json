@@ -286,7 +286,6 @@
     "What did you do after you left your last job?": "మీరు మీ గత ఉద్యోగాన్ని వదిలేసిన తర్వాత ఏమి చేశారు?",
     "Why do you want a job?": "మీరు ఉద్యోగం ఎందుకు చేయాలనుకుంటున్నారు?",
     "Why do you want to work in this company?": "ఈ కంపెనీలో పనిచేయాలని మీరు ఎందుకు అనుకుంటున్నారు?",
-    "How much salary do you want?": "మీరు ఎంత జీతం ఆశిస్తున్నారు?",
     "Are you ready to work in shifts?": "మీరు షిఫ్టులలో పనిచేయడానికి సిద్ధంగా ఉన్నారా?",
     "Are you ready to relocate for work?": "పని కోసం మీరు వేరే ప్రాంతానికి మారడానికి సిద్ధంగా ఉన్నారా?",
     "What have you studied?": "మీరు ఏమి చదివారు?",
@@ -344,8 +343,6 @@
     "What did you do in that time, if you want to say?": "ఆ సమయంలో మీరు ఏమి చేశారో, మీకు చెప్పాలని ఉంటే చెప్పండి.",
     "What work do you want now?": "ఇప్పుడు మీరు ఎలాంటి పని చేయాలనుకుంటున్నారు?",
     "What would you like to do there?": "అక్కడ మీరు ఏమి చేయాలనుకుంటున్నారు?",
-    "What pay do you have in mind?": "మీరు ఎంత జీతం ఆశిస్తున్నారు?",
-    "Why is that amount right for you?": "ఆ మొత్తం మీకు ఎందుకు సరైనది?",
     "Would you be able to move for work?": "పని కోసం మీరు వేరే చోటికి మారగలరా?",
     "What would you need in order to move?": "మారడానికి మీకు ఏమి అవసరం?",
     "My job goal is …": "నా ఉద్యోగ లక్ష్యం …",
@@ -405,8 +402,6 @@
     "A job matters to me because …": "నాకు ఉద్యోగం ఎందుకు ముఖ్యం అంటే …",
     "What I like about this company is …": "ఈ కంపెనీ గురించి నాకు నచ్చిన విషయం …",
     "One thing for me to do there is …": "అక్కడ నేను చేయాల్సిన ఒక పని …",
-    "The pay I have in mind is …": "నేను ఆశించే జీతం …",
-    "This is right for me because …": "ఇది నాకు సరైనది ఎందుకంటే …",
     "About moving for work, my answer is …": "పని కోసం వేరే చోటికి మారడం గురించి, నా సమాధానం …",
     "To live in a new city, this would help me: …": "కొత్త నగరంలో నివసించడానికి, ఇది నాకు ఇలా సహాయపడుతుంది: …"
   }

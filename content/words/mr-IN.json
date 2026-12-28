@@ -288,7 +288,6 @@
     "What did you do after you left your last job?": "मागची नोकरी सोडल्यानंतर तुम्ही काय केले?",
     "Why do you want a job?": "तुम्हाला नोकरी का हवी आहे?",
     "Why do you want to work in this company?": "तुम्हाला या कंपनीत का काम करायचे आहे?",
-    "How much salary do you want?": "तुम्हाला किती पगार हवा आहे?",
     "Are you ready to work in shifts?": "तुम्ही शिफ्टमध्ये काम करायला तयार आहात का?",
     "Are you ready to relocate for work?": "कामासाठी तुम्ही दुसरीकडे राहायला जायला तयार आहात का?",
     "What have you studied?": "तुम्ही काय शिकला आहात?",
@@ -346,8 +345,6 @@
     "What did you do in that time, if you want to say?": "तुम्हाला सांगायचे असल्यास, त्या वेळात तुम्ही काय केले?",
     "What work do you want now?": "आता तुम्हाला कोणते काम हवे आहे?",
     "What would you like to do there?": "तुम्हाला तिथे काय करायला आवडेल?",
-    "What pay do you have in mind?": "तुमच्या मनात किती पगाराचा विचार आहे?",
-    "Why is that amount right for you?": "ती रक्कम तुमच्यासाठी योग्य का आहे?",
     "Would you be able to move for work?": "कामासाठी तुम्हाला दुसरीकडे स्थलांतर करता येईल का?",
     "What would you need in order to move?": "स्थलांतर करण्यासाठी तुम्हाला काय लागेल?",
     "My job goal is …": "माझे नोकरीचे ध्येय म्हणजे …",
@@ -407,8 +404,6 @@
     "A job matters to me because …": "नोकरी माझ्यासाठी महत्त्वाची आहे कारण …",
     "What I like about this company is …": "या कंपनीबद्दल मला जे आवडते ते …",
     "One thing for me to do there is …": "तिथे मी एक गोष्ट केली पाहिजे, ती म्हणजे …",
-    "The pay I have in mind is …": "माझ्या मनातील पगार म्हणजे …",
-    "This is right for me because …": "हे माझ्यासाठी योग्य आहे कारण …",
     "About moving for work, my answer is …": "कामासाठी स्थलांतर करण्याबद्दल, माझे उत्तर आहे …",
     "To live in a new city, this would help me: …": "एका नवीन शहरात राहायला, याने मला मदत होईल: …"
   }
