@@ -593,7 +593,7 @@ main:has(#interview.signed:not([hidden])) #panel { padding-inline: 32px; }
   [data-screen=notes] #notes > .buttons { margin: 0; padding: 24px 40px 32px; border-top: 1px solid var(--hair); }
   #notes > .error { margin: 0 40px 16px; }
 }
-@media (min-width: 1500px) { #panel { justify-self: center; width: 780px; margin-inline: 0; } }
+@media (min-width: 1500px) { #panel { justify-self: center; width: min(780px, 100% - 40px); margin-inline: 0; } }
 
 @media print {
   button, details:not([open]) { display: none; }
