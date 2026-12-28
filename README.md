@@ -30,7 +30,7 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 | Silence never ends your turn. Only you do. | [`web/ears.js`](web/ears.js), and `ends_turn` in [`coach/brain.py`](coach/brain.py) |
 | One Sarvam model checks another: 105B writes, and Prism refuses anything unfair, made up or about how you speak. | `write_follow_up` and `feedback_is_good` in [`coach/brain.py`](coach/brain.py) |
 | You practise asking for support, and leave with a message you can send to a real employer. | `write_request` in [`coach/brain.py`](coach/brain.py) |
-| Kiran asks eight interview questions in Indian Sign Language, with movement copied from real signers. | "An interview in sign language" in the app, and [`signing/README.md`](signing/README.md) |
+| Kiran asks seven interview questions in Indian Sign Language, with movement copied from real signers. | "An interview in sign language" in the app, and [`signing/README.md`](signing/README.md) |
 | Five setups change how the interview works, not only how it looks. | [`content/setups.json`](content/setups.json) |
 | We tested it, and wrote down what failed too. | [Test results](docs/results.md) |
 
@@ -57,9 +57,9 @@ The fixed questions come from real interviews and a job coach's own lists. No pe
 
 ## An interview in Indian Sign Language
 
-Choose "An interview in sign language", and Kiran signs eight questions, such as "Why do you want a job?" The words are on screen too, and you can type your answers. Follow-up questions are only in writing, because we never build new signed sentences by joining single words.
+Choose "An interview in sign language", and Kiran signs seven questions, such as "Why do you want a job?" The words are on screen too, and you can type your answers. Follow-up questions are only in writing, because we never build new signed sentences by joining single words.
 
-The movement is copied from real signers: [EnAble India's interview videos](https://www.enableacademy.org/subcategory6-2/) for Deaf job seekers, and four signs from the [ISL Dictionary](https://islrtc.nic.in/) by the Indian Sign Language Research and Training Centre, Department of Empowerment of Persons with Disabilities, Ministry of Social Justice and Empowerment, Government of India. None of their video is shown. Our reviewer approved the eight questions on 28 December 2026. [How it is made](signing/README.md).
+The movement is copied from real signers: [EnAble India's interview videos](https://www.enableacademy.org/subcategory6-2/) for Deaf job seekers, and three signs ("job", "company" and "work") from the [ISL Dictionary](https://islrtc.nic.in/) by the Indian Sign Language Research and Training Centre, Department of Empowerment of Persons with Disabilities, Ministry of Social Justice and Empowerment, Government of India. None of their video is shown. Our reviewer approved the questions on 28 December 2026. [How it is made](signing/README.md).
 
 ## Practising the hard moments
 
@@ -193,7 +193,7 @@ Run the tests, which need no key: `python -m unittest discover tests`. To check 
 - A job coach has not reviewed the questions yet.
 - Translations of the screens, the words used for disabilities (`content/words/terms.json`) and the "I'm done" phrases still need a check by native speakers.
 - No disabled person has tested it yet.
-- Kiran can sign only the eight fixed questions. 48 single words and three greetings are made too, but stay hidden until a deaf person or a signer has checked them. To see them while testing, start the app with `SHOW_UNCHECKED_SIGNS=1`.
+- Kiran can sign only the seven fixed questions. 48 single words and three greetings are made too, but stay hidden until a deaf person or a signer has checked them. To see them while testing, start the app with `SHOW_UNCHECKED_SIGNS=1`.
 
 ## Privacy
 

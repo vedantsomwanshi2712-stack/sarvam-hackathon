@@ -4,7 +4,7 @@ Kiran copies real signers. Nothing here invents a sign or joins single words int
 
 Example: in EnAble India's video, the signer turns both palms up and lowers their eyebrows for "why". The program notes where every finger joint, elbow and eyebrow is, 25 times a second. Kiran then makes the same movement.
 
-**Status:** the eight interview questions were approved on 28 December 2026, from a video of all eight, and are in the app. The three greetings and the single words are not checked. They say `"checked": false` in their `index.json` files. Change that to `true` only after a signer has said yes to that clip ([check sheet](../docs/sign-language/signer-check.md)), and don't show unchecked clips to candidates.
+**Status:** the eight interview questions were approved on 28 December 2026, from a video of all eight. Seven are in the app. "How much salary do you want?" is left out, like every other salary question. The three greetings and the single words are not checked. They say `"checked": false` in their `index.json` files. Change that to `true` only after a signer has said yes to that clip ([check sheet](../docs/sign-language/signer-check.md)), and don't show unchecked clips to candidates.
 
 ## Steps
 

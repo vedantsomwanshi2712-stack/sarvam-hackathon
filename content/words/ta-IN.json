@@ -286,7 +286,6 @@
     "What did you do after you left your last job?": "கடைசி வேலையை விட்ட பிறகு என்ன பண்ணீங்க?",
     "Why do you want a job?": "உங்களுக்கு ஏன் வேலை வேண்டும்?",
     "Why do you want to work in this company?": "இந்த நிறுவனத்தில் ஏன் வேலை செய்ய விரும்புகிறீர்கள்?",
-    "How much salary do you want?": "உங்களுக்கு எவ்வளவு சம்பளம் வேண்டும்?",
     "Are you ready to work in shifts?": "ஷிப்ட் முறையில் வேலை செய்ய நீங்கள் தயாரா?",
     "Are you ready to relocate for work?": "வேலைக்காக வேறு இடத்திற்குச் செல்ல நீங்கள் தயாரா?",
     "What have you studied?": "நீங்கள் என்ன படித்திருக்கிறீர்கள்?",
@@ -344,8 +343,6 @@
     "What did you do in that time, if you want to say?": "அந்த நேரத்தில் நீங்கள் என்ன செய்தீர்கள் என்று சொல்ல விரும்பினால்?",
     "What work do you want now?": "இப்போது நீங்கள் என்ன வேலை செய்ய விரும்புகிறீர்கள்?",
     "What would you like to do there?": "அங்கு நீங்கள் என்ன செய்ய விரும்புகிறீர்கள்?",
-    "What pay do you have in mind?": "நீங்கள் எதிர்பார்க்கும் சம்பளம் என்ன?",
-    "Why is that amount right for you?": "அந்தத் தொகை உங்களுக்கு ஏன் சரியாக இருக்கும்?",
     "Would you be able to move for work?": "வேலைக்காக நீங்கள் வேறு இடத்திற்குச் செல்லத் தயாரா?",
     "What would you need in order to move?": "வேறு இடத்திற்குச் செல்ல உங்களுக்கு என்ன தேவைப்படும்?",
     "My job goal is …": "எனது வேலை இலக்கு …",
@@ -405,8 +402,6 @@
     "A job matters to me because …": "ஒரு வேலை எனக்கு முக்கியமானது, ஏனெனில்: …",
     "What I like about this company is …": "இந்த நிறுவனத்தைப் பற்றி நான் விரும்புவது …",
     "One thing for me to do there is …": "அங்கு நான் செய்ய வேண்டிய ஒரு விஷயம்: …",
-    "The pay I have in mind is …": "நான் எதிர்பார்க்கும் ஊதியம் …",
-    "This is right for me because …": "இது எனக்குச் சரியாக இருக்கும், ஏனெனில் …",
     "About moving for work, my answer is …": "வேலைக்காக இடம் மாறுவது குறித்து, எனது பதில் …",
     "To live in a new city, this would help me: …": "ஒரு புதிய நகரத்தில் வாழ, இது எனக்கு உதவும்: …"
   }

@@ -288,7 +288,6 @@
     "What did you do after you left your last job?": "ನಿಮ್ಮ ಹಿಂದಿನ ಕೆಲಸವನ್ನು ಬಿಟ್ಟ ನಂತರ ನೀವು ಏನು ಮಾಡಿದಿರಿ?",
     "Why do you want a job?": "ನಿಮಗೆ ಏಕೆ ಕೆಲಸ ಬೇಕು?",
     "Why do you want to work in this company?": "ನೀವು ಈ ಕಂಪನಿಯಲ್ಲಿ ಏಕೆ ಕೆಲಸ ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?",
-    "How much salary do you want?": "ನಿಮಗೆ ಎಷ್ಟು ಸಂಬಳ ಬೇಕು?",
     "Are you ready to work in shifts?": "ನೀವು ಶಿಫ್ಟ್‌ಗಳಲ್ಲಿ ಕೆಲಸ ಮಾಡಲು ಸಿದ್ಧರಿದ್ದೀರಾ?",
     "Are you ready to relocate for work?": "ಕೆಲಸಕ್ಕಾಗಿ ಬೇರೆಡೆಗೆ ಹೋಗಲು ನೀವು ಸಿದ್ಧರಿದ್ದೀರಾ?",
     "What have you studied?": "ನೀವು ಏನು ಓದಿದ್ದೀರಿ?",
@@ -346,8 +345,6 @@
     "What did you do in that time, if you want to say?": "ಆ ಸಮಯದಲ್ಲಿ ನೀವು ಏನು ಮಾಡಿದ್ದೀರಿ, ನೀವು ಹೇಳಲು ಬಯಸಿದರೆ?",
     "What work do you want now?": "ಈಗ ನಿಮಗೆ ಯಾವ ಕೆಲಸ ಬೇಕು?",
     "What would you like to do there?": "ಅಲ್ಲಿ ನೀವು ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?",
-    "What pay do you have in mind?": "ನಿಮ್ಮ ಮನಸ್ಸಿನಲ್ಲಿ ಎಷ್ಟು ಸಂಬಳದ ನಿರೀಕ್ಷೆ ಇದೆ?",
-    "Why is that amount right for you?": "ಆ ಮೊತ್ತ ನಿಮಗೆ ಏಕೆ ಸರಿಯಾಗಿದೆ?",
     "Would you be able to move for work?": "ಕೆಲಸಕ್ಕಾಗಿ ನೀವು ಬೇರೆ ಕಡೆಗೆ ಹೋಗಲು ಸಿದ್ಧರಿದ್ದೀರಾ?",
     "What would you need in order to move?": "ಬೇರೆ ಕಡೆಗೆ ಹೋಗಲು ನಿಮಗೆ ಏನು ಬೇಕಾಗುತ್ತದೆ?",
     "My job goal is …": "ನನ್ನ ಕೆಲಸದ ಗುರಿ …",
@@ -407,8 +404,6 @@
     "A job matters to me because …": "ಕೆಲಸ ನನಗೆ ಮುಖ್ಯವಾಗಿದೆ ಏಕೆಂದರೆ …",
     "What I like about this company is …": "ಈ ಕಂಪನಿಯಲ್ಲಿ ನನಗೆ ಇಷ್ಟವಾದದ್ದು …",
     "One thing for me to do there is …": "ಅಲ್ಲಿ ನಾನು ಮಾಡಬೇಕಾದ ಒಂದು ಕೆಲಸ …",
-    "The pay I have in mind is …": "ನನ್ನ ಮನಸ್ಸಿನಲ್ಲಿರುವ ಸಂಬಳ …",
-    "This is right for me because …": "ಇದು ನನಗೆ ಸರಿಹೊಂದುತ್ತದೆ ಏಕೆಂದರೆ …",
     "About moving for work, my answer is …": "ಕೆಲಸಕ್ಕಾಗಿ ಬೇರೆ ಕಡೆ ಹೋಗುವುದರ ಬಗ್ಗೆ, ನನ್ನ ಉತ್ತರ …",
     "To live in a new city, this would help me: …": "ಹೊಸ ನಗರದಲ್ಲಿ ವಾಸಿಸಲು, ಇದು ನನಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ: …"
   }
