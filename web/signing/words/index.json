@@ -1,6 +1,7 @@
 [
   {"id": "good-morning", "label": "Good morning", "group": "talk", "checked": false},
   {"id": "good-afternoon", "label": "Good afternoon", "group": "talk", "checked": false},
+  {"id": "please", "label": "Please", "group": "talk", "checked": false},
   {"id": "nice-to-meet-you", "label": "Nice to meet you", "group": "talk", "checked": false},
   {"id": "what-is-your-name", "label": "What is your name?", "group": "talk", "checked": false},
   {"id": "my-name-is", "label": "My name is", "group": "talk", "checked": false},
@@ -13,6 +14,7 @@
   {"id": "wait", "label": "Wait", "group": "talk", "checked": false},
   {"id": "sorry", "label": "Sorry", "group": "talk", "checked": false},
   {"id": "thank-you", "label": "Thank you", "group": "talk", "checked": false},
+  {"id": "meeting", "label": "Meeting", "group": "job", "checked": false},
   {"id": "interview", "label": "Interview", "group": "job", "checked": false},
   {"id": "job", "label": "Job", "group": "job", "checked": false},
   {"id": "work", "label": "Work", "group": "job", "checked": false},
@@ -34,6 +36,7 @@
   {"id": "qualification", "label": "Qualification", "group": "you", "checked": false},
   {"id": "strength", "label": "Strength", "group": "you", "checked": false},
   {"id": "confidence", "label": "Confidence", "group": "you", "checked": false},
+  {"id": "learn", "label": "Learn", "group": "you", "checked": false},
   {"id": "future", "label": "Future", "group": "you", "checked": false},
   {"id": "computer", "label": "Computer", "group": "you", "checked": false},
   {"id": "ready", "label": "Ready", "group": "you", "checked": false},
