@@ -222,7 +222,11 @@ class TheJob(InterviewCase):
 
     def test_an_airline_job_gets_a_real_airline_question(self):
         with patch.object(brain, "name_job", return_value="airport customer service"):
-            self.reply("Airport job", judged(job=0.9))
+            with patch.object(brain, "write_job_question", return_value=""):
+                self.reply("Airport job", judged(job=0.9))
+            self.assertNotEqual(self.interview.order[4], "bag-over-the-limit")  # not every airport job has passengers
+            self.interview = Interview("en-IN")
+            self.reply("Airport job", judged(job=0.9, customers=0.9))
         self.assertEqual(self.interview.order[4], "bag-over-the-limit")
         self.assertEqual(self.interview.coming, {})
 

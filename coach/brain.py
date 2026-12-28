@@ -300,8 +300,9 @@ ABOUT = {
                   "Real interviewers keep it this short: 'If a customer is upset with a flight delay, what will you do?' For other jobs it could be: "
                   "'A guest wants the room cleaned now, but you are busy with another room. What would you do?' or 'You find a mistake in work that a teammate has finished. What would you do?' "
                   "Do not copy these. ",
-    "job-skill": "name one skill or duty that the job description asks for, in your own words. Then ask for an example of when they did that or something "
-                 "like it. Choose something that people can learn, never a condition such as age, gender, health, looks or fitness. ",
+    "job-skill": "ask when they have done one skill or duty that the job description asks for, or something like it, at work, in their studies or at home. "
+                 "They may never have had a job. Say it as one plain question that makes sense on its own, such as 'When have you kept a record of something, at work, in your studies or at home?' "
+                 "Do not copy this. Never tell them what they do or are like. Choose something that people can learn, never a condition such as age, gender, health, looks or fitness. ",
 }
 
 

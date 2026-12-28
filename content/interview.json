@@ -10,8 +10,8 @@
   "tried": "Thanks! Let's look at your notes again.",
   "care": "Let us leave the interview for now. What you just said matters much more. You do not have to face this alone. Please talk to someone now. The numbers are on your screen, and it is free at any time, day or night.",
   "question": "I'm an AI interviewer made for practice, so I don't have details of a real job. When you're ready, please go on with your answer.",
-  "upset": "I hear you. Looking for work can be very hard. Take all the time you need. You can go on with this question, skip it, or stop here.",
-  "unclear": "Sorry, I couldn't find an answer in that. Please try once more. You can speak or type.",
+  "upset": "Thank you for telling me. Looking for work can be very hard. Take all the time you need. You can go on with this question, skip it, or stop here.",
+  "unclear": "Sorry, I didn't understand that. Please try once more. You can speak or type.",
   "hard_greeting": "Real employers ask questions like these. You can practise your replies here, and you never have to share anything private.",
   "job_known": "Thanks, I'll keep that job in mind.",
   "job_open": "That's fine, I'll keep my questions general.",
@@ -157,7 +157,7 @@
       },
       "ask_about": {
         "tasks": "What is one thing you would do in this job?",
-        "fit": "Which part of this job would suit you?"
+        "fit": "Which part of this job would you like most?"
       },
       "start": {
         "tasks": "One task in this job is …",
@@ -294,7 +294,7 @@
       "only": "usual",
       "source": "written by us, not from a real interview",
       "ask": "Tell me about a time you worked with other people to finish something.",
-      "easy": "When did you work with other people? What did you do together?",
+      "easy": "What did you do together with other people?",
       "points": {
         "example": "Does the answer name one piece of work, a project or an event, at work, in studies or at home?",
         "own_part": "Does the answer say what the candidate's own part was?"
@@ -313,7 +313,7 @@
       "kind": "standard",
       "place": 4,
       "source": "written by us, not from a real interview",
-      "ask": "When you have to learn something new, how do you go about it?",
+      "ask": "When you have to learn something new, how do you learn it?",
       "easy": "What helps you learn a new task?",
       "points": {
         "way": "Does the answer say how the candidate learns, or what helps them?",
@@ -321,7 +321,7 @@
       },
       "ask_about": {
         "way": "What do you do first when a task is new to you?",
-        "example": "What is one thing you learnt recently, and how did you learn it?"
+        "example": "What is one new thing you learnt recently?"
       },
       "start": {
         "way": "The best way for me to learn is …",
@@ -355,7 +355,7 @@
       "place": 4,
       "source": "real interviews, collected by a job coach; reworded by us",
       "only": "easy",
-      "ask": "What kind of work will you be comfortable doing at the office?",
+      "ask": "What kind of work are you comfortable doing?",
       "easy": "What kind of work are you comfortable doing?",
       "points": {
         "work": "Does the answer name a kind of work or task that the candidate would be comfortable with?"
@@ -374,14 +374,14 @@
       "only": "usual",
       "source": "real interviews, collected by a job coach; reworded by us",
       "ask": "Tell me about a problem you solved, at work, in your studies or at home.",
-      "easy": "What is one problem you solved? What did you do?",
+      "easy": "What is one problem you solved?",
       "points": {
         "problem": "Does the answer name one particular problem?",
         "own_part": "Does the answer say what the candidate did about it?",
         "result": "Does the answer say how it ended, or what they learnt?"
       },
       "ask_about": {
-        "problem": "What is one small problem you solved?",
+        "problem": "What is one small thing you fixed or made easier?",
         "own_part": "What did you do about it?",
         "result": "How did it turn out?"
       },
@@ -397,7 +397,7 @@
       "place": 6,
       "source": "real interviews, collected by a job coach",
       "ask": "Are you willing to work in shifts?",
-      "easy": "Can you work early in the morning or late at night?",
+      "easy": "Can you work in shifts, such as early morning or night?",
       "points": {
         "answer": "Does the answer say whether, or when, the candidate can work in shifts?"
       },
@@ -485,15 +485,15 @@
       "kind": "hard",
       "source": "real interviews, collected by a job coach; reworded by us",
       "ask_about": {
-        "answer": "Is there anything you use at work?"
+        "answer": "Is there anything you like to use for work or study?"
       },
-      "ask": "Do you use any assistive devices or software for your work?",
-      "easy": "Do you use any tools or software that help you work?",
+      "ask": "Do you use any assistive devices or software for work or study?",
+      "easy": "Do you use any tools or software that help you work or study?",
       "points": {
         "answer": "Does the answer name a device, software or method, or say that none is used, or politely keep it private?"
       },
       "start": {
-        "answer": "A useful tool for me at work is …"
+        "answer": "A useful tool for me is …"
       }
     },
     {
@@ -501,7 +501,7 @@
       "kind": "hard",
       "source": "real interviews, collected by a job coach; reworded by us",
       "ask_about": {
-        "can_do": "What is one task in that job, and how would you do it?",
+        "can_do": "How would you do one task in that job?",
         "needs": "Which tools do you like to use for your work?"
       },
       "ask": "How would you do the main tasks in the job you want?",

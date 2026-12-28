@@ -209,7 +209,7 @@ class Interview:
             self.points = {q: {} for q in self.order}
         if self.job and not self.easy and self.practice == "all":  # a situation to imagine is hard work, so the simple wording leaves it out
             swaps = {"on-the-job": 5} | ({"job-skill": 4} if description else {})  # which question, and the place it takes
-            if ready := brain.ready_situations(self.job):
+            if "customers" in self.facts and (ready := brain.ready_situations(self.job)):  # an airline accountant meets no passengers
                 self.order[swaps.pop("on-the-job") - 1] = chosen = random.choice(ready)
                 self.answers[chosen], self.points[chosen] = "", {}
             self.coming = {
