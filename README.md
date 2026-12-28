@@ -69,7 +69,7 @@ The movement is copied from real signers: [EnAble India's interview videos](http
 
 If you choose the setup for ADHD, autism or learning disability, the questions are shorter and there are no imagined situations: "What kind of work are you comfortable doing?" instead of "Tell me about a problem you solved." Kiran asks at most one follow-up for each question, and does not repeat your answer back to you.
 
-You can also practise only the questions about disability and support, such as "Do you use any assistive devices or software for your work?" You never have to share anything private, and saying so politely counts as a good answer.
+You can also practise only the questions about disability and support, such as "Do you use any assistive devices or software for work or study?" You never have to share anything private, and saying so politely counts as a good answer.
 
 **Example.** You say "I'd rather keep the details private, but captions and written instructions work well for me." Kiran thanks you, and your notes help you add how you work.
 
