@@ -191,10 +191,12 @@ exports.advert = async (t) => {
   t.cut();
   await t.click('#skip');
   await t.yourTurn();
-  await t.asLongAsReal(); // Kiran writes the question from the advert in the background
+  await t.click('#skip');
+  await t.yourTurn();
+  await t.asLongAsReal(); // Kiran writes the question from the job description in the background
   await t.click('#skip');
   await t.page.evaluate(() => scrollTo(0, 0));
-  await t.cutTo(() => /3/.test(document.querySelector('#step').textContent) && window.demo.playing, 'Kiran, question 3');
+  await t.cutTo(() => /4/.test(document.querySelector('#step').textContent) && window.demo.playing, 'Kiran, question 4');
   await t.listening();
   await t.look('skill', false);
   await t.run(1.4);
@@ -279,12 +281,12 @@ exports.signed = async (t) => {
   await t.click('input[value=signed]', { at: [0.88, 0.6] });
   await t.run(0.6);
   await t.click('#next', { wait: 0 });
-  t.cut();
   await t.yourTurn(); // Kiran first asks about the job, in writing
+  await t.run(0.8);
   const jobAsked = await t.page.evaluate(() => document.querySelector('#signed-words').textContent);
-  await t.type('Data entry work', 1e5);
+  await t.type('Data entry work', 14);
+  await t.run(0.4);
   await t.click('#done', { wait: 0 });
-  t.filming = true;
   const signs = (before) => t.until((b) => ![b, ''].includes(document.querySelector('#signed-words').textContent), 3600, before);
   const words = () => t.page.evaluate(() => document.querySelector('#signed-words').textContent);
   await signs(jobAsked);
@@ -294,7 +296,10 @@ exports.signed = async (t) => {
   await t.run(1.2);
   t.cut();
   await t.click('#skip');
-  await signs(first); // the next question, from the moment Kiran signs it
+  await t.yourTurn();
+  const second = await words();
+  await t.click('#skip');
+  await signs(second); // the third question, from the moment Kiran signs it
   t.filming = true;
   await t.yourTurn();
   await t.run(1.6);

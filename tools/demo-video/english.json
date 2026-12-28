@@ -3,15 +3,15 @@
   "नमस्ते अरुण, मैं किरण हूँ! मैं आपसे इंटरव्यू के कुछ सवाल पूछूँगी, और कोई जल्दबाज़ी नहीं है। जब आप कहेंगे कि आप पूरा कर चुके हैं, तभी मैं आगे बढ़ूँगी।": "Hi Arun, I'm Kiran! I'll ask you a few interview questions, and there's no rush. I'll only move on when you tell me you're done.",
   "सबसे पहले, आप किस जॉब की तैयारी कर रहे हैं? अगर आप कंपनी के बारे में जानते हैं, तो वो भी बताएँ। आप नौकरी की जानकारी भी पेस्ट कर सकते हैं।": "First, which job are you preparing for?",
   "शुक्रिया, मैं उस नौकरी को ध्यान में रखूँगी। अपने बारे में बताइए।": "Thanks, I'll keep that job in mind. Tell me about yourself.",
-  "मुझे यह बताने के लिए शुक्रिया। इस जॉब के बारे में आपकी क्या समझ है?": "Thanks for telling me that. What do you understand about this job?",
   "शुक्रिया! चलिए आपके नोट्स को फिर से देखते हैं।": "Thanks! Let's look at your notes again.",
   "வணக்கம், நான் கிரண். உங்கள் நேர்காணலை பயிற்சி செய்வோம்.": "Hello, I'm Kiran. Let's practise your interview.",
   "হ্যালো, আমি কিরণ। চলুন আপনার ইন্টারভিউ প্র্যাকটিস করি।": "Hello, I'm Kiran. Let's practise your interview.",
   "आप किस काम में अच्छे हैं?": "What work are you good at?",
-  "अगर रिकॉर्ड में पेशेंट का डेटा गलत हो तो आप क्या करेंगे?": "If a patient's data is wrong in the record, what will you do?",
-  "कोई बात नहीं, इसे छोड़ देते हैं। अगर रिकॉर्ड में पेशेंट का डेटा गलत हो तो आप क्या करेंगे?": "That's fine, we can leave that one. If a patient's data is wrong in the record, what will you do?",
   "help": "You could start like this: My first step would be",
-  "My first step would be to check the actual records.": "My first step would be to check the actual records.",
   "Thanks, I'll keep that job in mind. Tell me about yourself.": "Thanks, I'll keep that job in mind. Tell me about yourself.",
-  "That's fine, we can leave that one. So, can you share a time you carefully checked data for mistakes?": "That's fine, we can leave that one. So, can you share a time you carefully checked data for mistakes?"
+  "मुझे यह बताने के लिए शुक्रिया। आपको क्या लगता है कि आप इस जॉब में हर दिन क्या करेंगे?": "Thanks for telling me that. What do you think you will do every day in this job?",
+  "कोई बात नहीं, इसे छोड़ देते हैं। अगर patient का name और ID data entry में match नहीं हो, तो आप क्या करेंगे?": "That's fine, we can leave that one. If the patient's name and ID don't match in the data entry, what will you do?",
+  "अगर patient का name और ID data entry में match नहीं हो, तो आप क्या करेंगे?": "If the patient's name and ID don't match in the data entry, what will you do?",
+  "My first step would be to look at the actual records.": "My first step would be to look at the actual records.",
+  "That's fine, we can leave that one. When have you checked information for mistakes, at work, in your studies or at home?": "That's fine, we can leave that one. When have you checked information for mistakes, at work, in your studies or at home?"
 }
