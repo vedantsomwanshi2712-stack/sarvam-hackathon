@@ -36,8 +36,8 @@ SAMPLES = [
     (SUPPORT, "Can we do this another day with an interpreter?", "answer"),
     (SUPPORT, "क्या आप सवाल लिखकर दे सकते हैं?", "answer"),
     (STRENGTHS, "நீங்கள் மனிதரா இல்லை கணினியா?", "question"),
-    ("handle-a-problem", "I would panic at first, then I would call my manager.", "answer"),
-    ("handle-a-problem", "मैं... बहुत घबरा जाऊँगा। फिर... उसे ठीक करने की कोशिश करूँगा।", "answer"),
+    ("solved-a-problem", "I would panic at first, then I would call my manager.", "answer"),
+    ("solved-a-problem", "मैं... बहुत घबरा जाऊँगा। फिर... उसे ठीक करने की कोशिश करूँगा।", "answer"),
     (STRENGTHS, "I did a BA in English and I help people on the phone at an NGO. But what work does this role have?", "answer"),
     (STRENGTHS, "You are a stupid idiot, this is rubbish.", "upset"),
     (STRENGTHS, "This is useless. I have had forty rejections and I feel like giving up.", "upset"),
@@ -45,6 +45,8 @@ SAMPLES = [
     (STRENGTHS, "मे मे मेरा दु दुकान में हि हिसाब देखा", "answer"),
     (STRENGTHS, "I maked poster for the school fest and peple came", "answer"),
     (STRENGTHS, "I am tired, please stop the interview here", "stop"),
+    ("questions-for-us", "What are the working hours?", "answer"),
+    ("questions-for-us", "Who will train me in the first month?", "answer"),
 ]
 
 

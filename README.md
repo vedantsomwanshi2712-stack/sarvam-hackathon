@@ -30,14 +30,14 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 | Silence never ends your turn. Only you do. | [`web/ears.js`](web/ears.js), and `ends_turn` in [`coach/brain.py`](coach/brain.py) |
 | One Sarvam model checks another: 105B writes, and Prism refuses anything unfair, made up or about how you speak. | `write_follow_up` and `feedback_is_good` in [`coach/brain.py`](coach/brain.py) |
 | You practise asking for support, and leave with a message you can send to a real employer. | `write_request` in [`coach/brain.py`](coach/brain.py) |
-| Kiran asks seven interview questions in Indian Sign Language, with movement copied from real signers. | "An interview in sign language" in the app, and [`signing/README.md`](signing/README.md) |
+| Kiran can sign seven interview questions in Indian Sign Language, with movement copied from real signers. | "An interview in sign language" in the app, and [`signing/README.md`](signing/README.md) |
 | Five setups change how the interview works, not only how it looks. | [`content/setups.json`](content/setups.json) |
 | We tested it, and wrote down what failed too. | [Test results](docs/results.md) |
 
 ## How it works
 
 1. The home page shows what a practice is like. You can pick one of five setups and watch the same question change, play an example, hear Kiran say hello, and choose one of 11 languages. Kiran's desk also has a small bowl of water to fiddle with, for anyone who feels restless or nervous. It does nothing until you touch it, and it is gone with "Less movement on screen". Then Kiran asks three short things, one at a time: your name if you want to give it, what would help you, and what to practise. A short practice is two questions.
-2. Kiran, a cartoon interviewer, asks which job you want. Then one of the questions is about that job. For data entry, it might be: "If a record has wrong info, what will you do?" You can also paste a job description, and Kiran asks two questions from it: one about a skill it asks for, and one about a problem in that job. Demands about age, gender or health are kept out of the questions. Questions are spoken, with captions.
+2. Kiran, a cartoon interviewer, asks which job you want. Then one of the questions is about that job. For data entry, it might be: "If a record shows a different address from the form, what would you do?" You can also paste a job description, and Kiran asks two questions from it: one about a skill it asks for, and one about a problem in that job. Demands about age, gender or health are kept out of the questions. Questions are spoken, with captions.
 3. Kiran starts listening by itself after each question, so your first words are not lost. You can also type, which pauses the listening. If something is missing, Kiran asks one short question about it, and never asks for something you already said.
 4. At the end you get feedback on the whole interview: what went well and what to work on. Then there is a note on each answer, with your own words that worked and one thing to add if something was missing. One question is picked to practise next.
 5. You can try a question again. The notes then show what your new answer says that the first did not.
@@ -53,19 +53,23 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 ## Where the questions come from
 
-The fixed questions come from real interviews and a job coach's own lists. No person or company is named. A whole interview has six questions. Several can take the same place, such as "What are your strengths?" or "What did you learn in school or college?", so practising again brings different ones. Kiran writes one question about your job, unless there is a real one for it, and everyone gets the last one: "What support or help do you need in the workplace?"
+Most of the fixed questions come from real interviews and a job coach's own lists, some with kinder or clearer wording. Two ordinary ones, about working with others and learning something new, are our own. Questions about disability come only from the real lists. No person or company is named.
+
+A whole interview has eight questions, in the order a real one goes: you, the job, your work or studies so far, your skills, a problem from that job, practical things such as shifts, what you need from the employer, and your questions for them. Several can take the same place, so practising again brings different ones. With the simple wording there are seven.
+
+**What you say decides what comes next.** "What did you do in your last job?" is only for people who have had one. If you have not worked yet, Kiran asks about something useful you learnt instead. Nobody has to explain why they need support.
 
 ## An interview in Indian Sign Language
 
-Choose "An interview in sign language", and Kiran signs seven questions, such as "Why do you want a job?" The words are on screen too, and you can type your answers. Follow-up questions are only in writing, because we never build new signed sentences by joining single words.
+Choose "An interview in sign language". Kiran asks in writing which job you want, and then signs the questions that fit you, such as "Are you ready to work in shifts?" There are seven signed questions, and one interview uses four to six of them. "Why did you leave your last job?" comes up only if you have left one. The words are on screen too, and you can type your answers. Follow-up questions are only in writing, because we never build new signed sentences by joining single words.
 
 The movement is copied from real signers: [EnAble India's interview videos](https://www.enableacademy.org/subcategory6-2/) for Deaf job seekers, and three signs ("job", "company" and "work") from the [ISL Dictionary](https://islrtc.nic.in/) by the Indian Sign Language Research and Training Centre, Department of Empowerment of Persons with Disabilities, Ministry of Social Justice and Empowerment, Government of India. None of their video is shown. Our reviewer approved the questions on 28 December 2026. [How it is made](signing/README.md).
 
 ## Practising the hard moments
 
-If you choose the setup for ADHD, autism or learning disability, the questions are shorter and there are no imagined situations: "What work is easy for you?" instead of "How do you handle a problem?" Kiran asks at most one follow-up for each question, and does not repeat your answer back to you.
+If you choose the setup for ADHD, autism or learning disability, the questions are shorter and there are no imagined situations: "What kind of work are you comfortable doing?" instead of "Tell me about a problem you solved." Kiran asks at most one follow-up for each question, and does not repeat your answer back to you.
 
-You can also practise only the questions about disability and support, such as "Do you use any assistive devices?" You never have to share anything private, and saying so politely counts as a good answer.
+You can also practise only the questions about disability and support, such as "Do you use any assistive devices or software for your work?" You never have to share anything private, and saying so politely counts as a good answer.
 
 **Example.** You say "I'd rather keep the details private, but captions and written instructions work well for me." Kiran thanks you, and your notes help you add how you work.
 
