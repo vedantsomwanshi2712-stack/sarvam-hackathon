@@ -16,7 +16,7 @@ SCRIPT = json.loads((HERE / "script.json").read_text())
 OVERALL = "What went well: your B.Com, two years of accounts, and checking every entry. To work on: whom you would tell about wrong data, and how you would stop it happening again."
 NOTE = "Practise this next: if a patient's data is wrong in the record, what will you do? One thing to add: whom you would tell about it."
 AGAIN = "New this time: you say that you would tell your senior, and that you would check records again every week to stop such mistakes."
-TAKES = ("start", "hindi", "advert", "ways", "deaf")
+TAKES = ("start", "hindi", "advert", "ways", "deaf", "signed")
 N = len(TAKES)
 END = 6.5  # seconds
 

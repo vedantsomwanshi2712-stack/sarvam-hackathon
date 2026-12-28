@@ -265,3 +265,32 @@ exports.deaf = async (t) => {
   t.quiet();
   await t.run(1.5);
 };
+
+exports.signed = async (t) => {
+  await t.scrollTo('#try', -50);
+  await t.click('#ways [data-setup=deaf]');
+  await t.click('#try-start');
+  await t.click('#next');
+  await t.click('#next');
+  t.filming = true;
+  await t.run(0.3);
+  t.narrate('n_sign');
+  await t.run(0.9);
+  await t.click('input[value=signed]', { at: [0.88, 0.6] });
+  await t.run(0.6);
+  await t.click('#next', { wait: 0 });
+  const signs = (before) => t.until((b) => ![b, ''].includes(document.querySelector('#signed-words').textContent), 3600, before);
+  const words = () => t.page.evaluate(() => document.querySelector('#signed-words').textContent);
+  await signs('');
+  const first = await words();
+  t.caption('Kiran, signing', first);
+  await t.yourTurn();
+  await t.run(1.2);
+  t.cut();
+  await t.click('#skip');
+  await signs(first); // the next question, from the moment Kiran signs it
+  t.filming = true;
+  t.caption('Kiran, signing', await words());
+  await t.yourTurn();
+  await t.run(1.6);
+};
