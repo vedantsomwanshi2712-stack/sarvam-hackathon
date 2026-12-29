@@ -68,6 +68,18 @@
   "n_end": {
     "say": "Practise your interview, at your own pace."
   },
+  "s_problem": {
+    "say": "Interview practice leaves people out. Pause to find a word, and many voice tools cut in. If you are deaf, a voice-only tool does not work at all."
+  },
+  "s_hindi": {
+    "say": "Here is an interview in Hindi."
+  },
+  "s_deaf": {
+    "say": "With the settings for a deaf person, everything is written, and you type."
+  },
+  "s_sign": {
+    "say": "Kiran can also ask seven interview questions in Indian Sign Language."
+  },
   "c_story1": {
     "say": "मैंने बी कॉम किया है, और दो साल से एक मेडिकल स्टोर का हिसाब रख रहा हूँ।",
     "english": "I have a B.Com, and for two years I have kept the accounts of a medical store."

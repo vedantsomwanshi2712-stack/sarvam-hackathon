@@ -40,5 +40,9 @@ h1{font-family:Display;font-size:220px;line-height:.95;letter-spacing:-.01em}#en
 <p style="font-size:30px;color:#4a5459;margin-top:14px">The answers in this video are made up, and every voice is a Bulbul computer voice.<br>Signs copied from EnAble India and ISLRTC (Government of India) videos.</p></div>`));
   await p.evaluate(() => document.fonts.load('600 30px Anek'));
   await p.screenshot({ path: `${BUILD}/end.png` });
+  await p.setContent(page(`<div id="end"><h1 style="font-size:130px">Interview practice<br>leaves people out.</h1>
+<p style="margin-top:auto;font-size:56px">Pause to find a word, and many voice tools cut in.</p><p style="font-size:56px;margin-top:22px">If you are deaf, a voice-only tool does not work at all.</p></div>`));
+  await p.evaluate(() => document.fonts.load('600 30px Anek'));
+  await p.screenshot({ path: `${BUILD}/problem.png` });
   await b.close();
 })();
