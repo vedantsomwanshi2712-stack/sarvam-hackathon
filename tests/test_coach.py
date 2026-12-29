@@ -375,6 +375,16 @@ class SignedQuestions(unittest.TestCase):
             self.assertEqual(interview.order, ["introduce-yourself", "strengths"])
             self.assertEqual(interview.start()[-1]["steps"], 2)
 
+    def test_the_words_on_screen_are_the_words_kiran_signs(self):
+        clips = brain.CONTENT.parent / "web" / "signing" / "clips"
+        approved = {c["id"]: c["label"] for c in json.loads((clips / "index.json").read_text(encoding="utf-8")) if c["checked"] is True}
+        signed = [q for q in brain.QUESTIONS.values() if q.get("clip")]
+        self.assertTrue(signed)
+        for q in signed:
+            clip = json.loads((clips / f"{q['clip']}.json").read_text(encoding="utf-8"))
+            words = {(text or "").rstrip(".") for text in (q["ask"], q["easy"], clip["says"], approved.get(q["clip"]))}
+            self.assertEqual(len(words), 1, words)
+
     def test_a_sign_nobody_checked_is_never_shown(self):
         with tempfile.TemporaryDirectory() as folder:
             clips = Path(folder) / "web" / "signing" / "clips"
