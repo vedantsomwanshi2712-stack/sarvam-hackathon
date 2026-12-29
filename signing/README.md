@@ -77,6 +77,8 @@ What was changed, kept and not found is in [islrtc-changes.md](../docs/sign-lang
 
 ## Known weak spots
 
+The approval on 28 December covered the video of all eight questions as a whole. These are the places to look at first if a viewer has doubts.
+
 - "Job", "company", "work" and "salary" come from other signers than the rest of their question. A signer should say whether they fit, and whether the hands that circle after "work" in "shifts" are the sign for "change", as we read them.
 - Fast, blurred fingers are a best guess.
 - "Tell me about yourself" comes from an interpreter who is small in the picture and sits at an angle, so it is the least exact.
