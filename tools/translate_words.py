@@ -51,6 +51,8 @@ HINTS = {
     "How it works": "a menu link to an explanation of this site",
     "Interview practice that adapts to you.": "the big heading on the home page: job interview practice that changes to suit the reader",
     "Built for job seekers with disabilities. Speak, type, or take a long pause.": "the line under the big heading; use the respectful, official word for people with disabilities",
+    "Vetted by professional job coaches for persons with disabilities, and by people with disabilities.": "under the big heading on the home page: these people carefully checked this practice site; vetted means checked, not certified or approved by an authority",
+    "The interview questions are vetted by professional job coaches for persons with disabilities, and by people with disabilities.": "under the big heading on the home page: these people carefully checked the questions; vetted means checked, not certified",
     "Free, with no account.": "the site costs nothing and needs no sign-up",
     "One question, set up for you": "a heading: the same interview question, shown in five different setups",
     "Pick one, and see what changes. You can mix the settings, and change them at any time.": "above a list of disabilities; each has its own settings",

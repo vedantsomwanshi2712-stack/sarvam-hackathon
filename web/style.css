@@ -170,6 +170,7 @@ body:not([data-screen=home]) #display { display: none; } /* the start has its ow
 #hero h1 { font-size: clamp(2.1em, min(1em + 2.4vw, 6.4vh), 3.6em); line-height: 1.14; margin-bottom: 20px; }
 :lang(en) #hero h1 { font-size: clamp(3em, min(1em + 6.2vw, 12vh), 6.6em); line-height: .93; letter-spacing: -.015em; }
 #hero .lead { max-width: 28em; text-wrap: balance; font-size: 1.25em; line-height: 1.45; color: var(--ink); }
+#hero .vetted { max-width: 34em; margin: 12px 0 0; font-weight: 600; line-height: 1.4; text-wrap: balance; color: var(--ink); }
 #hero .hint { margin: 16px 0 0; color: var(--ink); }
 #hero .buttons { margin-top: 28px; }
 #hero .buttons button { min-height: 60px; }
