@@ -14,7 +14,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parents[1]))
 from sarvam_client import RETRY, client  # noqa: E402
 
-SPEAKERS = {"n": ("shubh_en_narration", "en-IN"), "c": ("kabir_hi_conversational", "hi-IN"), "e": ("zarina_en_conversation", "en-IN")}
+SPEAKERS = {"n": ("shubh_en_narration", "en-IN"), "s": ("shubh_en_narration", "en-IN"), "c": ("kabir_hi_conversational", "hi-IN"), "e": ("zarina_en_conversation", "en-IN")}
 
 
 def record(item):

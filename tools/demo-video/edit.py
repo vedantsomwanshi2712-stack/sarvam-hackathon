@@ -1,10 +1,12 @@
 """Puts the film together: the takes, a caption bar in English under the app, the sound and a last card.
 
     python edit.py            writes build/demo-video.mp4
+    python edit.py short      writes build/demo-video-short.mp4, about 2 minutes, from the parts listed in short.json
 Needs ffmpeg, numpy, node and Playwright.
 """
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -16,8 +18,12 @@ SCRIPT = json.loads((HERE / "script.json").read_text())
 OVERALL = "What went well: your B.Com, two years at a medical store, and checking every entry. To work on: what you would do next when details don't match, and whom you would tell."
 NOTE = "Practise this next: if the patient's name and ID don't match, what will you do? One thing to add: whom you would ask about it."
 AGAIN = "New this time: you would tell your senior, and check ten records again every week. Your first answer did not say that."
-TAKES = ("start", "hindi", "advert", "ways", "deaf", "signed")
-N = len(TAKES)
+SHORT = sys.argv[1:] == ["short"]
+OUT = "demo-video-short.mp4" if SHORT else "demo-video.mp4"
+TAKES = {t: json.loads((BUILD / f"{t}.json").read_text()) for t in ("start", "hindi", "advert", "ways", "deaf", "signed")}
+# each clip: which take, from and to in seconds, and new narration in place of what was there
+CLIPS = json.loads((HERE / "short.json").read_text()) if SHORT else [{"take": t, "from": 0, "to": d["seconds"]} for t, d in TAKES.items()]
+N = len(CLIPS)
 END = 6.5  # seconds
 
 
@@ -33,11 +39,25 @@ def beep(hz):
     return np.sin(2 * np.pi * hz * t) * np.interp(t, [0, 0.02, 0.18, 0.2], [0, 0.09, 0, 0])
 
 
+def events(clip):
+    """What happens in a clip, with its new narration, counted from the start of the clip."""
+    found = [e for e in TAKES[clip["take"]]["events"] if clip["from"] <= e["at"] < clip["to"]]
+    for at, name in clip.get("say", []):
+        until = at + len(sound(f"voices/{name}.wav")) / RATE
+        found = [e for e in found if not (at - 0.3 <= e["at"] < until and (e["kind"] == "caption" or e.get("of") == "narrator"))]
+        found += [{"at": at, "kind": "sound", "file": f"voices/{name}.wav", "of": "narrator"}, {"at": at, "kind": "caption", "who": "", "text": SCRIPT[name]["say"]}]
+    return [{**e, "at": e["at"] - clip["from"]} for e in sorted(found, key=lambda e: e["at"])]
+
+
 captions, voices, start = [], [], 0.0  # captions: [from, who, text, pause seconds so far, pause length]
-for name in TAKES:
-    take = json.loads((BUILD / f"{name}.json").read_text())
+if SHORT:  # the problem, on a card of its own
+    problem = sound("voices/s_problem.wav")
+    CARD = round(len(problem) / RATE + 1)
+    voices.append({"at": 0.4, "x": problem, "of": "narrator"})
+    start = CARD
+for clip in CLIPS:
     talking = None
-    for e in take["events"]:
+    for e in events(clip):
         at = start + e["at"]
         if e["kind"] in ("cut", "hush") and talking and talking["at"] + len(talking["x"]) / RATE > at:
             talking["x"] = talking["x"][: max(0, int((at - talking["at"]) * RATE))]
@@ -71,7 +91,7 @@ for name in TAKES:
             captions += [[at + i / 10, "Candidate pauses", "", i / 10, e["seconds"]] for i in range(e["seconds"] * 10)]
         elif e["kind"] == "cut":
             captions.append([at, "", "", 0, 0])
-    start += take["seconds"]
+    start += round((clip["to"] - clip["from"]) * FPS) / FPS
 captions.append([start, "", "", 0, 0])
 voices.append({"at": start + 0.8, "x": sound("voices/n_end.wav"), "of": "narrator"})
 total = start + END
@@ -100,13 +120,21 @@ for a, b in zip(overlaps, overlaps[1:]):
         print("two voices at once:", a, b)
 (BUILD / "sound.f32").write_bytes(mix[: int(total * RATE)].astype(np.float32).tobytes())
 
+inputs = sum((["-ss", f"{c['from']:.4f}", "-t", f"{c['to'] - c['from']:.4f}", "-i", f"{c['take']}.mp4"] for c in CLIPS), [])
+still = ["-loop", "1", "-r", str(FPS), "-t"]
+card, first = "", ""
+if SHORT:
+    card, first = f"[{N + 3}:v]format=yuv420p,setsar=1,fps={FPS}[card];", "[card]"
 subprocess.run([
-    "ffmpeg", "-y", "-v", "error", *sum((["-i", f"{t}.mp4"] for t in TAKES), []), "-loop", "1", "-r", str(FPS), "-t", str(END), "-i", "end.png",
+    "ffmpeg", "-y", "-v", "error", *inputs, *still, str(END), "-i", "end.png",
     "-f", "concat", "-safe", "0", "-i", "captions.txt", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "sound.f32",
+    *([*still, str(CARD), "-i", "problem.png"] if SHORT else []),
     "-filter_complex",
-    "".join(f"[{i}:v]" for i in range(N)) + f"concat=n={N}:v=1,setsar=1,pad=1920:1080:0:0[app];"
-    f"[{N + 1}:v]fps={FPS},format=yuv420p,setsar=1[bar];[app][bar]overlay=0:960:eof_action=repeat:shortest=1,trim=end={start:.4f},setpts=PTS-STARTPTS,format=yuv420p,setsar=1[film];"
+    card + "".join(f"[{i}:v]trim=end_frame={round((c['to'] - c['from']) * FPS)},setpts=PTS-STARTPTS,pad=1920:1080:0:0,setsar=1,format=yuv420p[c{i}];" for i, c in enumerate(CLIPS))
+    + first + "".join(f"[c{i}]" for i in range(N)) + f"concat=n={N + SHORT}:v=1[app];"
+    f"[{N + 1}:v]fps={FPS},format=yuv420p,setsar=1[bar];[app][bar]overlay=0:960:eof_action=repeat:shortest=1" + (f":enable='gte(t,{CARD - 0.01})'" if SHORT else "")
+    + f",trim=end={start:.4f},setpts=PTS-STARTPTS,format=yuv420p,setsar=1[film];"
     f"[{N}:v]format=yuv420p,setsar=1,fade=in:0:10[end];[film][end]concat=n=2:v=1[v];[{N + 2}:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[s]",
-    "-map", "[v]", "-map", "[s]", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "demo-video.mp4",
+    "-map", "[v]", "-map", "[s]", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", OUT,
 ], cwd=BUILD, check=True)
 print(f"{total:.1f} s")
